@@ -1,10 +1,11 @@
 pragma Singleton
 import QtQuick
 import Quickshell
+import Quickshell.Io
 
 // Le panneau de droite (panels/SidePanel.qml) : ouvert ou non, sur quel
-// onglet, à quelle largeur. Le dernier bouton de la barre du bas le montre
-// ou le cache, et anna aussi (outil MCP `widget` du pilote, cf.
+// onglet, à quelle largeur. Les onglets de la barre des sessions
+// (SessionBar) le montrent ou le cachent, et anna aussi (outil MCP `widget` du pilote, cf.
 // anna/src/claude/desk.rs), par la FIFO du shell :
 //
 //   echo "widget:stats"            > /tmp/qs-panel.fifo   → bascule
@@ -19,32 +20,63 @@ Singleton {
 
     readonly property var names: ["explorer", "stats", "agenda", "lecteur", "musique", "claude", "reglages",
         "son", "micro", "wifi", "bluetooth", "telephone", "notifications", "energie", "alimentation", "taches",
-        "applications"]
+        "applications", "arriereplan", "globe"]
 
     // Le nom donné par le pilote → l'onglet du panneau. Les anciens noms
     // (« metronome », « network »…) mènent à l'onglet qui les contient
     // aujourd'hui.
     readonly property var tabs: ({
-        explorer: "files", stats: "system", agenda: "agenda", lecteur: "music", musique: "music",
+        explorer: "files", agenda: "agenda", lecteur: "music", musique: "music",
         claude: "claude", reglages: "settings",
-        metronome: "music", accordeur: "music", network: "system"
+        metronome: "music", accordeur: "music"
     })
+    // Le nom donné par le pilote → une vue du bureau (desktopView). La
+    // flotte n'est plus un onglet : c'est le fond des bureaux vides.
+    readonly property var desktops: ({ stats: "machines", network: "machines", globe: "globe" })
+
+    // ── Le fond des bureaux vides ───────────────────────────────
+    // Ce que montre la couche du bureau (panels/DesktopLayer.qml) quand le
+    // workspace n'a aucune fenêtre : "globe" (le géoïde) ou "machines" (la
+    // flotte en grand). Le sélecteur en haut à gauche en change, et la
+    // préférence est gardée (desktop.json).
+    readonly property var desktopViews: ["globe", "machines"]
+    readonly property string desktopView: widgets.desktopViews.indexOf(desktopPrefs.view) >= 0 // qmllint disable unqualified
+                                          ? desktopPrefs.view : "globe" // qmllint disable unqualified
+    function setDesktopView(view) {
+        if (widgets.desktopViews.indexOf(view) >= 0)
+            desktopPrefs.view = view; // qmllint disable unqualified
+    }
+
+    FileView {
+        path: Quickshell.dataPath("desktop.json")
+        watchChanges: true
+        printErrors: false
+        onFileChanged: reload()
+        onAdapterUpdated: writeAdapter()
+
+        JsonAdapter { // qmllint disable unresolved-type
+            id: desktopPrefs
+            property string view: "globe"
+        }
+    }
 
     // Le nom donné par le pilote → le volet de la barre (Bar.qml `pop`).
     readonly property var pops: ({
         son: "sound", micro: "mic", wifi: "wifi", bluetooth: "bluetooth", telephone: "phone",
         notifications: "notifications", energie: "energy", alimentation: "power", taches: "tasks",
-        applications: "apps"
+        applications: "apps", arriereplan: "tray"
     })
     // action : "ouvrir", "fermer" ou "basculer" ; la barre l'applique.
     signal popRequested(string pop, string action)
 
     property bool panelOpen: false
-    // Son onglet ("music", "files", "system", "agenda", "claude", et
+    // Son onglet ("music", "files", "agenda", "claude", et
     // "settings" que la palette de la barre ouvre) et sa largeur, qu'on
     // règle en tirant son bord gauche.
     property string panelTab: "music"
-    property int panelWidth: 440
+    // 0 : la largeur par défaut, 30 % de l'écran (SidePanel.defaultW) ;
+    // sinon celle qu'on a réglée en tirant le bord.
+    property int panelWidth: 0
 
     // Le dossier ouvert dans l'explorateur, gardé d'un onglet à l'autre ;
     // vide : le dossier personnel.
@@ -103,6 +135,13 @@ Singleton {
                 widgets.closeAll();
             return true;
         }
+        var desk = widgets.desktops[name];
+        if (desk) {
+            // Pas de « fermer » pour un fond : ouvrir ou basculer le montre.
+            if (action !== "fermer")
+                widgets.setDesktopView(desk);
+            return true;
+        }
         var pop = widgets.pops[name];
         if (pop) {
             widgets.popRequested(pop, action || "basculer");
@@ -134,15 +173,14 @@ Singleton {
     // repartir la même demande deux fois de suite.
     property var explorerRequest: null
     function explorerShow(path, isDir) {
-        // Le chemin est local : l'Explorer quitte le serveur monté (la
-        // machine choisie est la même pour l'onglet Système).
+        // Le chemin est local : l'Explorer quitte le serveur monté.
         if (widgets.machine !== null)
             widgets.machine = null;
         widgets.explorerRequest = { path: path, isDir: isDir, tick: Date.now() };
         widgets.show("files");
     }
 
-    // Un disque à montrer (l'onglet Système) : sa machine ("" ici ; un
+    // Un disque à montrer (la flotte, au fond du bureau) : sa machine ("" ici ; un
     // serveur, l'Explorer le monte) et son point de montage. Même demande
     // que explorerShow, prise par FileExplorer.openDisk.
     function explorerShowDisk(machine, host, mount) {

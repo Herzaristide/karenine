@@ -16,6 +16,7 @@ PhoneWidget 1.0 PhoneWidget.qml
 PhonePop 1.0 PhonePop.qml
 BarStack 1.0 BarStack.qml
 PowerStack 1.0 PowerStack.qml
+TrayStack 1.0 TrayStack.qml
 FileExplorer 1.0 FileExplorer.qml
 ExplorerPane 1.0 ExplorerPane.qml
 MachinePicker 1.0 MachinePicker.qml
@@ -52,3 +53,7 @@ Segmented 1.0 Segmented.qml
 DiskHealth 1.0 DiskHealth.qml
 DiskTiles 1.0 DiskTiles.qml
 KeyedModel 1.0 KeyedModel.qml
+ClaudeHome 1.0 ClaudeHome.qml
+BatteryGlyph 1.0 BatteryGlyph.qml
+ClaudeCommand 1.0 ClaudeCommand.qml
+ClaudeToolCard 1.0 ClaudeToolCard.qml

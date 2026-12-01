@@ -10,7 +10,7 @@ import "../services"
 // arrondies y sont posées.
 //
 // Le géoïde des bureaux vides n'y est pas : il a sa propre couche, à la
-// place des fenêtres (GlobeLayer).
+// place des fenêtres (DesktopLayer).
 PanelWindow { // qmllint disable uncreatable-type
     WlrLayershell.layer: WlrLayer.Background
     WlrLayershell.namespace: "quickshell-surface"

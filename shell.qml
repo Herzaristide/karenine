@@ -30,7 +30,7 @@ ShellRoot {
     //   echo "voix"     > /tmp/qs-panel.fifo   → parle au pilote (comme `anna voice`)
     //   echo "controls" > /tmp/qs-panel.fifo   → bascule les réglages
     //   echo "close"    > /tmp/qs-panel.fifo   → ferme tout
-    //   NOM : explorer, stats, agenda, lecteur, musique, claude, reglages (onglets),
+    //   NOM : explorer, stats (le fond « machines »), globe (le fond « globe »), agenda, lecteur, musique, claude, reglages (onglets),
     //         son, micro, wifi, bluetooth, telephone, notifications, energie,
     //         alimentation, taches (volets de la barre), tout
     //   echo "reglage:langue:fr" > /tmp/qs-panel.fifo → la langue de l'interface
@@ -134,18 +134,20 @@ ShellRoot {
         }
     }
 
-    // Le géoïde des bureaux vides, à la place des fenêtres : il suit la
-    // barre et le panneau comme elles (sa zone, 0, n'en réserve aucune).
+    // Le fond des bureaux vides (le géoïde ou les machines), à la place des
+    // fenêtres : il suit la barre et le panneau comme elles (sa zone, 0,
+    // n'en réserve aucune).
     Variants {
         model: root.primaryScreens
 
-        GlobeLayer {
+        DesktopLayer {
             property var modelData
             screen: modelData
         }
     }
 
-    // La barre du bas et le panneau de droite, ensemble : Hyprland range les
+    // La barre du bas, la barre des sessions et le panneau de droite,
+    // ensemble, dans cet ordre. Hyprland range les
     // zones exclusives dans l'ordre de création des surfaces, et la barre ne
     // garde toute la largeur que si elle est créée avant le panneau. Deux
     // Variants séparés se reconstruisent dans un ordre quelconque quand
@@ -162,6 +164,7 @@ ShellRoot {
 
             // La barre du bas, toujours là : les workspaces, le flocon et le
             // champ qui parle au pilote, puis les groupes et leurs volets.
+            // Créée la première, elle garde toute la largeur.
             Bar {
                 id: bottomBar
                 screen: edges.modelData
@@ -173,13 +176,25 @@ ShellRoot {
                 }
             }
 
-            // Le panneau de droite, que le dernier bouton de la barre montre
-            // ou cache : la musique, les fichiers, la flotte, l'agenda, Claude.
+            // La barre des sessions, au bord droit, au-dessus de la barre du
+            // bas : elle attend la barre (même raison que le panneau), et le
+            // panneau l'attend à son tour pour se ranger à sa gauche. Leur
+            // coin commun, en bas à droite, porte la batterie (Bar).
+            SessionBar {
+                id: sessionBar
+                screen: edges.modelData
+                visible: bottomBar.backingWindowVisible
+            }
+
+            // Le panneau de droite, que les onglets de la barre des sessions
+            // montrent ou cachent : la musique, les fichiers, l'agenda, Claude (la conversation
+            // ouverte depuis la barre des sessions, ou l'accueil).
             SidePanel {
                 screen: edges.modelData
-                barReady: bottomBar.backingWindowVisible
-                buttonInset: bottomBar.panelButtonInset
-                buttonWidth: bottomBar.panelButtonWidth
+                barReady: sessionBar.backingWindowVisible
+                // Le génie entre dans le bouton de l'onglet ouvert.
+                buttonTop: sessionBar.tabTop(Widgets.panelTab)
+                buttonBottom: sessionBar.tabTop(Widgets.panelTab) + 30
             }
         }
     }

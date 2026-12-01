@@ -15,14 +15,18 @@ import "../services"
 //        │ 🔒 │   ← le premier
 //   ━━━━━╯ ⏻  ╰━━━━━  la barre
 //
-// Le téléphone (PhonePop) et l'alimentation (PowerStack) s'en servent.
+// Le téléphone (PhonePop), l'alimentation (PowerStack) et les applications
+// en arrière-plan (TrayStack) s'en servent.
 Item {
     id: root
 
     // Les boutons sont sortis.
     property bool shown: false
     // Ce qui monte, de bas en haut : { name, glyph, success? }. `success`
-    // teinte l'icône en vert (accepter).
+    // teinte l'icône en vert (accepter). Avec `source` (une image en
+    // couleurs, l'icône d'une appli) au lieu de `glyph`, le bouton la montre
+    // telle quelle, `attention` y met un point ; ses clics (gauche, droit,
+    // milieu) passent par `picked`, sa molette par `wheeled`.
     property var actions: []
     // L'action qui vient de réussir : sa coche, un instant.
     property string done: ""
@@ -31,6 +35,8 @@ Item {
     property string message: ""
     property color messageColor: Theme.textDim
     signal triggered(string name)
+    signal picked(string name, int button, Item cell)
+    signal wheeled(string name, int delta)
 
     readonly property int chip: 34
     readonly property int gap: 4
@@ -153,12 +159,47 @@ Item {
                     Behavior on scale { NumberAnimation { duration: 320; easing.type: Easing.OutBack; easing.overshoot: 1.6 } }
                 }
                 BarButton {
+                    visible: !slot.modelData.source
                     anchors.centerIn: parent
                     size: root.chip
-                    icon: slot.isDone ? "check.svg" : slot.modelData.glyph
+                    icon: slot.isDone ? "check.svg" : slot.modelData.glyph || ""
                     tint: slot.isArmed ? Theme.colorDanger
                         : slot.isDone || slot.modelData.success === true ? Theme.colorSuccess : Theme.iconColor
                     onClicked: root.triggered(slot.modelData.name)
+                }
+                // L'icône d'une appli, en couleurs.
+                BarPill {
+                    id: pill
+                    visible: !!slot.modelData.source
+                    anchors.fill: parent
+                    acceptedButtons: Qt.LeftButton | Qt.RightButton | Qt.MiddleButton
+                    onClicked: (button) => root.picked(slot.modelData.name, button, pill)
+                    Image {
+                        anchors.centerIn: parent
+                        width: 20
+                        height: 20
+                        source: slot.modelData.source || ""
+                        sourceSize.width: 40
+                        sourceSize.height: 40
+                        fillMode: Image.PreserveAspectFit
+                        smooth: true
+                        opacity: pill.hovered ? 1 : 0.9
+                        scale: pill.pressed ? 0.85 : 1
+                        Behavior on scale { NumberAnimation { duration: 160; easing.type: Easing.OutCubic } }
+                    }
+                    // Elle demande l'attention : un point dans le coin.
+                    Rectangle {
+                        x: parent.width - width - 4
+                        y: 4
+                        width: 7
+                        height: 7
+                        radius: 3.5
+                        color: Theme.accentColor
+                        visible: slot.modelData.attention === true
+                    }
+                    WheelHandler {
+                        onWheel: (event) => root.wheeled(slot.modelData.name, event.angleDelta.y)
+                    }
                 }
             }
         }

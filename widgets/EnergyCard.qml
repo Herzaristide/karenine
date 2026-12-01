@@ -2,9 +2,9 @@ import QtQuick
 import QtQuick.Layouts
 import "../services"
 
-// Le volet « énergie » de la barre, sous la batterie : son niveau, ce
-// qu'elle fait (sur secteur, pleine dans…, encore…), puis la luminosité de
-// l'écran. L'optimisation de la consommation est laissée au système : pas
+// Le volet « énergie » de la barre, sous la batterie : son niveau exact
+// en grand, ce qu'elle fait et le temps qui lui reste (pleine dans…,
+// … restantes), puis la luminosité de l'écran. L'optimisation de la consommation est laissée au système : pas
 // de profil à choisir ici.
 ColumnLayout {
     id: root
@@ -40,35 +40,45 @@ ColumnLayout {
         }
     }
 
+    // La batterie : l'icône à son niveau, le pourcentage exact en grand,
+    // et dessous ce qu'elle fait, avec le temps qui lui reste.
+    //
+    //   ▭▮▮▮▯  87 %
+    //          2 h 15 min restantes
     RowLayout {
         visible: Battery.present
         Layout.fillWidth: true
-        Text {
-            text: I18n.tr("battery.app")
-            font.family: "Inter"
-            font.pixelSize: 11
-            font.weight: Font.DemiBold
-            font.letterSpacing: 0.8
-            font.capitalization: Font.AllUppercase
-            color: Theme.textDim
-        }
-        Item { Layout.fillWidth: true }
-        Text {
-            text: root.doing
-            font.family: "Inter"
-            font.pixelSize: 12
-            color: Theme.textSecondary
-        }
-    }
+        spacing: 14
 
-    PopSlider {
-        visible: Battery.present
-        Layout.fillWidth: true
-        icon: "battery.svg"
-        value: Battery.percent / 100
-        fill: Battery.status === "Charging" || Battery.status === "Full" ? Theme.colorSuccess
-            : Battery.percent <= Battery.lowAt ? Theme.colorDanger : Theme.textSecondary
-        enabled: false
+        BatteryGlyph {
+            Layout.alignment: Qt.AlignVCenter
+            iconSize: 40
+            percent: Battery.percent
+            charging: Battery.status === "Charging"
+            low: Battery.percent <= Battery.lowAt
+        }
+        ColumnLayout {
+            Layout.fillWidth: true
+            spacing: 2
+            Text {
+                text: I18n.tr("common.percent", { n: Battery.percent })
+                font.family: "Inter"
+                font.pixelSize: 26
+                font.weight: Font.DemiBold
+                font.features: { "tnum": 1 }
+                color: Battery.percent <= Battery.lowAt && Battery.status !== "Charging" ? Theme.colorDanger
+                                                                                         : Theme.textPrimary
+            }
+            Text {
+                Layout.fillWidth: true
+                visible: text !== ""
+                text: root.doing
+                wrapMode: Text.Wrap
+                font.family: "Inter"
+                font.pixelSize: 12
+                color: Theme.textSecondary
+            }
+        }
     }
 
     Text {

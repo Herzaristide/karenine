@@ -245,6 +245,32 @@ Singleton {
         }
     }
 
+    // ── Les serveurs MCP ─────────────────────────────────────────────
+    // Leur état, tel que la session pilotée l'annonce à son démarrage
+    // (state.mcp) : [{ name, status }] ; status : "connected", "failed",
+    // "auth", "pending". null hors d'une session démarrée : rien n'est
+    // relevé à part (`claude mcp list` démarre chaque serveur et attend le
+    // plus lent, trop long pour un bouton).
+    readonly property var mcpServers: {
+        var live = chat.state.mcp || [];
+        if (!chat.state.driven || live.length === 0)
+            return null;
+        return live.map(m => ({ name: chat._mcpName(m.name || ""), status: chat._mcpStatus(m.status || "") }));
+    }
+    function _mcpName(n) {
+        return n.replace(/^plugin:[^:]+:/, "").replace(/^claude\.ai /, "");
+    }
+    function _mcpStatus(s) {
+        s = s.toLowerCase();
+        if (s.indexOf("connected") === 0)
+            return "connected";
+        if (s.indexOf("auth") >= 0)
+            return "auth";
+        if (s.indexOf("pending") >= 0 || s.indexOf("connecting") >= 0)
+            return "pending";
+        return "failed";
+    }
+
     // ── La dictée ────────────────────────────────────────────────────
     // La voix d'anna (Parakeet, en local), sans le pilote : la transcription
     // s'ajoute au brouillon de la session où elle a commencé.
@@ -450,7 +476,9 @@ Singleton {
             mode: "dir", multiple: false, path: Quickshell.env("HOME") || "/",
             done: (paths) => {
                 var dir = paths.length > 0 ? paths[0].replace(/(.)\/+$/, "$1") : "";
-                if (dir !== "")
+                if (dir !== "" && where === "panel")
+                    chat.homeIn(dir);
+                else if (dir !== "")
                     chat.startIn(where, dir, dir.substring(dir.lastIndexOf("/") + 1) || dir);
                 if (Widgets.panelOpen && Widgets.panelTab === "files")
                     Widgets.show("claude");
@@ -468,7 +496,42 @@ Singleton {
         chat._watch();
     }
 
-    // Retour : d'un sous-agent à sa session, d'une session à la liste.
+    // ── L'accueil ────────────────────────────────────────────────
+    // Sans session choisie, l'onglet Claude est une nouvelle session, prête
+    // à écrire (ClaudeHome par-dessus la conversation vide) : dans le dernier
+    // dossier choisi, sinon le premier des dossiers récents, sinon le
+    // dossier personnel. La barre des sessions (SessionBar) en ouvre une
+    // autre ; son « + » ramène ici.
+    property string homeDir: ""
+    function home() {
+        var dir = chat.homeDir;
+        if (dir === "") {
+            var p = Places.projects;
+            dir = p.length > 0 ? p[0].dir : Places.home;
+        }
+        chat.homeIn(dir);
+    }
+    // L'accueil dans ce dossier ; ce qui est déjà écrit le suit.
+    function homeIn(dir) {
+        var text = chat.isNew ? chat.draft : "";
+        chat.homeDir = dir;
+        chat.newSession(dir, Places.named([dir])[0].name);
+        if (text !== "" && chat.draft === "")
+            chat.setDraft(text);
+    }
+    // Une session fermée (le retour, /exit) : l'accueil, aussitôt.
+    onOpenChanged: if (!chat.open) Qt.callLater(function() { if (!chat.open) chat.home(); })
+    function goHome() {
+        chat.agent = "";
+        if (chat.isNew)
+            return;
+        if (chat.open)
+            chat.close();
+        else
+            chat.home();
+    }
+
+    // Retour : d'un sous-agent à sa session, d'une session à l'accueil.
     function close() {
         if (chat.agent !== "") {
             chat.agent = "";
@@ -549,11 +612,15 @@ Singleton {
     }
 
     // Fermer le `claude` du terminal, pour piloter la session d'ici.
-    function takeOver(force) {
+    // Prendre la main sur une session tenue par un terminal (il se ferme) ;
+    // `then`, une fois la main prise (envoyer le message écrit ici).
+    function takeOver(force, then) {
         chat.error = "";
         chat._request({ cmd: "claude_take_over", id: chat.sessionId, force: !!force }, (r) => {
             if (!r.ok)
                 chat.error = r.error === "busy" ? I18n.tr("claude.chat.busyElsewhere") : (r.error || "");
+            else if (then)
+                then();
         });
     }
 

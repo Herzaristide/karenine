@@ -7,4 +7,5 @@ PromptCard 1.0 PromptCard.qml
 PromptButton 1.0 PromptButton.qml
 ChoiceTiles 1.0 ChoiceTiles.qml
 Globe 1.0 Globe.qml
-GlobeLayer 1.0 GlobeLayer.qml
+DesktopLayer 1.0 DesktopLayer.qml
+SessionBar 1.0 SessionBar.qml

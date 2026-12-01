@@ -28,7 +28,10 @@ Item {
 
     readonly property var monitor: globe.screen ? Hyprland.monitorFor(globe.screen) : null
     readonly property var workspace: globe.monitor ? globe.monitor.activeWorkspace : null
-    readonly property bool empty: globe.workspace !== null
+    // La vue de bureau choisie (Widgets.desktopView) : une autre vue,
+    // et il s'efface comme si une fenêtre s'ouvrait.
+    property bool active: true
+    readonly property bool empty: globe.active && globe.workspace !== null
                                   && globe.workspace.toplevels.values.length === 0
 
     // ── La forme ─────────────────────────────────────────────────
@@ -65,7 +68,7 @@ Item {
     readonly property real widen: Math.sin(Math.max(globe.curve, 1e-3) * Math.PI / 2)
                                   / Math.max(globe.curve, 1e-3)
 
-    // La place, celle des fenêtres (cf. GlobeLayer). Quand le panneau
+    // La place, celle des fenêtres (cf. DesktopLayer). Quand le panneau
     // s'ouvre, Hyprland la rétrécit d'un coup ; le géoïde, lui, suit en
     // douceur, comme les fenêtres qui glissent. Le bord gauche ne bouge pas
     // (le panneau est à droite, la barre en bas) : le centre est compté

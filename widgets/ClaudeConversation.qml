@@ -32,6 +32,34 @@ Item {
     // Un sous-agent : on le lit, on ne lui écrit pas.
     readonly property bool isAgent: ClaudeChat.agent !== ""
 
+    // La liste des serveurs MCP, ouverte sous l'en-tête (mcpChip).
+    property bool mcpOpen: false
+
+    // ── Le changement de conversation ────────────────────────────────
+    // Une autre session (ou un sous-agent) : seul ce qui change bouge. Les
+    // messages arrivent en glissant du côté d'où elle vient (`dir`), d'un
+    // léger zoom ; dans l'en-tête, seuls les textes qui changent (le titre,
+    // le projet, la branche) se relaient (SwapText) ; les boutons, les
+    // onglets et le champ d'écriture restent en place.
+    property string _lastId: ClaudeChat.sessionId
+    property int enterDir: 1
+    property real bodyIn: 1
+    function enterFrom(dir) {
+        root.enterDir = dir;
+        enterAnim.restart();
+    }
+    ParallelAnimation {
+        id: enterAnim
+        SequentialAnimation {
+            PropertyAction { target: root; property: "bodyIn"; value: 0 }
+            PauseAnimation { duration: 70 }
+            NumberAnimation {
+                target: root; property: "bodyIn"; to: 1; duration: 520
+                easing.type: Easing.OutBack; easing.overshoot: 0.6
+            }
+        }
+    }
+
     // Le volet montré : la conversation, ou l'un de ceux du résumé
     // (ClaudeSessionPanes).
     property string pane: "chat"
@@ -53,9 +81,20 @@ Item {
         target: ClaudeChat
         function onAgentChanged() {
             root.pane = "chat";
+            root.enterFrom(1);
         }
         function onOpenChanged() {
             root.pane = "chat";
+        }
+        function onSessionIdChanged() {
+            root.mcpOpen = false;
+            // Vers une session plus bas dans la barre des sessions, elle
+            // arrive d'en bas ; plus haut, d'en haut ; une nouvelle, d'en bas.
+            var order = ClaudeSessions.ordered.map(x => x.id);
+            var from = order.indexOf(root._lastId);
+            var to = order.indexOf(ClaudeChat.sessionId);
+            root.enterFrom(from < 0 || to < 0 || to >= from ? 1 : -1);
+            root._lastId = ClaudeChat.sessionId;
         }
     }
 
@@ -126,7 +165,7 @@ Item {
     readonly property bool slashTyped: /^\/[\w:.-]*$/.test(ClaudeChat.draft)
     // Fermé par Échap : jusqu'à ce que le texte change.
     property string slashClosed: ""
-    readonly property bool slashOpen: root.slashTyped && !root.held && root.menu === ""
+    readonly property bool slashOpen: root.slashTyped && root.menu === ""
         && ClaudeChat.draft !== root.slashClosed && root.slashList.length > 0
     onSlashTypedChanged: {
         root.slashClosed = "";
@@ -265,10 +304,6 @@ Item {
     // "context" ou "".
     property string menu: ""
 
-    function toolColor(it) {
-        return !it.done ? Theme.colorCyan : it.error ? Theme.colorDanger : Theme.textDim;
-    }
-
     // Les lignes d'un diff : celles du patch de Claude Code, sinon le texte
     // remplacé et le nouveau ; [{ sign, text }].
     function diffLines(it) {
@@ -299,6 +334,22 @@ Item {
         return t;
     }
 
+    // Un texte de l'en-tête qui, quand il change (une autre session), se
+    // relaie d'un petit glissement ; tant qu'il reste le même, il ne bouge
+    // pas.
+    component SwapText: Text {
+        id: swap
+        property real k: 1
+        opacity: swap.k
+        transform: Translate { y: (1 - swap.k) * root.enterDir * 6 }
+        onTextChanged: swapAnim.restart()
+        SequentialAnimation {
+            id: swapAnim
+            PropertyAction { target: swap; property: "k"; value: 0 }
+            NumberAnimation { target: swap; property: "k"; to: 1; duration: 320; easing.type: Easing.OutQuint }
+        }
+    }
+
     // ── L'en-tête ────────────────────────────────────────────────────
     ColumnLayout {
         id: header
@@ -311,7 +362,10 @@ Item {
             Layout.fillWidth: true
             spacing: 8
 
+            // Le retour : d'un sous-agent à sa session, d'une session à
+            // l'accueil ; l'accueil n'en a pas.
             Rectangle {
+                visible: root.isAgent || !ClaudeChat.isNew
                 implicitWidth: 28
                 implicitHeight: 28
                 radius: Theme.radiusSmall
@@ -330,7 +384,7 @@ Item {
                     onClicked: ClaudeChat.close()
                 }
             }
-            Text {
+            SwapText {
                 Layout.fillWidth: true
                 text: root.isAgent
                       ? I18n.tr("claude.chat.agent", { title: ClaudeChat.agentTitle || ClaudeChat.agent })
@@ -340,6 +394,52 @@ Item {
                 font.pixelSize: 14
                 font.weight: Font.DemiBold
                 color: Theme.textPrimary
+            }
+            // L'état des serveurs MCP : combien sont connectés ; un clic
+            // ouvre leur liste (mcpPop). Seulement dans une session démarrée,
+            // qui l'annonce elle-même.
+            Rectangle {
+                id: mcpChip
+                visible: !root.isAgent && mcpChip.servers !== null
+                readonly property var servers: ClaudeChat.mcpServers
+                readonly property int up: mcpChip.servers ? mcpChip.servers.filter(m => m.status === "connected").length : 0
+                readonly property int total: mcpChip.servers ? mcpChip.servers.length : 0
+                implicitWidth: mcpChipRow.implicitWidth + 14
+                implicitHeight: 24
+                radius: 12
+                color: root.mcpOpen ? Theme.selectedFill : mcpChipMa.containsMouse ? Theme.hoverOverlay : "transparent"
+                border.width: 1
+                border.color: Theme.dividerColor
+                Row {
+                    id: mcpChipRow
+                    anchors.centerIn: parent
+                    spacing: 5
+                    Rectangle {
+                        anchors.verticalCenter: parent.verticalCenter
+                        width: 6
+                        height: 6
+                        radius: 3
+                        color: !mcpChip.servers ? Theme.textDim
+                             : mcpChip.up === mcpChip.total ? Theme.colorSuccess
+                             : mcpChip.up === 0 ? Theme.colorDanger : Theme.colorWarning
+                    }
+                    Text {
+                        anchors.verticalCenter: parent.verticalCenter
+                        text: "MCP" + (mcpChip.servers ? " " + mcpChip.up + "/" + mcpChip.total : "")
+                        font.family: "Inter"
+                        font.pixelSize: 11
+                        font.weight: Font.Medium
+                        font.features: { "tnum": 1 }
+                        color: Theme.textSecondary
+                    }
+                }
+                MouseArea {
+                    id: mcpChipMa
+                    anchors.fill: parent
+                    hoverEnabled: true
+                    cursorShape: Qt.PointingHandCursor
+                    onClicked: root.mcpOpen = !root.mcpOpen
+                }
             }
             Rectangle {
                 implicitWidth: 8
@@ -357,12 +457,15 @@ Item {
             }
         }
 
+        // Le projet, la branche, Remote Control, le coût ; pas pour une
+        // nouvelle session, dont l'accueil montre déjà le dossier.
         RowLayout {
             Layout.fillWidth: true
             Layout.leftMargin: 36
+            visible: !ClaudeChat.isNew || root.isAgent
             spacing: 6
 
-            Text {
+            SwapText {
                 visible: text !== ""
                 text: ClaudeChat.session.project || ""
                 font.family: "Inter"
@@ -377,7 +480,7 @@ Item {
                 implicitHeight: 18
                 radius: 5
                 color: Theme.hoverOverlay
-                Text {
+                SwapText {
                     id: branchText
                     anchors.centerIn: parent
                     width: Math.min(implicitWidth, parent.width - 12)
@@ -446,9 +549,11 @@ Item {
         }
 
         // Les volets : la conversation, le contexte, les changements, les
-        // sorties, les tâches ; chacun avec son compte.
+        // sorties, les tâches ; chacun avec son compte. Pas pour une nouvelle
+        // session : il n'y a encore rien à y voir.
         Flickable {
             Layout.fillWidth: true
+            visible: !ClaudeChat.isNew || root.isAgent
             implicitHeight: 28
             contentWidth: paneRow.implicitWidth
             clip: true
@@ -507,8 +612,116 @@ Item {
         }
     }
 
+    // ── Les serveurs MCP ─────────────────────────────────────────────
+    // Sous la pastille de l'en-tête, par-dessus la conversation : chaque
+    // serveur et son état (connecté, en échec, à authentifier), tel que la
+    // session l'a annoncé à son démarrage.
+    //
+    //   ╭ SERVEURS MCP                           ╮
+    //   │ ● codegraph               connecté     │
+    //   │ ● reaper                  échec        │
+    //   ╰────────────────────────────────────────╯
+    Rectangle {
+        id: mcpPop
+        visible: root.mcpOpen && !root.isAgent && ClaudeChat.mcpServers !== null
+        z: 5
+        anchors.top: header.bottom
+        anchors.topMargin: 4
+        anchors.right: parent.right
+        width: Math.min(parent.width, 340)
+        height: Math.min(mcpCol.implicitHeight + 20, root.height * 0.6)
+        radius: Theme.radius
+        color: Theme.bgElevated
+        border.width: 1
+        border.color: Qt.alpha(Theme.textPrimary, 0.1)
+
+        // Les clics ne passent pas à la conversation dessous.
+        MouseArea { anchors.fill: parent }
+
+        Flickable {
+            anchors.fill: parent
+            anchors.margins: 10
+            contentHeight: mcpCol.implicitHeight
+            clip: true
+            boundsBehavior: Flickable.StopAtBounds
+
+            ColumnLayout {
+                id: mcpCol
+                width: parent.width
+                spacing: 4
+
+                RowLayout {
+                    Layout.fillWidth: true
+                    Layout.bottomMargin: 4
+                    Text {
+                        Layout.fillWidth: true
+                        text: I18n.tr("claude.mcp.title")
+                        font.family: "Inter"
+                        font.pixelSize: 10
+                        font.weight: Font.DemiBold
+                        font.letterSpacing: 0.8
+                        font.capitalization: Font.AllUppercase
+                        color: Theme.textDim
+                    }
+                }
+
+                Repeater {
+                    model: ClaudeChat.mcpServers || []
+
+                    ColumnLayout {
+                        id: mcpRow
+                        required property var modelData
+                        Layout.fillWidth: true
+                        spacing: 1
+
+                        RowLayout {
+                            Layout.fillWidth: true
+                            spacing: 8
+                            Rectangle {
+                                implicitWidth: 7
+                                implicitHeight: 7
+                                radius: 3.5
+                                color: mcpRow.modelData.status === "connected" ? Theme.colorSuccess
+                                     : mcpRow.modelData.status === "failed" ? Theme.colorDanger
+                                     : mcpRow.modelData.status === "auth" ? Theme.colorWarning : Theme.colorCyan
+                            }
+                            Text {
+                                Layout.fillWidth: true
+                                text: mcpRow.modelData.name
+                                elide: Text.ElideRight
+                                font.family: "JetBrains Mono"
+                                font.pixelSize: 11
+                                color: Theme.textPrimary
+                            }
+                            Text {
+                                text: mcpRow.modelData.status === "connected" ? I18n.tr("claude.mcp.connected")
+                                    : mcpRow.modelData.status === "auth" ? I18n.tr("claude.mcp.auth")
+                                    : mcpRow.modelData.status === "pending" ? I18n.tr("claude.mcp.pending")
+                                    : I18n.tr("claude.mcp.failed")
+                                font.family: "Inter"
+                                font.pixelSize: 11
+                                color: mcpRow.modelData.status === "connected" ? Theme.textSecondary
+                                     : mcpRow.modelData.status === "failed" ? Theme.colorDanger : Theme.colorWarning
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
     // ── Les volets du résumé ─────────────────────────────────────────
     ClaudeSessionPanes {
+        opacity: Math.min(1, root.bodyIn)
+        transform: [
+            Translate { y: (1 - root.bodyIn) * root.enterDir * 28 },
+            Scale {
+                origin.x: width / 2
+                origin.y: 0
+                xScale: 0.975 + 0.025 * root.bodyIn
+                yScale: 0.975 + 0.025 * root.bodyIn
+            }
+        ]
         anchors.left: parent.left
         anchors.right: parent.right
         anchors.top: header.bottom
@@ -518,9 +731,40 @@ Item {
         pane: root.pane
     }
 
+    // ── L'accueil ────────────────────────────────────────────────────
+    // Une nouvelle session, pas encore écrite : le choix du dossier, sur la
+    // conversation vide (le champ reste dessous).
+    ClaudeHome {
+        opacity: Math.min(1, root.bodyIn)
+        transform: [
+            Translate { y: (1 - root.bodyIn) * root.enterDir * 28 },
+            Scale {
+                origin.x: width / 2
+                origin.y: 0
+                xScale: 0.975 + 0.025 * root.bodyIn
+                yScale: 0.975 + 0.025 * root.bodyIn
+            }
+        ]
+        anchors.fill: list
+        // Au-dessus de la liste, qui prendrait ses clics.
+        z: 1
+        visible: root.pane === "chat" && ClaudeChat.isNew && !root.isAgent
+                 && ClaudeChat.items.count === 0 && !ClaudeChat.sending
+    }
+
     // ── La conversation ──────────────────────────────────────────────
     ListView {
         id: list
+        opacity: Math.min(1, root.bodyIn)
+        transform: [
+            Translate { y: (1 - root.bodyIn) * root.enterDir * 28 },
+            Scale {
+                origin.x: width / 2
+                origin.y: 0
+                xScale: 0.975 + 0.025 * root.bodyIn
+                yScale: 0.975 + 0.025 * root.bodyIn
+            }
+        ]
         visible: root.pane === "chat"
         anchors.left: parent.left
         anchors.right: parent.right
@@ -576,7 +820,7 @@ Item {
             Text {
                 anchors.centerIn: parent
                 width: parent.width - 32
-                visible: ClaudeChat.first === 0 && ClaudeChat.loaded && ClaudeChat.items.count === 0
+                visible: !ClaudeChat.isNew && ClaudeChat.first === 0 && ClaudeChat.loaded && ClaudeChat.items.count === 0
                 horizontalAlignment: Text.AlignHCenter
                 wrapMode: Text.Wrap
                 text: ClaudeChat.isNew ? I18n.tr("claude.chat.newHint", { project: ClaudeChat.session.project || "" })
@@ -613,6 +857,7 @@ Item {
                 sourceComponent: row.it.kind === "user" ? userItem
                                : row.it.kind === "text" ? textItem
                                : row.it.kind === "thinking" ? thinkingItem
+                               : row.it.kind === "tool" && row.it.tool === "Bash" ? commandItem
                                : row.it.kind === "tool" ? toolItem
                                : noteItem
             }
@@ -654,13 +899,49 @@ Item {
                         color: writing.thinking ? Theme.textDim : Theme.textPrimary
                     }
                 }
-                // Il travaille, ou attend une permission.
+                // Il travaille : l'étoile de Claude tourne en respirant.
+                Item {
+                    id: workingIcon
+                    readonly property bool shown: workingText.active && root.st.asking === ""
+                                                  && !(ClaudeChat.sending && !root.st.driven)
+                    visible: workingIcon.shown
+                    width: 18
+                    height: 18
+
+                    NixIcon {
+                        id: star
+                        anchors.centerIn: parent
+                        iconSize: 16
+                        source: "../assets/ui/claude.svg"
+                        color: Theme.accentColor
+                        RotationAnimation on rotation {
+                            running: workingIcon.visible
+                            loops: Animation.Infinite
+                            from: 0
+                            to: 360
+                            duration: 2400
+                        }
+                        SequentialAnimation on scale {
+                            running: workingIcon.visible
+                            loops: Animation.Infinite
+                            NumberAnimation { to: 0.7; duration: 600; easing.type: Easing.InOutSine }
+                            NumberAnimation { to: 1.1; duration: 600; easing.type: Easing.InOutSine }
+                        }
+                        SequentialAnimation on opacity {
+                            running: workingIcon.visible
+                            loops: Animation.Infinite
+                            NumberAnimation { to: 0.55; duration: 600; easing.type: Easing.InOutSine }
+                            NumberAnimation { to: 1; duration: 600; easing.type: Easing.InOutSine }
+                        }
+                    }
+                }
+                // Il attend une permission, ou son environnement se charge.
                 Text {
                     id: workingText
-                    visible: (root.st.busy || ClaudeChat.sending) && ClaudeChat.partial.text === ""
+                    readonly property bool active: (root.st.busy || ClaudeChat.sending) && ClaudeChat.partial.text === ""
+                    visible: workingText.active && !workingIcon.shown
                     text: root.st.asking !== "" ? I18n.tr("claude.chat.asking", { tool: root.st.asking })
-                        : ClaudeChat.sending && !root.st.driven ? I18n.tr("claude.chat.envLoading")
-                        : I18n.tr("claude.chat.working")
+                        : I18n.tr("claude.chat.envLoading")
                     font.family: "Inter"
                     font.pixelSize: 12
                     color: root.st.asking !== "" ? Theme.accentColor : Theme.colorCyan
@@ -785,175 +1066,18 @@ Item {
         }
     }
 
+    // Une commande shell : un bloc de terminal (ClaudeCommand).
+    Component {
+        id: commandItem
+        ClaudeCommand {}
+    }
+
+    // Les autres outils : un bloc dédié (ClaudeToolCard), rogné s'il est long.
     Component {
         id: toolItem
-        Column {
-            id: tool
-            property var it: ({})
-            property bool expanded: false
-            property string full: ""
-            spacing: 6
-
-            // La ligne : l'état, l'outil, ce sur quoi il travaille.
-            Rectangle {
-                width: tool.width
-                height: 28
-                radius: Theme.radiusSmall
-                color: toolMa.containsMouse ? Theme.hoverOverlay : "transparent"
-                RowLayout {
-                    anchors.fill: parent
-                    anchors.leftMargin: 6
-                    anchors.rightMargin: 6
-                    spacing: 7
-                    Text {
-                        text: tool.expanded ? "▾" : "▸"
-                        font.pixelSize: 10
-                        color: Theme.textDim
-                    }
-                    Rectangle {
-                        implicitWidth: 6
-                        implicitHeight: 6
-                        radius: 3
-                        color: root.toolColor(tool.it)
-                    }
-                    Text {
-                        text: (tool.it.tool || "").replace(/^mcp__/, "").replace(/__/, " › ")
-                        font.family: root.mono
-                        font.pixelSize: 11
-                        font.weight: Font.DemiBold
-                        color: tool.it.error ? Theme.colorDanger : Theme.textPrimary
-                    }
-                    Text {
-                        Layout.fillWidth: true
-                        text: tool.it.summary || ""
-                        elide: Text.ElideMiddle
-                        font.family: root.mono
-                        font.pixelSize: 11
-                        color: Theme.textSecondary
-                    }
-                }
-                MouseArea {
-                    id: toolMa
-                    anchors.fill: parent
-                    hoverEnabled: true
-                    cursorShape: Qt.PointingHandCursor
-                    onClicked: tool.expanded = !tool.expanded
-                }
-            }
-
-            // Déplié : le diff d'une édition, sinon l'entrée et la sortie.
-            Rectangle {
-                visible: tool.expanded
-                width: tool.width
-                height: detail.implicitHeight + 16
-                radius: Theme.radiusSmall
-                color: Theme.bgDeep
-                Column {
-                    id: detail
-                    x: 10
-                    y: 8
-                    width: parent.width - 20
-                    spacing: 6
-
-                    // Une édition.
-                    Column {
-                        visible: tool.expanded && root.isEdit(tool.it)
-                        width: parent.width
-                        Repeater {
-                            model: tool.expanded && root.isEdit(tool.it) ? root.diffLines(tool.it).slice(0, 400) : []
-                            Text {
-                                required property var modelData
-                                width: detail.width
-                                text: (modelData.sign === "@" ? "" : modelData.sign + " ") + modelData.text
-                                wrapMode: Text.WrapAnywhere
-                                font.family: root.mono
-                                font.pixelSize: 11
-                                color: modelData.sign === "+" ? Theme.colorSuccess
-                                     : modelData.sign === "-" ? Theme.colorDanger : Theme.textDim
-                            }
-                        }
-                    }
-
-                    // L'entrée : la commande, sinon les arguments.
-                    Text {
-                        visible: tool.expanded && !root.isEdit(tool.it)
-                        width: parent.width
-                        text: !tool.expanded || root.isEdit(tool.it) ? ""
-                            : tool.it.tool === "Bash" ? "$ " + ((tool.it.input || {}).command || "")
-                            : JSON.stringify(tool.it.input || {}, null, 2).slice(0, 4000)
-                        wrapMode: Text.WrapAnywhere
-                        font.family: root.mono
-                        font.pixelSize: 11
-                        color: Theme.colorCyan
-                    }
-
-                    // La sortie.
-                    Text {
-                        visible: tool.expanded && (tool.full !== "" || ((tool.it.output || "") !== "" && !root.isEdit(tool.it)))
-                        width: parent.width
-                        text: {
-                            if (!tool.expanded)
-                                return "";
-                            var t = tool.full !== "" ? tool.full : (tool.it.output || "");
-                            var lines = t.split("\n");
-                            return tool.full === "" && lines.length > 60 ? lines.slice(0, 60).join("\n") + "\n…" : t;
-                        }
-                        wrapMode: Text.WrapAnywhere
-                        font.family: root.mono
-                        font.pixelSize: 11
-                        color: tool.it.error ? Theme.colorDanger : Theme.textSecondary
-                    }
-
-                    // La sortie entière, quand elle a été coupée.
-                    Text {
-                        visible: tool.expanded && tool.full === ""
-                                 && ((tool.it.persisted || "") !== "" || (tool.it.output || "").split("\n").length > 60)
-                        text: I18n.tr("claude.chat.fullOutput")
-                        font.family: "Inter"
-                        font.pixelSize: 11
-                        color: fullMa.containsMouse ? Theme.accentColor : Theme.textSecondary
-                        MouseArea {
-                            id: fullMa
-                            anchors.fill: parent
-                            hoverEnabled: true
-                            cursorShape: Qt.PointingHandCursor
-                            onClicked: {
-                                if ((tool.it.persisted || "") !== "")
-                                    ClaudeChat.fetchOutput(tool.it.persisted, (t) => tool.full = t);
-                                else
-                                    tool.full = tool.it.output;
-                            }
-                        }
-                    }
-
-                    // Un sous-agent : sa propre conversation.
-                    Text {
-                        visible: tool.expanded && (tool.it.agent || "") !== ""
-                        text: I18n.tr("claude.pane.openAgent")
-                        font.family: "Inter"
-                        font.pixelSize: 12
-                        font.weight: Font.Medium
-                        color: subMa.containsMouse ? Theme.accentColor : Theme.textSecondary
-                        MouseArea {
-                            id: subMa
-                            anchors.fill: parent
-                            anchors.margins: -4
-                            hoverEnabled: true
-                            cursorShape: Qt.PointingHandCursor
-                            onClicked: ClaudeChat.openAgent(tool.it.agent, (tool.it.input || {}).description || "")
-                        }
-                    }
-
-                    Text {
-                        visible: tool.expanded && !tool.it.done
-                        text: I18n.tr("claude.chat.running")
-                        font.family: "Inter"
-                        font.pixelSize: 11
-                        font.italic: true
-                        color: Theme.textDim
-                    }
-                }
-            }
+        ClaudeToolCard {
+            id: toolCard
+            diff: root.isEdit(toolCard.it) ? root.diffLines(toolCard.it) : []
         }
     }
 
@@ -994,69 +1118,6 @@ Item {
             }
         }
 
-        // Tenue par un terminal : on y va, ou on la prend.
-        Rectangle {
-            visible: root.held
-            Layout.fillWidth: true
-            implicitHeight: heldCol.implicitHeight + 20
-            radius: Theme.radius
-            color: Theme.bgElevated
-            ColumnLayout {
-                id: heldCol
-                anchors.left: parent.left
-                anchors.right: parent.right
-                anchors.verticalCenter: parent.verticalCenter
-                anchors.margins: 12
-                spacing: 8
-                Text {
-                    Layout.fillWidth: true
-                    text: I18n.tr("claude.chat.held")
-                    wrapMode: Text.Wrap
-                    font.family: "Inter"
-                    font.pixelSize: 12
-                    color: Theme.textSecondary
-                }
-                RowLayout {
-                    Layout.fillWidth: true
-                    spacing: 8
-                    Item { Layout.fillWidth: true }
-                    Repeater {
-                        model: [
-                            { label: I18n.tr("claude.goTerminal"), primary: false },
-                            { label: I18n.tr("claude.chat.takeOver"), primary: true }
-                        ]
-                        Rectangle {
-                            id: heldBtn
-                            required property var modelData
-                            implicitWidth: heldText.implicitWidth + 20
-                            implicitHeight: 28
-                            radius: Theme.radiusSmall
-                            color: heldBtn.modelData.primary ? Theme.selectedFill
-                                 : heldMa.containsMouse ? Theme.hoverOverlay : "transparent"
-                            border.width: heldBtn.modelData.primary ? 0 : 1
-                            border.color: Theme.dividerColor
-                            Text {
-                                id: heldText
-                                anchors.centerIn: parent
-                                text: heldBtn.modelData.label
-                                font.family: "Inter"
-                                font.pixelSize: 12
-                                font.weight: Font.Medium
-                                color: Theme.textPrimary
-                            }
-                            MouseArea {
-                                id: heldMa
-                                anchors.fill: parent
-                                hoverEnabled: true
-                                cursorShape: Qt.PointingHandCursor
-                                onClicked: heldBtn.modelData.primary ? ClaudeChat.takeOver(false) : ClaudeChat.focusTerminal()
-                            }
-                        }
-                    }
-                }
-            }
-        }
-
         // ── Le compositeur : une seule carte ─────────────────────────
         //   ╭───────────────────────────────────────────────╮
         //   │ [▣ capture.png ×] [▤ notes.md ×]              │  les pièces jointes
@@ -1067,7 +1128,6 @@ Item {
         // volet Contexte. Des fichiers s'y déposent.
         Rectangle {
             id: promptCard
-            visible: !root.held
             Layout.fillWidth: true
             implicitHeight: composerCol.implicitHeight + 16
             radius: Theme.radius + 4
@@ -1475,6 +1535,51 @@ Item {
                                 id: ringTip
                                 anchors.centerIn: parent
                                 text: I18n.tr("claude.chat.contextTip", { pct: Math.round(root.ctxFill * 100) })
+                                font.family: "Inter"
+                                font.pixelSize: 11
+                                color: Theme.textPrimary
+                            }
+                        }
+                    }
+
+                    // Tenue par un terminal : y aller. Écrire ici reste possible
+                    // (envoyer prend la main, cf. submit).
+                    Rectangle {
+                        id: termBtn
+                        visible: root.held
+                        implicitWidth: 30
+                        implicitHeight: 30
+                        radius: 15
+                        color: termBtnMa.containsMouse ? Theme.hoverOverlay : "transparent"
+                        NixIcon {
+                            anchors.centerIn: parent
+                            iconSize: 15
+                            source: "../assets/icons/terminal.svg"
+                            color: termBtnMa.containsMouse ? Theme.accentColor : Theme.textSecondary
+                        }
+                        MouseArea {
+                            id: termBtnMa
+                            anchors.fill: parent
+                            hoverEnabled: true
+                            cursorShape: Qt.PointingHandCursor
+                            onClicked: ClaudeChat.focusTerminal()
+                        }
+                        // Son nom, au survol.
+                        Rectangle {
+                            visible: termBtnMa.containsMouse
+                            anchors.bottom: parent.top
+                            anchors.horizontalCenter: parent.horizontalCenter
+                            anchors.bottomMargin: 4
+                            width: termTip.implicitWidth + 14
+                            height: 22
+                            radius: 6
+                            color: Theme.bgDeep
+                            border.width: 1
+                            border.color: Theme.dividerColor
+                            Text {
+                                id: termTip
+                                anchors.centerIn: parent
+                                text: I18n.tr("claude.goTerminal")
                                 font.family: "Inter"
                                 font.pixelSize: 11
                                 color: Theme.textPrimary
@@ -2059,10 +2164,18 @@ Item {
             return;
         if (root.runOwn(ClaudeChat.draft))
             return;
+        // Tenue par un terminal : on prend la main (le terminal se ferme),
+        // puis le message part d'ici.
+        if (root.held) {
+            var text = ClaudeChat.draft;
+            ClaudeChat.takeOver(false, () => ClaudeChat.send(text));
+            list.stick = true;
+            return;
+        }
         ClaudeChat.send(ClaudeChat.draft);
         list.stick = true;
     }
 
     // À l'ouverture, on peut écrire tout de suite.
-    onVisibleChanged: if (visible && !root.held) Qt.callLater(() => input.forceActiveFocus())
+    onVisibleChanged: if (visible) Qt.callLater(() => input.forceActiveFocus())
 }

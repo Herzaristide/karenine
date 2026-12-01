@@ -6,28 +6,30 @@ import "../services"
 import "../widgets"
 
 // Le panneau de droite : la surface qui s'élargit sur le bord droit, de la
-// même encre, au-dessus de la barre du bas. Le dernier bouton de la barre
-// le montre ou le cache (Widgets.panelOpen) ; il prend alors sa place aux
-// fenêtres (exclusiveZone), qui se poussent.
+// même encre, au-dessus de la barre du bas, à gauche de la barre des
+// sessions. Les boutons des onglets, en haut de la barre des sessions
+// (SessionBar), le montrent sur un onglet ou le cachent (Widgets.panelOpen,
+// Widgets.panelTab) ; il n'a plus de barre d'onglets à lui. Ouvert, il prend
+// sa place aux fenêtres (exclusiveZone), qui se poussent.
 //
-//   ╭ ♫ Musique ▭ Explorer ▦ Système ▣ Agenda ✦ Claude ⚙ Réglages ╮   les onglets, tous
-//   │                        │   de la même largeur
-//   │   la vue de l'onglet    │
-//   │                        │
+//   ╭────────────────────────╮ ┃ ✦ ┃   les onglets, dans la barre des sessions
+//   │                        │ ┃ ♫ ┃
+//   │   la vue de l'onglet    │ ┃ ▭ ┃
+//   │                        │ ┃ ▣ ┃
 //   ┃ ← le bord gauche se tire pour l'élargir (Widgets.panelWidth)
 //
 // Une vue n'existe que tant qu'elle est affichée (Loader) : cachée, son
 // widget ne fait plus tourner ses processus (sondes, lecteur, micro).
 //
-// Le mouvement : l'effet « génie » de macOS. Le panneau sort de son bouton,
-// le dernier de la barre, comme une fenêtre du Dock : d'abord un filet qui
-// monte de l'entonnoir posé sur le bouton, puis l'image s'élargit et ses
-// flancs se redressent jusqu'au panneau entier. À la fermeture, il s'y
-// engouffre, plus vite. Pendant le mouvement, c'est une image du panneau
-// ouvert (ShaderEffectSource), déformée sur une grille par
-// shaders/genie.vert ; une fois ouvert, le vrai panneau, net et vivant.
-// Les fenêtres se poussent dès l'ouverture ; à la fermeture, elles ne
-// reprennent la place qu'à la fin, quand le génie est presque rentré
+// Le mouvement : l'effet « génie » de macOS, vers la droite. Le panneau
+// sort du bouton de son onglet, comme une fenêtre d'un Dock vertical :
+// d'abord un filet qui sort de l'entonnoir posé sur le bouton, puis l'image
+// s'élargit et son haut et son bas se redressent jusqu'au panneau entier.
+// À la fermeture, il s'y engouffre, plus vite. Pendant le mouvement, c'est
+// une image du panneau ouvert (ShaderEffectSource), déformée sur une grille
+// par shaders/genie-side.vert ; une fois ouvert, le vrai panneau, net et
+// vivant. Les fenêtres se poussent dès l'ouverture ; à la fermeture, elles
+// ne reprennent la place qu'à la fin, quand le génie est presque rentré
 // (`releaseAt`).
 //
 // La fenêtre du panneau reste là, vide et transparente, ne prenant pas la
@@ -35,14 +37,19 @@ import "../widgets"
 // sa propre animation. Elle déborde de `lipR` à gauche du panneau, pour le
 // coin creusé qui le raccorde à la barre.
 //
-// D'un onglet à l'autre, la pastille de l'onglet ouvert glisse vers le
-// nouveau, et les vues se relaient : l'ancienne s'efface en partant du côté
-// opposé, la nouvelle arrive du côté de son onglet.
+// D'un onglet à l'autre, les vues se relaient : l'ancienne s'efface en
+// glissant vers le haut ou le bas, la nouvelle arrive de l'autre côté selon
+// l'ordre des onglets (empilés dans la barre des sessions), d'un léger zoom
+// et d'un ressort à peine marqué.
 PanelWindow { // qmllint disable uncreatable-type
     id: panel
 
     readonly property int minW: 340
-    readonly property int maxW: 860
+    // Par défaut, 30 % de la largeur de l'écran ; on peut le tirer jusqu'à
+    // la moitié (860 px au moins, sur un petit écran).
+    readonly property int screenW: panel.screen ? panel.screen.width : 1920
+    readonly property int defaultW: Math.round(panel.screenW * 0.3)
+    readonly property int maxW: Math.max(860, Math.round(panel.screenW * 0.5))
     // Le même écart que celui des fenêtres au bord de l'écran (gaps_out
     // d'Hyprland) : le haut du panneau tombe sur le haut des fenêtres.
     readonly property int edge: 18
@@ -51,18 +58,18 @@ PanelWindow { // qmllint disable uncreatable-type
     // entre une fenêtre et le panneau soit le gaps_out d'Hyprland (18),
     // comme entre deux fenêtres.
     readonly property int inset: 6
-    readonly property string uiFont: "Inter"
 
     // La fenêtre de la barre existe (shell.qml) : le panneau n'est créé
     // qu'après elle, et se recrée après elle si elle est recréée.
     property bool barReady: true
-    // Le bouton du panneau dans la barre : son retrait depuis le bord droit
-    // de l'écran et sa largeur (Bar.panelButtonInset / panelButtonWidth).
-    property real buttonInset: 14
-    property real buttonWidth: 34
+    // Le bouton de l'onglet ouvert, dans la barre des sessions à droite :
+    // son haut et son bas (SessionBar.tabTop), où le génie aboutit.
+    property real buttonTop: 18
+    property real buttonBottom: 48
 
     // La largeur du panneau, et le débord à gauche pour le coin creusé.
-    readonly property int panelW: Math.max(panel.minW, Math.min(panel.maxW, Widgets.panelWidth))
+    readonly property int panelW: Math.max(panel.minW, Math.min(panel.maxW,
+                                       Widgets.panelWidth > 0 ? Widgets.panelWidth : panel.defaultW))
     readonly property int lipR: Theme.radius
 
     // Le bord gauche qu'on tire : la largeur suit le pointeur (`dragW`),
@@ -155,13 +162,10 @@ PanelWindow { // qmllint disable uncreatable-type
         return panel.tabs.length;
     }
 
+    // L'ordre des onglets, celui de leurs boutons (SessionBar.tabs) : il
+    // donne le sens dans lequel les vues se relaient.
     readonly property var tabs: [
-        { key: "music", icon: "music.svg", label: I18n.tr("widget.music") },
-        { key: "files", icon: "folder.svg", label: I18n.tr("widget.explorer") },
-        { key: "system", icon: "monitor.svg", label: I18n.tr("widget.stats") },
-        { key: "agenda", icon: "calendar.svg", label: I18n.tr("widget.agenda") },
-        { key: "claude", icon: "sparkles.svg", label: I18n.tr("widget.claude"), badge: true },
-        { key: "settings", icon: "settings.svg", label: I18n.tr("widget.settings") }
+        { key: "claude" }, { key: "music" }, { key: "files" }, { key: "agenda" }, { key: "settings" }
     ]
 
     // ── Le panneau tel qu'ouvert ─────────────────────────────────
@@ -196,126 +200,12 @@ PanelWindow { // qmllint disable uncreatable-type
                 // gaps_out (18) au-dessus.
                 anchors.bottomMargin: panel.edge
 
-                // ── Les onglets ──────────────────────────────────────────
-                Rectangle {
-                    id: tabBar
-                    anchors.left: parent.left
-                    anchors.right: parent.right
-                    height: 40
-                    radius: Theme.radiusSmall + 3
-                    color: Theme.bgElevated
-
-                    // Le fond de l'onglet ouvert : une pastille qui glisse de l'un à
-                    // l'autre (et s'efface hors des onglets).
-                    Rectangle {
-                        id: tabPill
-                        readonly property int index: panel.tabIndex(Widgets.panelTab)
-                        readonly property bool onTab: tabPill.index < panel.tabs.length
-                        property real at: tabPill.onTab ? tabPill.index : 0
-                        Behavior on at { NumberAnimation { duration: 420; easing.type: Easing.OutQuint } }
-                        x: tabRow.x + tabPill.at * (tabRow.unit + tabRow.spacing)
-                        y: tabRow.y
-                        width: tabRow.unit
-                        height: tabRow.height
-                        radius: Theme.radiusSmall
-                        color: Theme.bgDeep
-                        opacity: tabPill.onTab ? 1 : 0
-                        Behavior on opacity { NumberAnimation { duration: 200 } }
-                    }
-
-                    Row {
-                        id: tabRow
-                        anchors.fill: parent
-                        anchors.margins: 3
-                        spacing: 3
-
-                        // Tous de la même largeur, toujours avec leur nom : l'onglet
-                        // ouvert se distingue par son fond, pas par sa taille.
-                        readonly property real unit: (tabRow.width - (panel.tabs.length - 1) * tabRow.spacing) / panel.tabs.length
-
-                        Repeater {
-                            model: panel.tabs
-
-                            Rectangle {
-                                id: tab
-                                required property var modelData
-                                readonly property bool active: Widgets.panelTab === tab.modelData.key
-
-                                width: tabRow.unit
-                                height: tabRow.height
-                                radius: Theme.radiusSmall
-                                color: !tab.active && tabMa.containsMouse ? Theme.hoverOverlay : "transparent"
-                                Behavior on color { ColorAnimation { duration: 200; easing.type: Easing.OutCubic } }
-
-                                Row {
-                                    anchors.centerIn: parent
-                                    spacing: 7
-
-                                    NixIcon {
-                                        anchors.verticalCenter: parent.verticalCenter
-                                        iconSize: 16
-                                        source: "../assets/ui/" + tab.modelData.icon
-                                        color: tab.active ? Theme.accentColor : Theme.iconColor
-                                        opacity: tab.active || tabMa.containsMouse ? 1 : 0.75
-                                        Behavior on color { ColorAnimation { duration: 260 } }
-                                        Behavior on opacity { NumberAnimation { duration: 200 } }
-                                    }
-                                    // Des sessions attendent : leur nombre.
-                                    Rectangle {
-                                        id: waitBadge
-                                        anchors.verticalCenter: parent.verticalCenter
-                                        visible: tab.modelData.badge === true && ClaudeSessions.waiting > 0
-                                        width: Math.max(16, waitText.implicitWidth + 8)
-                                        height: 16
-                                        radius: 8
-                                        color: Theme.accentColor
-                                        Text {
-                                            id: waitText
-                                            anchors.centerIn: parent
-                                            text: ClaudeSessions.waiting
-                                            font.family: panel.uiFont
-                                            font.pixelSize: 10
-                                            font.weight: Font.Bold
-                                            color: Theme.bgDeep
-                                        }
-                                    }
-                                    Text {
-                                        anchors.verticalCenter: parent.verticalCenter
-                                        // Trop étroit pour le nom entier : il s'abrège ; pour
-                                        // un nom lisible, il s'efface et l'icône reste seule.
-                                        readonly property real room: tab.width - 16 - 7 - 12
-                                                        - (waitBadge.visible ? waitBadge.width + 7 : 0)
-                                        visible: room >= 34
-                                        width: Math.min(implicitWidth, room)
-                                        elide: Text.ElideRight
-                                        text: tab.modelData.label
-                                        font.family: panel.uiFont
-                                        font.pixelSize: 12
-                                        font.weight: Font.Medium
-                                        color: tab.active ? Theme.textPrimary : Theme.textSecondary
-                                        Behavior on color { ColorAnimation { duration: 260 } }
-                                    }
-                                }
-
-                                MouseArea {
-                                    id: tabMa
-                                    anchors.fill: parent
-                                    hoverEnabled: true
-                                    cursorShape: Qt.PointingHandCursor
-                                    onClicked: Widgets.panelTab = tab.modelData.key
-                                }
-                            }
-                        }
-                    }
-                }
-
                 // ── La vue ───────────────────────────────────────────────
                 // Deux emplacements qui alternent : celui qui reçoit le nouvel
                 // onglet le charge, puis l'amène ; l'autre s'en va et se décharge.
                 Item {
                     id: stage
-                    anchors.top: tabBar.bottom
-                    anchors.topMargin: 16
+                    anchors.top: parent.top
                     anchors.left: parent.left
                     anchors.leftMargin: 6
                     anchors.right: parent.right
@@ -355,12 +245,23 @@ PanelWindow { // qmllint disable uncreatable-type
                     asynchronous: true
                     active: panel.live && pane.key !== "" && (pane.front || pane.t > 0)
                     sourceComponent: ({
-                        "music": musicView, "files": filesView, "system": systemView,
+                        "music": musicView, "files": filesView,
                         "agenda": agendaView, "claude": claudeView, "settings": settingsView
                     })[pane.key] || musicView
 
-                    opacity: pane.t
-                    transform: Translate { x: (1 - pane.t) * pane.side * 28 }
+                    // Les onglets sont empilés dans la barre des sessions : la vue
+                    // arrive d'en bas (onglet plus bas) ou d'en haut, en se
+                    // posant d'un léger zoom ; l'autre part à l'opposé.
+                    opacity: Math.min(1, pane.t)
+                    transform: [
+                        Translate { y: (1 - pane.t) * pane.side * 44 },
+                        Scale {
+                            origin.x: pane.width / 2
+                            origin.y: pane.height / 2
+                            xScale: 0.955 + 0.045 * pane.t
+                            yScale: 0.955 + 0.045 * pane.t
+                        }
+                    ]
                     // La vue qui part ne prend plus la souris.
                     enabled: pane.front
 
@@ -388,23 +289,26 @@ PanelWindow { // qmllint disable uncreatable-type
                     SequentialAnimation {
                         id: inAnim
                         // Le temps que l'ancienne commence à partir.
-                        PauseAnimation { duration: 70 }
-                        NumberAnimation { target: pane; property: "t"; to: 1; duration: 380; easing.type: Easing.OutQuint }
+                        PauseAnimation { duration: 60 }
+                        // Un ressort à peine marqué : elle dépasse un rien et se pose.
+                        NumberAnimation {
+                            target: pane; property: "t"; to: 1; duration: 520
+                            easing.type: Easing.OutBack; easing.overshoot: 0.7
+                        }
                     }
                     NumberAnimation {
                         id: outAnim
                         target: pane
                         property: "t"
                         to: 0
-                        duration: 170
-                        easing.type: Easing.InCubic
+                        duration: 180
+                        easing.type: Easing.InQuad
                     }
                 }
 
                 Component { id: musicView; MusicView {} }
                 // Ouvrir un fichier ne referme pas le panneau : il reste là.
                 Component { id: filesView; FileExplorer {} }
-                Component { id: systemView; FleetView {} }
                 // Un onglet, où mène aussi la palette de la barre (« Tous les
                 // réglages »).
                 Component { id: settingsView; Settings { showInternalHeader: false } }
@@ -416,8 +320,8 @@ PanelWindow { // qmllint disable uncreatable-type
     }
 
     // ── Le génie ─────────────────────────────────────────────────
-    // L'image du panneau ouvert, sur une grille fine en hauteur (les flancs
-    // s'incurvent) : shaders/genie.vert la tire vers le bouton.
+    // L'image du panneau ouvert, sur une grille fine en largeur (le haut et
+    // le bas s'incurvent) : shaders/genie-side.vert la tire vers le bouton.
     // Seulement sur le panneau et son coin creusé, pas sur le vide à gauche.
     ShaderEffect {
         id: genie
@@ -430,8 +334,8 @@ PanelWindow { // qmllint disable uncreatable-type
         property real t: 1 - panel.reveal
         property real itemW: genie.width
         property real itemH: genie.height
-        property real buttonL: genie.width - panel.buttonInset - panel.buttonWidth
-        property real buttonR: genie.width - panel.buttonInset
+        property real buttonT: panel.buttonTop
+        property real buttonB: panel.buttonBottom
         property var source: ShaderEffectSource {
             sourceItem: sheet
             sourceRect: Qt.rect(sheet.width - genie.width, 0, genie.width, sheet.height)
@@ -439,8 +343,8 @@ PanelWindow { // qmllint disable uncreatable-type
             live: true
         }
 
-        mesh: GridMesh { resolution: Qt.size(8, 64) }
-        vertexShader: Qt.resolvedUrl("../shaders/genie.vert.qsb")
+        mesh: GridMesh { resolution: Qt.size(64, 8) }
+        vertexShader: Qt.resolvedUrl("../shaders/genie-side.vert.qsb")
         fragmentShader: Qt.resolvedUrl("../shaders/genie.frag.qsb")
     }
 

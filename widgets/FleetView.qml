@@ -5,7 +5,8 @@ import Quickshell
 import Quickshell.Io
 import "../services"
 
-// La vue Système du panneau de droite : toute la flotte, une carte par
+// La flotte, au fond des bureaux vides (la vue « machines » de
+// DesktopLayer) : toute la flotte, une carte par
 // machine, celle-ci d'abord, toutes relevées de la même façon par leur
 // node_exporter (servers_watch, chaque seconde ; celle-ci sur 127.0.0.1). Sur
 // chaque carte : le processeur, la mémoire et la carte graphique ; puis ses
@@ -19,6 +20,14 @@ import "../services"
 //   ╰─────────────────────────────────────────────────╯
 Flickable {
     id: root
+
+    // Les cartes côte à côte : autant de colonnes que la largeur en
+    // laisse, chacune d'au moins `cardMin`.
+    property int cardMin: 420
+    readonly property int columns: Math.max(1, Math.min(root.cardCount,
+                                                        Math.floor((root.width + column.columnSpacing)
+                                                                   / (root.cardMin + column.columnSpacing))))
+    readonly property int cardCount: Math.max(1, root.servers.length)
 
     contentHeight: column.implicitHeight + 8
     clip: true
@@ -37,6 +46,42 @@ Flickable {
         list.forEach(s => map[s.name] = s);
         root.servers = list;
         cards.sync(list.map(s => s.name), () => root.byName = map);
+        var k = root.known, changed = false;
+        list.forEach(s => {
+            if (s.online && !s.error && (s.drives || []).length > 0) {
+                k[s.name] = { drives: s.drives, osName: s.os_name || "",
+                              nixpkgsRev: s.nixpkgs_rev || "", nixpkgsDate: s.nixpkgs_date || "" };
+                changed = true;
+            }
+        });
+        if (changed) {
+            root.known = k;
+            knownSave.start();
+        }
+    }
+    // Le dernier relevé complet de chaque machine (disques, système), pour
+    // garder la forme de sa carte quand elle est hors ligne ; gardé d'une
+    // session à l'autre (écrit au plus une fois par minute).
+    property var known: ({})
+    FileView {
+        id: knownFile
+        path: Quickshell.dataPath("fleet-known.json")
+        printErrors: false
+        onLoaded: {
+            try {
+                var saved = JSON.parse(knownFile.text());
+                var k = root.known;
+                for (var name in saved)
+                    if (!(name in k))
+                        k[name] = saved[name];
+                root.known = k;
+            } catch (e) {}
+        }
+    }
+    Timer {
+        id: knownSave
+        interval: 60000
+        onTriggered: knownFile.setText(JSON.stringify(root.known))
     }
 
     // Les dernières valeurs du processeur, par machine, pour la courbe.
@@ -124,7 +169,10 @@ Flickable {
     // `m` : { name, online, error, uptime, cpu, temp, ramUsed, ramTotal,
     //         gpu: { asleep, usage, used, total } | null, drives, osName, nixpkgsRev, nixpkgsDate,
     //         onBattery, watts, containers, failed: ["backup.service"], systemd,
-    //         host, canWake, lastSeen, remote }
+    //         host, lastSeen, remote }
+    // Hors ligne, la carte garde sa forme (mesures à « — », disques et
+    // système du dernier relevé, grisés) : elle ne change pas de taille
+    // quand la machine revient.
     component MachineCard: Rectangle {
         id: card
         required property var m
@@ -209,7 +257,8 @@ Flickable {
                 // Une session dans le terminal, et l'alimentation : en ssh
                 // pour une autre machine, ici même pour celle-ci.
                 BarButton {
-                    visible: card.up
+                    enabled: card.up
+                    opacity: card.up ? 1 : 0.35
                     size: 26
                     icon: "terminal.svg"
                     onClicked: {
@@ -220,7 +269,8 @@ Flickable {
                     }
                 }
                 BarButton {
-                    visible: card.up
+                    enabled: card.up
+                    opacity: card.up ? 1 : 0.35
                     size: 26
                     icon: "power.svg"
                     onClicked: powerMenu.visible = !powerMenu.visible
@@ -232,7 +282,7 @@ Flickable {
             // droite les watts : la batterie quand elle se décharge (toute la
             // machine), sinon le processeur (RAPL).
             RowLayout {
-                visible: card.up && (card.m.osName !== "" || card.m.watts >= 0)
+                visible: !card.m.online || (card.up && (card.m.osName !== "" || card.m.watts >= 0))
                 Layout.fillWidth: true
                 Layout.topMargin: -6
                 spacing: 8
@@ -241,13 +291,13 @@ Flickable {
                     elide: Text.ElideRight
                     text: [card.m.osName].concat(card.m.nixpkgsRev !== ""
                               ? [I18n.tr("fleet.nixpkgs", { rev: card.m.nixpkgsRev }), root.day(card.m.nixpkgsDate)]
-                              : []).filter(x => x).join("  ·  ")
+                              : []).filter(x => x).join("  ·  ") || "—"
                     font.family: "Inter"
                     font.pixelSize: 11
                     color: Theme.textDim
                 }
                 Text {
-                    visible: card.m.watts >= 0
+                    visible: card.up && card.m.watts >= 0
                     text: I18n.tr(card.m.onBattery ? "fleet.wattsBattery" : "fleet.wattsCpu",
                                   { n: Math.round(card.m.watts) })
                     font.family: "Inter"
@@ -354,54 +404,30 @@ Flickable {
                 }
             }
 
-            // Hors ligne : le réveiller, si on connaît son adresse.
-            Rectangle {
-                visible: !card.m.online && card.m.canWake
-                implicitWidth: wakeText.implicitWidth + 22
-                implicitHeight: 30
-                radius: Theme.radiusSmall
-                color: wakeMa.containsMouse ? Theme.selectedFill : Theme.hoverOverlay
-                Text {
-                    id: wakeText
-                    anchors.centerIn: parent
-                    text: I18n.tr("fleet.wake")
-                    font.family: "Inter"
-                    font.pixelSize: 12
-                    font.weight: Font.Medium
-                    color: Theme.textPrimary
-                }
-                MouseArea {
-                    id: wakeMa
-                    anchors.fill: parent
-                    hoverEnabled: true
-                    cursorShape: Qt.PointingHandCursor
-                    onClicked: root.act(["on", card.m.name])
-                }
-            }
-
             // ── Les mesures ──
             RowLayout {
-                visible: card.up
+                visible: card.up || !card.m.online
                 Layout.fillWidth: true
                 spacing: 12
 
                 Metric {
                     label: "CPU"
                     value: card.m.cpu
-                    detail: card.m.temp > 0 ? card.m.temp + " °C" : ""
-                    curve: root.history[card.m.name] || []
+                    detail: card.up && card.m.temp > 0 ? card.m.temp + " °C" : ""
+                    curve: card.up ? root.history[card.m.name] || [] : []
                     tone: Theme.colorCoral
                 }
                 Metric {
                     label: "RAM"
                     value: card.m.ramTotal > 0 ? Math.round(card.m.ramUsed / card.m.ramTotal * 100) : -1
-                    detail: card.m.ramTotal > 0 ? root.bytes(card.m.ramUsed) + " / " + root.bytes(card.m.ramTotal) : ""
+                    detail: card.up && card.m.ramTotal > 0 ? root.bytes(card.m.ramUsed) + " / " + root.bytes(card.m.ramTotal) : ""
                     tone: Theme.colorSuccess
                 }
                 Metric {
                     label: "GPU"
-                    value: !card.m.gpu || card.m.gpu.asleep ? -1 : card.m.gpu.usage
-                    detail: !card.m.gpu ? I18n.tr("stats.notDetected")
+                    value: !card.up || !card.m.gpu || card.m.gpu.asleep ? -1 : card.m.gpu.usage
+                    detail: !card.up ? ""
+                          : !card.m.gpu ? I18n.tr("stats.notDetected")
                           : card.m.gpu.asleep ? I18n.tr("stats.asleep")
                           : [card.m.gpu.total > 0 ? root.bytes(card.m.gpu.used) + " / " + root.bytes(card.m.gpu.total) : "",
                              card.m.gpu.temp > 0 ? card.m.gpu.temp + " °C" : ""].filter(x => x).join(" · ")
@@ -414,14 +440,26 @@ Flickable {
             // (DiskTiles). Un clic le montre dans l'Explorer, sur sa machine
             // (montée au besoin) ; un disque amovible d'ici s'éjecte.
             ColumnLayout {
-                visible: card.up && card.m.drives.length > 0
+                // Hors ligne, toujours là : ses disques du dernier relevé, ou
+                // un bloc vide de la même hauteur quand on ne les connaît pas.
+                visible: !card.m.online || (card.up && card.m.drives.length > 0)
+                enabled: card.up
                 Layout.fillWidth: true
                 spacing: 9
 
                 Rectangle { Layout.fillWidth: true; implicitHeight: 1; color: Theme.dividerColor }
 
+                Rectangle {
+                    visible: card.m.drives.length === 0
+                    Layout.fillWidth: true
+                    implicitHeight: tiles.blockHeight
+                    radius: Theme.radiusSmall
+                    color: Theme.hoverOverlay
+                }
+
                 DiskTiles {
                     id: tiles
+                    visible: card.m.drives.length > 0
                     Layout.fillWidth: true
                     disks: Disks.fromDrives(card.m.drives, card.m.remote ? card.m.name : "",
                                             card.m.host || "", card.m.name, false)
@@ -591,13 +629,16 @@ Flickable {
         }
     }
 
-    ColumnLayout {
+    GridLayout {
         id: column
         width: root.width
-        spacing: 10
+        columns: root.columns
+        rowSpacing: 14
+        columnSpacing: 14
 
         RowLayout {
             Layout.fillWidth: true
+            Layout.columnSpan: column.columns
             Text {
                 text: I18n.tr("fleet.title")
                 font.family: "Inter"
@@ -626,14 +667,18 @@ Flickable {
 
             MachineCard {
                 required property string key
+                Layout.alignment: Qt.AlignTop
+                Layout.preferredWidth: root.cardMin
+                Layout.fillWidth: true
                 readonly property var modelData: root.byName[key] || ({ name: key })
+                // Hors ligne : ce qu'on savait d'elle au dernier relevé.
+                readonly property var last: modelData.online ? ({}) : root.known[key] || ({})
                 m: ({
                     name: modelData.name,
                     remote: !modelData.local,
                     host: modelData.host,
                     online: modelData.online,
                     error: modelData.error,
-                    canWake: modelData.can_wake,
                     uptime: modelData.uptime_s,
                     cpu: modelData.measured && !modelData.error ? modelData.cpu_usage : -1,
                     temp: modelData.temp,
@@ -642,10 +687,10 @@ Flickable {
                     gpu: modelData.gpu ? { asleep: modelData.gpu.asleep, usage: modelData.gpu.usage,
                                            used: modelData.gpu.mem_used, total: modelData.gpu.mem_total,
                                            temp: modelData.gpu.temp } : null,
-                    drives: modelData.drives || [],
-                    osName: modelData.os_name || "",
-                    nixpkgsRev: modelData.nixpkgs_rev || "",
-                    nixpkgsDate: modelData.nixpkgs_date || "",
+                    drives: modelData.online ? modelData.drives || [] : last.drives || [],
+                    osName: modelData.online ? modelData.os_name || "" : last.osName || "",
+                    nixpkgsRev: modelData.online ? modelData.nixpkgs_rev || "" : last.nixpkgsRev || "",
+                    nixpkgsDate: modelData.online ? modelData.nixpkgs_date || "" : last.nixpkgsDate || "",
                     // La batterie qui se décharge dit toute la machine ; sinon
                     // le processeur seul.
                     onBattery: modelData.battery_watts >= 0,

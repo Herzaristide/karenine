@@ -6,8 +6,8 @@ import Quickshell.Io
 // Les sessions Claude Code, telles qu'anna les suit (anna/src/claude/
 // sessions.rs) : celles qui tournent — qui attend une réponse, qui
 // travaille et à quoi — puis les dernières terminées. Toujours suivi, même
-// panneau fermé : la barre du bas marque d'un point le bouton du panneau
-// quand une session attend.
+// panneau fermé : la barre des sessions (SessionBar) les montre toutes, et
+// le nombre de celles qui attendent sur l'onglet Claude.
 Singleton {
     id: root
 
@@ -87,6 +87,64 @@ Singleton {
             id: pinPrefs
             property var ids: []
         }
+    }
+
+    // ── Le tri ───────────────────────────────────────────────────
+    // Les sessions par urgence, comme la barre des sessions les montre
+    // (panels/SessionBar.qml) : [{ key, items }], les vides ôtés. key :
+    // "pinned" (ouvertes puis terminées, la dernière épinglée d'abord),
+    // "waiting", "busy", "idle", "today" (terminées du jour), "earlier"
+    // (d'avant aujourd'hui, seulement si showOld). Les ouvertes sans rien
+    // faire d'avant aujourd'hui ne se montrent qu'avec showOld aussi.
+    // query filtre sur le titre, le projet et la branche.
+    function midnight(ms) {
+        var d = new Date(ms);
+        return new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
+    }
+    function isOld(s) {
+        return s.updated > 0 && s.updated < root.midnight(Date.now());
+    }
+    function sectionsFor(query, showOld) {
+        var q = (query || "").trim().toLowerCase();
+        var match = s => q === "" || ((s.title || "") + " " + (s.project || "") + " " + (s.branch || ""))
+            .toLowerCase().indexOf(q) >= 0;
+        var live = root.live.filter(match);
+        var recent = root.recent.filter(match);
+        var pinned = live.filter(s => root.isPinned(s))
+            .concat(recent.filter(s => root.isPinned(s))
+                    .sort((a, b) => root.pins.indexOf(a.id) - root.pins.indexOf(b.id)));
+        var ul = live.filter(s => !root.isPinned(s));
+        var ur = recent.filter(s => !root.isPinned(s));
+        return [
+            { key: "pinned", items: pinned },
+            { key: "waiting", items: ul.filter(s => s.state === "waiting") },
+            { key: "busy", items: ul.filter(s => s.state === "busy") },
+            { key: "idle", items: ul.filter(s => s.state === "idle" && (showOld || !root.isOld(s))) },
+            { key: "today", items: ur.filter(s => !root.isOld(s)) },
+            { key: "earlier", items: showOld ? ur.filter(s => root.isOld(s)) : [] }
+        ].filter(g => g.items.length > 0);
+    }
+    // Toutes, dans l'ordre affiché par défaut : ce que parcourent Alt+↑ / Alt+↓.
+    readonly property var ordered: root.sectionsFor("", false).reduce((acc, g) => acc.concat(g.items), [])
+
+    // La session d'au-dessus (-1) ou d'en dessous (1) de celle qu'on lit.
+    function step(d) {
+        var list = root.ordered;
+        if (list.length === 0)
+            return;
+        var i = list.findIndex(s => s.id === ClaudeChat.sessionId);
+        var next = list[i < 0 ? 0 : (i + d + list.length) % list.length];
+        if (next && next.id !== ClaudeChat.sessionId)
+            root.openInPanel(next);
+    }
+
+    // Ouvrir une session dans l'onglet Claude du panneau.
+    function openInPanel(session) {
+        if (!session)
+            return;
+        if (session.id !== ClaudeChat.sessionId || !ClaudeChat.open)
+            ClaudeChat.openSession(session);
+        Widgets.show("claude");
     }
 
     // Une nouvelle session dans un terminal, dans ce dossier.
