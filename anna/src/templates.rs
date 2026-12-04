@@ -63,6 +63,14 @@ pub fn render_all(state: &AppState) -> io::Result<()> {
             "zed-theme.json.tmpl",
             home.join(".config/zed/themes/accent.json"),
         ),
+        // Foliate loads every JSON in its themes dir as a reading theme (page
+        // background, text, links), but only at startup. The file carries
+        // both palettes (@LIGHT_*@ / @DARK_*@) since Foliate itself switches
+        // between its light and dark variants with the color scheme.
+        (
+            "foliate-theme.json.tmpl",
+            home.join(".config/com.github.johnfactotum.Foliate/themes/karenine.json"),
+        ),
     ];
 
     for (tmpl_name, out_path) in templates {
@@ -150,6 +158,17 @@ fn build_substitutions(state: &AppState) -> HashMap<String, String> {
         }
     }
 
+    // Both palettes whatever the active mode, for apps that hold a light and
+    // a dark variant and pick one themselves (Foliate).
+    for (prefix, palette) in [
+        ("LIGHT", &state.palette_light),
+        ("DARK", &state.palette_dark),
+    ] {
+        for (key, hex) in palette {
+            subs.insert(format!("@{prefix}_{}@", key.to_uppercase()), hex.clone());
+        }
+    }
+
     subs
 }
 
@@ -219,6 +238,15 @@ mod tests {
         s.set_mode("light").unwrap();
         let subs = build_substitutions(&s);
         assert_eq!(subs["@BASE00@"], s.palette_light["base00"]);
+    }
+
+    #[test]
+    fn both_palettes_are_available_in_any_mode() {
+        let mut s = state();
+        s.set_mode("dark").unwrap();
+        let subs = build_substitutions(&s);
+        assert_eq!(subs["@LIGHT_BASE00@"], s.palette_light["base00"]);
+        assert_eq!(subs["@DARK_BASE05@"], s.palette_dark["base05"]);
     }
 
     /// `@UPPER_CASE@` tokens left in `s` (CSS `@define-color` etc. are not).
