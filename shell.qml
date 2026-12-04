@@ -30,7 +30,7 @@ ShellRoot {
     //   echo "voix"     > /tmp/qs-panel.fifo   → parle au pilote (comme `anna voice`)
     //   echo "controls" > /tmp/qs-panel.fifo   → bascule les réglages
     //   echo "close"    > /tmp/qs-panel.fifo   → ferme tout
-    //   NOM : explorer, stats (le fond « machines »), globe (le fond « globe »), agenda, lecteur, musique, claude, reglages (onglets),
+    //   NOM : explorer, stats (le fond « machines »), agenda, lecteur, musique, claude, reglages (onglets),
     //         son, micro, wifi, bluetooth, telephone, notifications, energie,
     //         alimentation, taches (volets de la barre), tout
     //   echo "reglage:langue:fr" > /tmp/qs-panel.fifo → la langue de l'interface
@@ -134,17 +134,10 @@ ShellRoot {
         }
     }
 
-    // Le fond des bureaux vides (le géoïde ou les machines), à la place des
-    // fenêtres : il suit la barre et le panneau comme elles (sa zone, 0,
-    // n'en réserve aucune).
-    Variants {
-        model: root.primaryScreens
-
-        DesktopLayer {
-            property var modelData
-            screen: modelData
-        }
-    }
+    // Le fond des bureaux vides (DesktopLayer, le géoïde de panels/Globe.qml)
+    // n'est plus chargé : le code reste, prêt à resservir. Pour le remettre :
+    //   Variants { model: root.primaryScreens
+    //       DesktopLayer { property var modelData; screen: modelData } }
 
     // La barre du bas, la barre des sessions et le panneau de droite,
     // ensemble, dans cet ordre. Hyprland range les

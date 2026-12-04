@@ -165,7 +165,8 @@ PanelWindow { // qmllint disable uncreatable-type
     // L'ordre des onglets, celui de leurs boutons (SessionBar.tabs) : il
     // donne le sens dans lequel les vues se relaient.
     readonly property var tabs: [
-        { key: "claude" }, { key: "music" }, { key: "files" }, { key: "agenda" }, { key: "settings" }
+        { key: "claude" }, { key: "music" }, { key: "files" }, { key: "system" }, { key: "agenda" },
+        { key: "settings" }
     ]
 
     // ── Le panneau tel qu'ouvert ─────────────────────────────────
@@ -245,7 +246,7 @@ PanelWindow { // qmllint disable uncreatable-type
                     asynchronous: true
                     active: panel.live && pane.key !== "" && (pane.front || pane.t > 0)
                     sourceComponent: ({
-                        "music": musicView, "files": filesView,
+                        "music": musicView, "files": filesView, "system": systemView,
                         "agenda": agendaView, "claude": claudeView, "settings": settingsView
                     })[pane.key] || musicView
 
@@ -309,6 +310,8 @@ PanelWindow { // qmllint disable uncreatable-type
                 Component { id: musicView; MusicView {} }
                 // Ouvrir un fichier ne referme pas le panneau : il reste là.
                 Component { id: filesView; FileExplorer {} }
+                // Les machines du tailnet, leurs cartes et leurs disques.
+                Component { id: systemView; FleetView {} }
                 // Un onglet, où mène aussi la palette de la barre (« Tous les
                 // réglages »).
                 Component { id: settingsView; Settings { showInternalHeader: false } }

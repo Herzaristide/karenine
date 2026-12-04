@@ -12,9 +12,9 @@ import "../services"
 // sait à quel pays il appartient.
 //
 // Il n'apparaît que quand le workspace actif de son écran n'a aucune
-// fenêtre, et s'efface dès qu'une s'ouvre. Il tourne seul, lentement ; on
-// le saisit pour le faire tourner (horizontalement seulement), il garde
-// l'élan au lâcher puis reprend sa dérive. Le pays sous la souris s'avive
+// fenêtre, et s'efface dès qu'une s'ouvre. Il ne tourne pas seul : on le
+// saisit pour le faire tourner (horizontalement seulement), il garde
+// l'élan au lâcher puis s'arrête. Le pays sous la souris s'avive
 // et se nomme ; un clic le choisit : ses points se remplissent, le globe
 // s'arrête et l'amène au milieu. Rien n'est calculé quand il est caché.
 //
@@ -28,10 +28,7 @@ Item {
 
     readonly property var monitor: globe.screen ? Hyprland.monitorFor(globe.screen) : null
     readonly property var workspace: globe.monitor ? globe.monitor.activeWorkspace : null
-    // La vue de bureau choisie (Widgets.desktopView) : une autre vue,
-    // et il s'efface comme si une fenêtre s'ouvrait.
-    property bool active: true
-    readonly property bool empty: globe.active && globe.workspace !== null
+    readonly property bool empty: globe.workspace !== null
                                   && globe.workspace.toplevels.values.length === 0
 
     // ── La forme ─────────────────────────────────────────────────
@@ -119,8 +116,7 @@ Item {
     // La rotation autour de l'axe vertical, seule libre.
     property real yaw: 0.3
 
-    // La dérive au repos (rad/s) et l'élan laissé par la main.
-    readonly property real drift: 0.05
+    // L'élan laissé par la main (rad/s), qui s'amortit jusqu'à l'arrêt.
     property real spin: 0
 
     // ── Les pays ─────────────────────────────────────────────────
@@ -270,15 +266,17 @@ Item {
         }
     }
 
-    // Il tourne seul tant qu'aucun pays n'est choisi : un pays choisi
-    // arrête la dérive et l'élan, le temps qu'on le regarde.
+    // L'élan d'un lâcher, qui s'amortit ; rien ne tourne sinon. Un pays
+    // choisi l'arrête, le temps qu'on le regarde.
     FrameAnimation {
-        running: globe.visible && !hand.pressed && globe.selectId === 0 && !focusAnim.running
+        running: globe.visible && globe.spin !== 0 && !hand.pressed && globe.selectId === 0
+                 && !focusAnim.running
         onTriggered: {
             var dt = Math.min(frameTime, 0.1);
-            // L'élan s'amortit, la dérive reprend la main.
             globe.spin *= Math.exp(-dt * 2.2);
-            globe.yaw += (globe.drift + globe.spin) * dt;
+            if (Math.abs(globe.spin) < 0.002)
+                globe.spin = 0;
+            globe.yaw += globe.spin * dt;
         }
     }
 
@@ -789,7 +787,7 @@ Item {
     // centre), relâcher laisse l'élan du dernier geste ; le mouvement
     // vertical est ignoré. Un clic sans glisser choisit le pays : il se
     // s'allume, le globe s'arrête et l'amène au milieu. Un second
-    // clic sur lui, ou un clic dans le vide, le relâche et la dérive reprend.
+    // clic sur lui, ou un clic dans le vide, le relâche.
     MouseArea {
         id: hand
         anchors.fill: parent
@@ -849,7 +847,7 @@ Item {
             // Un pays choisi tient le globe : pas d'élan, il reste où on
             // l'a laissé. Sinon, un geste arrêté avant de lâcher ne lance rien.
             var still = globe.selectId !== 0 || Date.now() - lastT > 80;
-            globe.spin = still ? 0 : Math.max(-6, Math.min(6, velocity - globe.drift));
+            globe.spin = still ? 0 : Math.max(-6, Math.min(6, velocity));
         }
     }
 }

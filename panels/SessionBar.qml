@@ -13,22 +13,23 @@ import "../widgets"
 // largeur) et avant le panneau, qui se range à sa gauche.
 //
 // En haut, les onglets du panneau de droite (Claude, Musique, Explorer,
-// Agenda, Réglages) : c'est d'ici seulement qu'on l'ouvre et qu'on passe
+// Système, Agenda, Réglages) : c'est d'ici seulement qu'on l'ouvre et qu'on passe
 // d'un onglet à l'autre. Puis « + » (l'accueil : une nouvelle session), et
 // une icône par session Claude Code, par urgence (ClaudeSessions.
-// sectionsFor) : les initiales de son projet et un point d'état. La survoler
+// sectionsFor), sans celles qui sont terminées sauf épinglées : les initiales de son
+// projet et un point d'état. La survoler
 // allonge l'icône vers la gauche, avec son titre, son projet, sa branche, son
 // état et depuis quand (rien d'autre ne s'ouvre) ; un clic l'ouvre dans
 // l'onglet Claude du panneau ; le clic droit l'épingle ou la désépingle.
 //
 //   ┃ ✦ ┃   Claude (le nombre qui attend)
-//   ┃ ♫ ┃   Musique, Explorer, Agenda, Réglages
+//   ┃ ♫ ┃   Musique, Explorer, Système, Agenda, Réglages
 //   ┃ ─ ┃
 //   ┃ + ┃   l'accueil (une nouvelle session)
 //   ┃KA●┃   attend : l'accent, qui pulse
 //   ┃ ─ ┃
 //   ┃GP●┃   travaille : cyan
-//   ┃AN ┃   terminée
+//   ┃AN●┃   inactive, encore ouverte
 PanelWindow { // qmllint disable uncreatable-type
     id: sidebar
 
@@ -59,6 +60,7 @@ PanelWindow { // qmllint disable uncreatable-type
         { key: "claude", icon: "sparkles.svg" },
         { key: "music", icon: "music.svg" },
         { key: "files", icon: "folder.svg" },
+        { key: "system", icon: "monitor.svg" },
         { key: "agenda", icon: "calendar.svg" },
         { key: "settings", icon: "settings.svg" }
     ]
@@ -79,7 +81,15 @@ PanelWindow { // qmllint disable uncreatable-type
         onTriggered: sidebar.tick++
     }
 
-    readonly property var stripSections: sidebar.tick >= 0 ? ClaudeSessions.sectionsFor("", false) : []
+    // Les sessions ouvertes, et les épinglées : celles qui sont terminées
+    // (« ended ») n'y restent que si on les a épinglées ; l'accueil de
+    // l'onglet Claude les garde toutes.
+    readonly property var stripSections: sidebar.tick >= 0
+        ? ClaudeSessions.sectionsFor("", false)
+            .map(g => ({ key: g.key,
+                         items: g.key === "pinned" ? g.items : g.items.filter(s => s.state !== "ended") }))
+            .filter(g => g.items.length > 0)
+        : []
     // La session lue : seulement quand le panneau la montre.
     readonly property string currentId: Widgets.panelOpen && Widgets.panelTab === "claude" && ClaudeChat.open
                                         ? ClaudeChat.sessionId : ""
@@ -246,7 +256,8 @@ PanelWindow { // qmllint disable uncreatable-type
     }
 
     // Une session dans la bande : les initiales de son projet, un point
-    // d'état ; celle qu'on lit, cerclée d'accent.
+    // d'état ; celle qu'on lit, cerclée d'accent ; une épinglée porte une
+    // épingle.
     component SessionIcon: Item {
         id: icon
         required property var modelData
@@ -254,6 +265,7 @@ PanelWindow { // qmllint disable uncreatable-type
         readonly property bool isWaiting: icon.modelData.state === "waiting"
         readonly property bool isBusy: icon.modelData.state === "busy"
         readonly property bool isLive: ["waiting", "busy", "idle"].indexOf(icon.modelData.state) >= 0
+        readonly property bool pinned: ClaudeSessions.pins.indexOf(icon.modelData.id) >= 0
 
         width: sidebar.barW
         height: 30
@@ -295,6 +307,10 @@ PanelWindow { // qmllint disable uncreatable-type
                     NumberAnimation { to: 0.35; duration: 800; easing.type: Easing.InOutSine }
                     NumberAnimation { to: 1; duration: 800; easing.type: Easing.InOutSine }
                 }
+            }
+            // Épinglée : une épingle dans le coin bas gauche, en face du point.
+            PinBadge {
+                visible: icon.pinned
             }
         }
         // Survolée, elle s'allonge (pill) ; un clic l'ouvre dans le panneau,
@@ -418,6 +434,7 @@ PanelWindow { // qmllint disable uncreatable-type
             readonly property bool isBusy: pill.s.state === "busy"
             readonly property bool isLive: ["waiting", "busy", "idle"].indexOf(pill.s.state) >= 0
             readonly property bool current: (pill.s.id || "") !== "" && pill.s.id === sidebar.currentId
+            readonly property bool pinned: (pill.s.id || "") !== "" && ClaudeSessions.pins.indexOf(pill.s.id) >= 0
             // Ce qu'elle demande ou fait, en plus, si elle tourne.
             readonly property string doing: pill.isWaiting ? (pill.s.ask || "") : pill.isBusy ? (pill.s.activity || "") : ""
             readonly property string meta: [pill.s.project || "", pill.s.branch || "", sidebar.stateText(pill.s),
@@ -493,6 +510,11 @@ PanelWindow { // qmllint disable uncreatable-type
                 border.width: 1.5
                 border.color: Theme.bgDeep
                 color: pill.isWaiting ? Theme.accentColor : pill.isBusy ? Theme.colorCyan : Theme.textDim
+            }
+            // L'épingle, à la même place que sur l'icône.
+            PinBadge {
+                x: parent.width - 30 + 1
+                visible: pill.pinned
             }
 
             MouseArea {

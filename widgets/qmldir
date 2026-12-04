@@ -32,6 +32,7 @@ Waveform 1.0 Waveform.qml
 Lip 1.0 Lip.qml
 BarButton 1.0 BarButton.qml
 BarPill 1.0 BarPill.qml
+BarSlider 1.0 BarSlider.qml
 BarIcon 1.0 BarIcon.qml
 PopSlider 1.0 PopSlider.qml
 SoundDevices 1.0 SoundDevices.qml
@@ -57,3 +58,4 @@ ClaudeHome 1.0 ClaudeHome.qml
 BatteryGlyph 1.0 BatteryGlyph.qml
 ClaudeCommand 1.0 ClaudeCommand.qml
 ClaudeToolCard 1.0 ClaudeToolCard.qml
+PinBadge 1.0 PinBadge.qml

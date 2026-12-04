@@ -395,6 +395,31 @@ Item {
                 font.weight: Font.DemiBold
                 color: Theme.textPrimary
             }
+            // L'épingle : la session reste dans la barre des sessions
+            // (SessionBar), même terminée, en tête. Pleine quand elle y est.
+            Rectangle {
+                id: pinBtn
+                readonly property bool pinned: ClaudeSessions.pins.indexOf(ClaudeChat.sessionId) >= 0
+                visible: !root.isAgent && !ClaudeChat.isNew && ClaudeChat.sessionId !== ""
+                implicitWidth: 28
+                implicitHeight: 28
+                radius: Theme.radiusSmall
+                color: pinMa.containsMouse ? Theme.hoverOverlay : "transparent"
+                NixIcon {
+                    anchors.centerIn: parent
+                    iconSize: 15
+                    source: "../assets/icons/" + (pinBtn.pinned ? "pin-fill.svg" : "pin.svg")
+                    color: pinBtn.pinned || pinMa.containsMouse ? Theme.accentColor : Theme.iconColor
+                }
+                Accessible.name: I18n.tr(pinBtn.pinned ? "claude.chat.unpin" : "claude.chat.pin")
+                MouseArea {
+                    id: pinMa
+                    anchors.fill: parent
+                    hoverEnabled: true
+                    cursorShape: Qt.PointingHandCursor
+                    onClicked: ClaudeSessions.togglePin({ id: ClaudeChat.sessionId })
+                }
+            }
             // L'état des serveurs MCP : combien sont connectés ; un clic
             // ouvre leur liste (mcpPop). Seulement dans une session démarrée,
             // qui l'annonce elle-même.
@@ -776,29 +801,61 @@ Item {
         spacing: 10
         boundsBehavior: Flickable.StopAtBounds
         model: ClaudeChat.items
-        cacheBuffer: 1200
+        // Le plus récent à l'index 0 (ClaudeChat.items), en bas : la liste se
+        // construit du bas, où elle s'ouvre, et ne crée que ce qui s'y voit.
+        // Le bas est le début de la liste : une place exacte, sans viser une
+        // fin dont la hauteur n'est qu'estimée.
+        verticalLayoutDirection: ListView.BottomToTop
+        cacheBuffer: 600
 
-        // Collée en bas tant qu'on n'est pas remonté lire plus haut.
+        // Collée en bas tant qu'on n'est pas remonté lire plus haut
+        // (atYEnd : le bas à l'écran, quel que soit le sens de la liste).
+        //
+        // Ce qu'on lit décide, au fil du geste (molette, glisser, élan) et
+        // pas seulement à sa fin : la ListView ne connaît la hauteur que des
+        // lignes créées et estime les autres, si bien que contentHeight bouge
+        // dès qu'on remonte. Si `stick` restait vrai jusqu'à la fin du geste,
+        // chaque ligne créée en remontant ramenait la vue en bas, et le
+        // défilement semblait sauter au hasard. Et rien ne recolle pendant
+        // un geste.
         property bool stick: true
+        onContentYChanged: if (list.moving || list.dragging) list.stick = list.atYEnd
         onMovementEnded: list.stick = list.atYEnd
         onAtYBeginningChanged: if (list.atYBeginning && list.moving) ClaudeChat.loadEarlier()
-        onContentHeightChanged: if (list.stick) Qt.callLater(list.positionViewAtEnd)
+        onContentHeightChanged: list.follow()
+        // Le champ qui grandit, le panneau qu'on élargit : le bas reste en vue.
+        onHeightChanged: list.follow()
+        // Une autre conversation (une session, un sous-agent, un retour) :
+        // le modèle est vidé, la suivante s'ouvre en bas. Sans cela, elle
+        // s'ouvrait là où la précédente avait été laissée.
+        onCountChanged: if (list.count === 0) list.stick = true
+
+        function follow() {
+            if (list.stick && !list.moving && !list.dragging)
+                Qt.callLater(list.toEnd);
+        }
+        // Relu au moment d'agir : un geste a pu commencer entre-temps. Le
+        // bas, c'est le début de la liste (BottomToTop).
+        function toEnd() {
+            if (list.stick && !list.moving && !list.dragging)
+                list.positionViewAtBeginning();
+        }
 
         Connections {
             target: ClaudeChat
             function onAppended() {
-                if (list.stick)
-                    Qt.callLater(list.positionViewAtEnd);
+                list.follow();
             }
-            function onPrepended(count) {
-                list.positionViewAtIndex(count, ListView.Beginning);
-            }
+            // Les messages plus anciens s'ajoutent au bout du modèle, en haut
+            // de la vue : ce qu'on lit ne bouge pas.
             function onOpenChanged() {
                 list.stick = true;
             }
         }
 
-        header: Item {
+        // En haut (le bout de la liste, BottomToTop) : les messages plus
+        // anciens à charger, ou une conversation vide.
+        footer: Item {
             width: list.width
             height: ClaudeChat.first > 0 ? 34 : (ClaudeChat.loaded && ClaudeChat.items.count === 0 ? 120 : 0)
             Text {
@@ -870,7 +927,8 @@ Item {
             }
         }
 
-        footer: Item {
+        // En bas (le début de la liste, BottomToTop) : ce qui s'écrit.
+        header: Item {
             width: list.width
             height: footCol.implicitHeight + 8
             Column {
@@ -895,7 +953,6 @@ Item {
                         font.family: "Inter"
                         font.pixelSize: 13
                         font.italic: writing.thinking
-                        lineHeight: 1.15
                         color: writing.thinking ? Theme.textDim : Theme.textPrimary
                     }
                 }
@@ -985,15 +1042,23 @@ Item {
                     y: 8
                     width: parent.width - 24
                     spacing: 4
-                    Text {
+                    // Sélectionnable, comme les réponses (Ctrl+C la copie).
+                    TextEdit {
                         id: userText
                         width: parent.width
                         visible: (u.it.text || "") !== ""
                         text: u.it.text || ""
-                        wrapMode: Text.Wrap
+                        textFormat: TextEdit.PlainText
+                        readOnly: true
+                        selectByMouse: true
+                        wrapMode: TextEdit.Wrap
                         font.family: "Inter"
                         font.pixelSize: 13
                         color: Theme.textPrimary
+                        selectionColor: Qt.alpha(Theme.accentColor, 0.45)
+                        selectedTextColor: Theme.textPrimary
+                        onActiveFocusChanged: if (!activeFocus) deselect()
+                        HoverHandler { cursorShape: Qt.IBeamCursor }
                     }
                     Text {
                         visible: (u.it.images || 0) > 0
@@ -1014,7 +1079,6 @@ Item {
             markdown: it.text || ""
             font.family: "Inter"
             font.pixelSize: 13
-            lineHeight: 1.15
             color: Theme.textPrimary
         }
     }
@@ -1040,15 +1104,22 @@ Item {
                     onClicked: th.expanded = !th.expanded
                 }
             }
-            Text {
+            TextEdit {
                 visible: th.expanded
                 width: th.width
                 text: th.it.text || ""
-                wrapMode: Text.Wrap
+                textFormat: TextEdit.PlainText
+                readOnly: true
+                selectByMouse: true
+                wrapMode: TextEdit.Wrap
                 font.family: "Inter"
                 font.pixelSize: 12
                 font.italic: true
                 color: Theme.textDim
+                selectionColor: Qt.alpha(Theme.accentColor, 0.45)
+                selectedTextColor: Theme.textPrimary
+                onActiveFocusChanged: if (!activeFocus) deselect()
+                HoverHandler { cursorShape: Qt.IBeamCursor }
             }
         }
     }

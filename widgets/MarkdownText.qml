@@ -6,7 +6,11 @@ import "../services"
 //
 // Qt donne aux liens du Markdown le bleu de la palette, en ignorant
 // `linkColor` : on les réécrit donc en <a>, avec leur couleur.
-Text {
+//
+// Un TextEdit en lecture seule, pas un Text : on le sélectionne à la
+// souris (double clic : un mot, triple : le paragraphe) et Ctrl+C le copie.
+// Sans `lineHeight` (le TextEdit n'en a pas).
+TextEdit {
     id: root
 
     property string markdown: ""
@@ -19,9 +23,15 @@ Text {
     function _write() {
         root.text = root.links ? root.withLinks(root.markdown) : root.markdown;
     }
-    textFormat: root.links ? Text.MarkdownText : Text.PlainText
-    wrapMode: Text.Wrap
+    textFormat: root.links ? TextEdit.MarkdownText : TextEdit.PlainText
+    wrapMode: TextEdit.Wrap
+    readOnly: true
+    selectByMouse: true
+    selectionColor: Qt.alpha(Theme.accentColor, 0.45)
+    selectedTextColor: root.color
     onLinkActivated: (link) => Qt.openUrlExternally(link)
+    // Perdre le clavier efface la sélection : une seule à la fois.
+    onActiveFocusChanged: if (!root.activeFocus) root.deselect()
 
     function _escape(s) {
         return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
@@ -70,7 +80,7 @@ Text {
 
     HoverHandler {
         id: hover
-        cursorShape: root.hoveredLink !== "" ? Qt.PointingHandCursor : Qt.ArrowCursor
+        cursorShape: root.hoveredLink !== "" ? Qt.PointingHandCursor : Qt.IBeamCursor
     }
 
     // Le fond du lien survolé. Réécrire le texte pour le teinter ferait

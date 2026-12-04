@@ -22,11 +22,27 @@ Singleton {
     readonly property string sessionId: chat.session.id || ""
     readonly property bool isNew: chat.open && chat.sessionId === ""
 
-    // Les éléments, dans l'ordre : une ligne { key, json } chacun. Le JSON
-    // tel qu'anna l'envoie (transcript.rs `Item`), relu par la vue : un
-    // ListModel ne garde pas des objets de formes différentes.
+    // Les éléments, du plus récent (index 0) au plus ancien : une ligne
+    // { key, json } chacun. Le JSON tel qu'anna l'envoie (transcript.rs
+    // `Item`), relu par la vue : un ListModel ne garde pas des objets de
+    // formes différentes.
+    //
+    // À l'envers pour la vue (ClaudeConversation), une liste qui se construit
+    // du bas (BottomToTop) : le bas, le plus récent, y est le début de la
+    // liste, une place exacte. À l'endroit, il fallait viser la fin d'une
+    // liste dont la ListView ne fait qu'estimer la hauteur : elle créait les
+    // éléments du haut, sautait en bas, se trompait, recommençait, et une
+    // longue conversation mettait des secondes à se poser.
     readonly property ListModel items: ListModel {}
+    // La clé → son rang dans l'ordre du transcript (`_ord`), contigu de
+    // `_minOrd` à `_maxOrd` : sa ligne dans le modèle est `_maxOrd - rang`.
     property var _rows: ({})
+    property int _minOrd: 0
+    property int _maxOrd: -1
+    function _rowOf(key) {
+        var ord = chat._rows[key];
+        return ord === undefined ? -1 : chat._maxOrd - ord;
+    }
     // La ligne du transcript où commence ce qui est chargé (0 : le début).
     property int first: 0
     property bool loaded: false
@@ -643,10 +659,16 @@ Singleton {
             if (!r.ok || id !== chat.sessionId || agent !== chat.agent)
                 return;
             var fresh = (r.items || []).filter((it) => chat._rows[it.key] === undefined);
-            for (var i = 0; i < fresh.length; i++)
-                chat.items.insert(i, { key: fresh[i].key, json: JSON.stringify(fresh[i]) });
+            // Plus anciens que tout : au bout du modèle, le plus récent
+            // d'abord (en haut de la vue, qui ne bouge pas).
+            var rows = [];
+            for (var i = fresh.length - 1; i >= 0; i--) {
+                chat._rows[fresh[i].key] = --chat._minOrd;
+                rows.push({ key: fresh[i].key, json: JSON.stringify(fresh[i]) });
+            }
+            if (rows.length > 0)
+                chat.items.append(rows);
             chat.first = r.first;
-            chat._reindex();
             chat.prepended(fresh.length);
         });
     }
@@ -687,8 +709,7 @@ Singleton {
     }
 
     function _reset() {
-        chat.items.clear();
-        chat._rows = {};
+        chat._clear();
         chat.first = 0;
         chat.loaded = false;
         chat.loadingEarlier = false;
@@ -700,32 +721,41 @@ Singleton {
         chat.summary = chat.emptySummary;
     }
 
-    function _reindex() {
-        var rows = {};
-        for (var i = 0; i < chat.items.count; i++)
-            rows[chat.items.get(i).key] = i;
-        chat._rows = rows;
+    function _clear() {
+        chat.items.clear();
+        chat._rows = {};
+        chat._minOrd = 0;
+        chat._maxOrd = -1;
     }
 
+    // Les éléments d'anna, dans l'ordre du transcript : ceux qu'on a déjà
+    // changent sur place ; les nouveaux, plus récents que tout, vont en tête
+    // du modèle, d'un seul coup (le dernier en premier).
     function _upsert(list) {
-        var added = false;
+        var fresh = [];
+        var freshAt = {};
         for (var i = 0; i < list.length; i++) {
             var it = list[i];
-            var row = chat._rows[it.key];
             var json = JSON.stringify(it);
-            if (row !== undefined) {
+            var row = chat._rowOf(it.key);
+            if (row >= 0) {
                 chat.items.setProperty(row, "json", json);
+            } else if (freshAt[it.key] !== undefined) {
+                fresh[freshAt[it.key]].json = json;
             } else {
-                chat._rows[it.key] = chat.items.count;
-                chat.items.append({ key: it.key, json: json });
-                added = true;
+                freshAt[it.key] = fresh.length;
+                fresh.push({ key: it.key, json: json });
             }
             // Le bloc est arrivé entier : ce qui s'écrivait est dedans.
             if (it.kind === "text" || it.kind === "thinking" || it.kind === "tool")
                 chat.partial = { kind: "", text: "" };
         }
-        if (added)
-            chat.appended();
+        if (fresh.length === 0)
+            return;
+        for (var j = 0; j < fresh.length; j++)
+            chat._rows[fresh[j].key] = ++chat._maxOrd;
+        chat.items.insert(0, fresh.reverse());
+        chat.appended();
     }
 
     function _watch() {
@@ -747,8 +777,7 @@ Singleton {
                     return; // ligne partielle
                 }
                 if (msg.chat !== undefined) {
-                    chat.items.clear();
-                    chat._rows = {};
+                    chat._clear();
                     chat.first = msg.chat.first || 0;
                     chat._upsert(msg.chat.items || []);
                     chat.loaded = true;

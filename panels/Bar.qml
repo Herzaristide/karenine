@@ -103,7 +103,7 @@ PanelWindow { // qmllint disable uncreatable-type
         var had = bar.focusRequested;
         input.text = "";
         answer.hide();
-        bar.selected = -1;
+        bar.clearSelection();
         bar.launcher = false;
         bar.focusRequested = false;
         input.focus = false;
@@ -166,13 +166,35 @@ PanelWindow { // qmllint disable uncreatable-type
         if (!m)
             return;
         var p = Qt.point(Number(m[1]), Number(m[2]));
-        if (!bar.cursorKnown || bar.pointerInside) {
+        if (!bar.cursorKnown || bar.pointerInside || bar.cursorOnBar(p)) {
             bar.cursorOrigin = p;
             bar.cursorKnown = true;
             return;
         }
         if (Math.abs(p.x - bar.cursorOrigin.x) + Math.abs(p.y - bar.cursorOrigin.y) > 10)
             bar.loseFocus();
+    }
+
+    // Le pointeur (position globale, celle de hyprctl) sur la barre, le
+    // lanceur ou la réponse, à quelques pixels près. Les HoverHandler ne
+    // suffisent pas : la barre et ce qui en sort (la fenêtre `over`) sont
+    // deux surfaces, et en passant de l'une à l'autre le pointeur n'est,
+    // un instant, sur aucune ; le lanceur se refermait alors sous la souris.
+    // Les deux fenêtres ont la place de la barre : collées en bas à gauche
+    // de l'écran, de sa hauteur.
+    function cursorOver(item, p) {
+        if (!item || !item.visible || !bar.screen)
+            return false;
+        var o = item.mapToItem(null, 0, 0);
+        var x = p.x - bar.screen.x - o.x;
+        var y = p.y - (bar.screen.y + bar.screen.height - bar.implicitHeight) - o.y;
+        var m = 8;
+        return x >= -m && y >= -m && x < item.width + m && y < item.height + m;
+    }
+    function cursorOnBar(p) {
+        return bar.cursorOver(strip, p)
+            || (results.on && bar.cursorOver(results, p))
+            || (answer.on && bar.cursorOver(answer, p));
     }
 
     // Un autre bureau, un autre écran, une fenêtre qui s'ouvre (un raccourci
@@ -277,6 +299,75 @@ PanelWindow { // qmllint disable uncreatable-type
         }
     }
 
+    // ── Les touches du clavier ───────────────────────────────────
+    // Le volume, le micro ou la luminosité changent (les touches du
+    // clavier, ou d'ailleurs : anna, pavucontrol) : leur volet s'ouvre sous
+    // son bouton, comme d'un clic, le temps de voir la nouvelle valeur, puis
+    // se referme si la souris n'y est pas venue (sinon il se comporte comme
+    // un volet ouvert à la main). On suit les valeurs elles-mêmes (Audio par
+    // PipeWire, Brightness par udev), pas les touches.
+    //
+    // Pas au démarrage (les premières valeurs arrivent), ni quand la sortie
+    // ou l'entrée change (un casque branché : son volume n'est pas un
+    // réglage), ni quand le champ a le clavier (un réglage du lanceur), ni
+    // quand le volet déjà ouvert est celui-là (son curseur qu'on tire).
+    property string keyPop: ""
+    property bool keyArmed: false
+    Timer {
+        interval: 2000
+        running: true
+        onTriggered: bar.keyArmed = true
+    }
+    Timer {
+        id: keyRearm
+        interval: 800
+        onTriggered: bar.keyArmed = true
+    }
+    function keyPause() {
+        bar.keyArmed = false;
+        keyRearm.restart();
+    }
+    function keyShow(name, button) {
+        if (!bar.keyArmed || bar.focusRequested || results.on || !button)
+            return;
+        // Un volet ouvert à la main, le même : on n'y touche pas. Un autre où
+        // l'on tape (Wi-Fi, tâches) : non plus.
+        if (bar.pop === name && bar.keyPop !== name)
+            return;
+        if (bar.pop === "wifi" || bar.pop === "tasks")
+            return;
+        if (bar.pop !== name) {
+            bar.popAnchor = button;
+            bar.pop = name;
+        }
+        bar.keyPop = name;
+        keyClose.restart();
+    }
+    Timer {
+        id: keyClose
+        interval: 1600
+        onTriggered: {
+            if (bar.pop === bar.keyPop && !bar.popHovered)
+                bar.pop = "";
+            bar.keyPop = "";
+        }
+    }
+    Connections {
+        target: Audio
+        function onLevelChanged() { bar.keyShow("sound", soundBtn); }
+        function onMutedChanged() { bar.keyShow("sound", soundBtn); }
+        function onMicMutedChanged() { bar.keyShow("mic", micBtn); }
+        function onSinkChanged() { bar.keyPause(); }
+        function onSourceChanged() { bar.keyPause(); }
+    }
+    Connections {
+        target: Brightness
+        function onLevelChanged() {
+            if (Brightness.present)
+                bar.keyShow("energy", batteryBtn.visible ? batteryBtn : clockBtn);
+        }
+    }
+
     // Le volet se referme quand la souris le quitte : ni sur lui, ni sur la
     // colonne de son bouton (le chemin de l'un à l'autre). Pas avant que la
     // souris y soit passée une fois, ni tant qu'un champ du volet a le
@@ -294,6 +385,8 @@ PanelWindow { // qmllint disable uncreatable-type
 
     onPopChanged: {
         bar.popArmed = bar.popHovered;
+        if (bar.pop !== bar.keyPop)
+            bar.keyPop = "";
         // Un autre volet prend la place du lanceur.
         if (bar.pop !== "")
             bar.launcher = false;
@@ -331,13 +424,15 @@ PanelWindow { // qmllint disable uncreatable-type
     // clavier au champ, et taper le filtre. Champ vide : les outils de
     // karenine puis toutes les applications, par nom. Avec du texte : les
     // outils dont le nom correspond, puis tous les résultats (applications,
-    // fichiers, réglages, web…) dans la même grille, triés par pertinence
-    // (Search).
+    // fichiers, réglages, web…) dans la même liste, triés par pertinence
+    // (Search), la meilleure en bas, contre le champ.
     //
     //   OUTILS
     //   [▣ Musique] [▣ Fichiers] [▣ Système] …
     //   APPLICATIONS | RÉSULTATS
-    //   ◻ Blender   ◻ Chromium   ▤ rapport.pdf   ⚙ Volume   ◻ …
+    //   ▤ rapport.pdf   ~/Documents              Fichier
+    //   ⚙ Volume                          ━━━●── 40 %
+    //   ◻ Chromium      Navigateur web       Application
     // Ouvert par le flocon (champ vide compris) ; refermé avec le champ.
     property bool launcher: false
 
@@ -345,7 +440,7 @@ PanelWindow { // qmllint disable uncreatable-type
     readonly property var tools: [
         { icon: "music.svg", label: I18n.tr("widget.music"), tab: "music" },
         { icon: "folder.svg", label: I18n.tr("widget.explorer"), tab: "files" },
-        { icon: "monitor.svg", label: I18n.tr("widget.stats"), desktop: "machines" },
+        { icon: "monitor.svg", label: I18n.tr("widget.stats"), tab: "system" },
         { icon: "calendar.svg", label: I18n.tr("widget.agenda"), tab: "agenda" },
         { icon: "tasks.svg", label: I18n.tr("apps.tasks"), tab: "" },
         { icon: "sparkles.svg", label: I18n.tr("widget.claude"), tab: "claude" },
@@ -384,9 +479,9 @@ PanelWindow { // qmllint disable uncreatable-type
             bar.openLauncher();
     }
     function openTool(t) {
-        if (t.desktop)
-            Widgets.setDesktopView(t.desktop);
-        else if (t.tab === "")
+        if (!t)
+            return;
+        if (t.tab === "")
             Widgets.showTasks();
         else
             Widgets.show(t.tab);
@@ -442,9 +537,10 @@ PanelWindow { // qmllint disable uncreatable-type
         return true;
     }
 
-    // ↑ ↓ dans le lanceur, case par case dans l'ordre de la grille (la
-    // pertinence) : ↑ y entre par la meilleure, ↓ depuis elle
-    // revient au champ (-1). Vrai s'ils ont servi.
+    // ↑ ↓ dans le lanceur, ligne par ligne dans l'ordre de la liste (la
+    // pertinence, ou les noms) : ↑ y entre par la meilleure, contre la
+    // barre, et monte ; ↓ redescend, et depuis elle revient au champ (-1).
+    // Vrai s'ils ont servi.
     function rowStep(dir) {
         // Pendant le chargement, la liste à l'écran est celle de la frappe
         // d'avant : on n'y entre pas, ↑ attend la nouvelle.
@@ -457,6 +553,9 @@ PanelWindow { // qmllint disable uncreatable-type
             return false;
         bar.selected = Math.max(-1, Math.min(n - 1, bar.selected + dir));
         return true;
+    }
+    function clearSelection() {
+        bar.selected = -1;
     }
 
     // Le contrôle qu'une ligne de réglage porte à droite, ou "".
@@ -706,6 +805,79 @@ PanelWindow { // qmllint disable uncreatable-type
     SystemClock {
         id: clock
         precision: SystemClock.Minutes
+    }
+
+    Component {
+        id: themeControl
+        Row {
+            spacing: 8
+            Text {
+                anchors.verticalCenter: parent.verticalCenter
+                text: Theme.darkMode ? I18n.tr("theme.dark") : I18n.tr("theme.light")
+                font.family: bar.uiFont
+                font.pixelSize: 11
+                color: Theme.textSecondary
+            }
+            Rectangle {
+                width: 34
+                height: 18
+                radius: 9
+                color: Theme.darkMode ? Theme.accentColor : Qt.alpha(Theme.textPrimary, 0.22)
+                Behavior on color { ColorAnimation { duration: 160 } }
+                Rectangle {
+                    y: 2
+                    x: Theme.darkMode ? parent.width - width - 2 : 2
+                    width: 14
+                    height: 14
+                    radius: 7
+                    color: Theme.darkMode ? Theme.bgDeep : "#ffffff"
+                    Behavior on x { NumberAnimation { duration: 160; easing.type: Easing.OutCubic } }
+                }
+                MouseArea {
+                    anchors.fill: parent
+                    anchors.margins: -6
+                    cursorShape: Qt.PointingHandCursor
+                    onClicked: Theme.toggleTheme()
+                }
+            }
+        }
+    }
+
+    Component {
+        id: volumeControl
+        Row {
+            spacing: 8
+            BarSlider {
+                anchors.verticalCenter: parent.verticalCenter
+                implicitWidth: 140
+                value: Audio.level
+                knobColor: Audio.muted ? Theme.textDim : Theme.accentColor
+                onMoved: (v) => Audio.set(v)
+            }
+            Text {
+                anchors.verticalCenter: parent.verticalCenter
+                width: 40
+                text: Audio.muted ? I18n.tr("volume.muted") : I18n.tr("common.percent", { n: Audio.percent })
+                horizontalAlignment: Text.AlignRight
+                font.family: bar.uiFont
+                font.pixelSize: 11
+                color: Theme.textSecondary
+            }
+        }
+    }
+
+    // L'accent se règle à sa teinte. Il ne part à anna qu'au lâcher : chaque
+    // changement d'accent recharge Hyprland.
+    Component {
+        id: accentControl
+        BarSlider {
+            id: accentSlider
+            implicitWidth: 170
+            rainbow: true
+            value: bar.accentHue
+            knobColor: bar.accentAt(accentSlider.shown)
+            onCommitted: (v) => Theme.setAccentColor(bar.accentAt(Math.min(v, 0.999)).toString())
+        }
     }
 
     // ── Petits éléments de la barre ──────────────────────────────
@@ -990,10 +1162,13 @@ PanelWindow { // qmllint disable uncreatable-type
                     color: Theme.textPrimary
                     selectionColor: Qt.alpha(Theme.accentColor, 0.45)
                     selectedTextColor: Theme.textPrimary
+                    // Un résultat retenu : le curseur du texte s'éteint, le
+                    // clavier est sur la liste (taper y ramène).
+                    cursorVisible: input.activeFocus && bar.selected < 0
 
                     onTextChanged: {
                         // Taper ramène au champ : la liste reprend vie.
-                        bar.selected = -1;
+                        bar.clearSelection();
                         bar.pendingUp = false;
                         Search.query = text;
                         if (text.length > 0)
@@ -1019,7 +1194,7 @@ PanelWindow { // qmllint disable uncreatable-type
                     Keys.onRightPressed: (event) => event.accepted = bar.adjustSelected(1)
                     Keys.onEscapePressed: {
                         if (bar.selected >= 0)
-                            bar.selected = -1;
+                            bar.clearSelection();
                         else
                             bar.release();
                     }
@@ -1773,17 +1948,17 @@ PanelWindow { // qmllint disable uncreatable-type
         }
 
         // ── Le lanceur, au-dessus du flocon et du champ ──────────
-        // Cf. launcher : les outils, puis une seule grille, des applications
-        // ou des résultats. Une case : l'icône, le nom, et dessous le type
-        // (ou la valeur d'un réglage).
+        // Cf. launcher : les outils, puis une seule liste, des applications
+        // ou des résultats, la meilleure en bas, contre la barre. Une ligne :
+        // l'icône, le nom puis où il se trouve, et son type à droite (ou le
+        // contrôle d'un réglage).
         Item {
             id: results
 
             readonly property int pad: 10
-            readonly property int cellH: 84
-            // Les rangées visibles d'un coup ; la grille défile au-delà.
-            readonly property int maxGridRows: 4
-            readonly property int cols: Math.max(3, Math.floor((width - 2 * pad) / 112))
+            readonly property int rowH: 40
+            // Les lignes visibles d'un coup ; la liste défile au-delà.
+            readonly property int maxRows: 8
             // Seulement quand le champ a le clavier : le texte gardé après
             // un geste ailleurs reste dans le champ, sans le lanceur. Le
             // pointeur dessus le retient, le temps d'un clic (cliquer ici
@@ -1813,12 +1988,12 @@ PanelWindow { // qmllint disable uncreatable-type
                 anchors.fill: parent
             }
 
-            // La case retenue au clavier reste en vue.
+            // La ligne retenue au clavier reste en vue.
             Connections {
                 target: bar
                 function onSelectedChanged() {
                     if (bar.selected >= 0)
-                        grid.positionViewAtIndex(bar.selected, GridView.Contain);
+                        list.positionViewAtIndex(bar.selected, ListView.Contain);
                 }
             }
 
@@ -1856,6 +2031,7 @@ PanelWindow { // qmllint disable uncreatable-type
                             height: 30
                             radius: Theme.radiusSmall
                             color: toolMa.containsMouse ? Theme.hoverOverlay : Qt.alpha(Theme.textPrimary, 0.06)
+                            Behavior on color { ColorAnimation { duration: 120 } }
                             Row {
                                 id: toolRow
                                 anchors.centerIn: parent
@@ -1890,143 +2066,168 @@ PanelWindow { // qmllint disable uncreatable-type
                     topPadding: bar.shownTools.length > 0 ? 4 : 0
                     text: bar.searching ? I18n.tr("apps.results") : I18n.tr("apps.apps")
                 }
-                // Une seule grille : toutes les applications, ou tout ce que
+                // Une seule liste : toutes les applications, ou tout ce que
                 // la recherche trouve (applications, fichiers, réglages,
-                // web…), la meilleure en premier.
-                GridView {
-                    id: grid
+                // web…), la meilleure en bas, contre la barre.
+                ListView {
+                    id: list
                     visible: bar.nav.length > 0
                     width: parent.width
-                    height: Math.min(Math.ceil(bar.nav.length / results.cols), results.maxGridRows)
-                            * results.cellH
-                    cellWidth: Math.floor(width / results.cols)
-                    cellHeight: results.cellH
+                    height: Math.min(bar.nav.length, results.maxRows) * results.rowH
+
+                    model: bar.nav
+                    verticalLayoutDirection: ListView.BottomToTop
                     clip: true
                     boundsBehavior: Flickable.StopAtBounds
                     interactive: contentHeight > height
-                    model: bar.nav
+
                     delegate: Item {
-                        id: cell
+                        id: row
                         required property var modelData
                         required property int index
-                        readonly property bool current: bar.currentResult === cell.modelData
-                        readonly property string icon: bar.iconFor(cell.modelData)
-                        readonly property bool glyph: cell.icon.indexOf(bar.glyphDir) === 0
-                        // Un réglage à curseur (volume, accent) se règle aux
-                        // flèches ou à la molette : un clic le retient.
-                        readonly property string control: bar.controlFor(cell.modelData)
-                        readonly property bool adjustable: cell.control === "volume" || cell.control === "accent"
-                        // Sous le nom : la valeur d'un réglage, le type de ce
-                        // qui n'est pas une application ; sur la case
-                        // retenue, ce qu'Entrée fera.
-                        readonly property string detail: {
-                            if (cell.current && !cell.adjustable)
-                                return "↵ " + (cell.modelData.type === "task" ? I18n.tr("common.add") : I18n.tr("common.open"));
-                            if (cell.control === "volume")
-                                return Audio.muted ? I18n.tr("volume.muted") : I18n.tr("common.percent", { n: Audio.percent });
-                            if (cell.control === "theme")
-                                return Theme.darkMode ? I18n.tr("theme.dark") : I18n.tr("theme.light");
-                            if (cell.modelData.type === "app")
-                                return "";
-                            return bar.typeLabels[cell.modelData.type] || cell.modelData.type;
-                        }
-                        width: grid.cellWidth
-                        height: grid.cellHeight
+                        width: list.width
+                        height: results.rowH
+
+                        // Par l'index : le modelData d'un tableau JS est une
+                        // copie, jamais === à l'élément de bar.nav.
+                        readonly property bool current: bar.selected === row.index
+                        readonly property string icon: bar.iconFor(row.modelData)
+                        readonly property bool glyph: row.icon.indexOf(bar.glyphDir) === 0
+                        // Un réglage se règle sur place : son contrôle prend la
+                        // place de la pastille du type. Les écrans, eux, passent
+                        // au suivant d'un clic.
+                        readonly property string control: bar.controlFor(row.modelData)
+                        readonly property bool hasControl: row.control !== "" && row.control !== "screens"
+
                         Rectangle {
                             anchors.fill: parent
-                            anchors.margins: 2
                             radius: Theme.radiusSmall
-                            color: cell.current ? Theme.selectedFill
-                                                : cellMa.containsMouse ? Theme.hoverOverlay : "transparent"
+                            color: row.current ? Theme.selectedFill
+                                               : rowMa.containsMouse ? Theme.hoverOverlay : "transparent"
                             Behavior on color { ColorAnimation { duration: 120 } }
                         }
-                        Column {
-                            anchors.centerIn: parent
-                            width: parent.width - 8
-                            spacing: 5
-                            Item {
-                                anchors.horizontalCenter: parent.horizontalCenter
-                                width: 32
-                                height: 32
-                                Image {
-                                    id: cellImage
-                                    anchors.fill: parent
-                                    sourceSize.width: 64
-                                    sourceSize.height: 64
-                                    source: cell.glyph ? ""
-                                          : cell.icon || (cell.modelData.type === "app"
-                                                          ? Theme.icon("application-x-executable", true) : "")
-                                    fillMode: cell.icon.startsWith("file://") ? Image.PreserveAspectCrop
-                                                                              : Image.PreserveAspectFit
-                                    asynchronous: true
-                                    smooth: true
-                                    visible: !cell.glyph && source != "" && cellImage.status !== Image.Error
+
+                        Item {
+                            id: rowIcon
+                            anchors.left: parent.left
+                            anchors.leftMargin: 10
+                            anchors.verticalCenter: parent.verticalCenter
+                            width: 24
+                            height: 24
+
+                            Image {
+                                id: rowImage
+                                anchors.fill: parent
+                                source: row.glyph ? "" : row.icon
+                                sourceSize.width: 48
+                                sourceSize.height: 48
+                                fillMode: row.icon.startsWith("file://") ? Image.PreserveAspectCrop
+                                                                         : Image.PreserveAspectFit
+                                asynchronous: true
+                                smooth: true
+                                visible: !row.glyph && row.icon.length > 0 && rowImage.status !== Image.Error
+                            }
+
+                            // Sinon, une pastille de la teinte du type : l'icône
+                            // de assets/icons, ou à défaut l'initiale.
+                            Rectangle {
+                                anchors.fill: parent
+                                radius: 7
+                                visible: !rowImage.visible
+                                color: Qt.alpha(row.modelData.tone, 0.2)
+
+                                NixIcon {
+                                    anchors.centerIn: parent
+                                    visible: row.glyph
+                                    iconSize: 14
+                                    source: row.glyph ? row.icon : ""
+                                    color: row.modelData.tone
                                 }
-                                // Sinon, une pastille de la teinte du type :
-                                // l'icône de assets/icons, ou l'initiale ; pour
-                                // l'accent, sa couleur.
-                                Rectangle {
-                                    anchors.fill: parent
-                                    radius: 9
-                                    visible: !cellImage.visible
-                                    color: cell.control === "accent" ? Theme.accentColor
-                                                                     : Qt.alpha(cell.modelData.tone, 0.2)
-                                    NixIcon {
-                                        anchors.centerIn: parent
-                                        visible: cell.glyph && cell.control !== "accent"
-                                        iconSize: 17
-                                        source: cell.glyph ? cell.icon : ""
-                                        color: cell.modelData.tone
-                                    }
-                                    Text {
-                                        anchors.centerIn: parent
-                                        visible: !cell.glyph && cell.control !== "accent"
-                                        text: cell.modelData.title.substring(0, 1).toUpperCase()
-                                        color: cell.modelData.tone
-                                        font.family: bar.uiFont
-                                        font.pixelSize: 14
-                                        font.weight: Font.DemiBold
-                                    }
+                                Text {
+                                    anchors.centerIn: parent
+                                    visible: !row.glyph
+                                    text: row.modelData.title.substring(0, 1).toUpperCase()
+                                    color: row.modelData.tone
+                                    font.family: bar.uiFont
+                                    font.pixelSize: 12
+                                    font.weight: Font.DemiBold
                                 }
                             }
+                        }
+
+                        // Le type ; sur la ligne retenue, ce qu'Entrée fera.
+                        Rectangle {
+                            id: kind
+                            visible: !row.hasControl
+                            anchors.right: parent.right
+                            anchors.rightMargin: 8
+                            anchors.verticalCenter: parent.verticalCenter
+                            width: kindLabel.implicitWidth + 16
+                            height: 22
+                            radius: 6
+                            color: row.current ? "transparent" : Theme.hoverOverlay
+
                             Text {
-                                width: parent.width
-                                horizontalAlignment: Text.AlignHCenter
-                                text: cell.modelData.title
+                                id: kindLabel
+                                anchors.centerIn: parent
+                                text: row.current ? "↵ " + (row.modelData.type === "task" ? I18n.tr("common.add") : I18n.tr("common.open"))
+                                                  : bar.typeLabels[row.modelData.type] || row.modelData.type
+                                font.family: bar.uiFont
+                                font.pixelSize: 10
+                                font.weight: Font.Medium
+                                color: row.current ? Theme.textPrimary : Theme.textSecondary
+                            }
+                        }
+
+                        // Le nom, puis où il se trouve, en plus discret.
+                        Row {
+                            anchors.left: rowIcon.right
+                            anchors.leftMargin: 14
+                            anchors.right: row.hasControl ? controlSlot.left : kind.left
+                            anchors.rightMargin: 10
+                            anchors.verticalCenter: parent.verticalCenter
+                            spacing: 8
+
+                            Text {
+                                id: rowTitle
+                                width: Math.min(implicitWidth, parent.width)
+                                text: row.modelData.title
                                 elide: Text.ElideRight
                                 font.family: bar.uiFont
-                                font.pixelSize: 11
+                                font.pixelSize: 13
+                                font.weight: Font.Medium
                                 color: Theme.textPrimary
                             }
                             Text {
-                                width: parent.width
-                                visible: cell.detail !== ""
-                                horizontalAlignment: Text.AlignHCenter
-                                text: cell.detail
+                                width: Math.max(0, parent.width - rowTitle.width - parent.spacing)
+                                anchors.baseline: rowTitle.baseline
+                                text: row.hasControl ? "" : row.modelData.subtitle || ""
                                 elide: Text.ElideMiddle
                                 font.family: bar.uiFont
-                                font.pixelSize: 9
+                                font.pixelSize: 11
                                 color: Theme.textSecondary
                             }
                         }
+
                         MouseArea {
-                            id: cellMa
+                            id: rowMa
                             anchors.fill: parent
                             hoverEnabled: true
                             cursorShape: Qt.PointingHandCursor
-                            onClicked: {
-                                if (cell.adjustable)
-                                    bar.selected = cell.index;
-                                else
-                                    bar.activateResult(cell.modelData);
-                            }
-                            onWheel: (wheel) => {
-                                if (!cell.adjustable || wheel.angleDelta.y === 0) {
-                                    wheel.accepted = false;
-                                    return;
-                                }
-                                Search.activate(cell.modelData, wheel.angleDelta.y > 0 ? "up" : "down");
-                            }
+                            onClicked: bar.activateResult(row.modelData)
+                        }
+
+                        // Après la zone de clic de la ligne : le contrôle reçoit
+                        // les siens en premier.
+                        Loader {
+                            id: controlSlot
+                            anchors.right: parent.right
+                            anchors.rightMargin: 14
+                            anchors.verticalCenter: parent.verticalCenter
+                            active: row.hasControl
+                            sourceComponent: row.control === "theme" ? themeControl
+                                           : row.control === "volume" ? volumeControl
+                                           : row.control === "accent" ? accentControl : null
                         }
                     }
                 }
