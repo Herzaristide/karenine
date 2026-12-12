@@ -55,6 +55,7 @@ Singleton {
             shortcuts.k([["esc"]], I18n.tr("shortcuts.bar.esc"))
         ] },
         { title: I18n.tr("shortcuts.group.panel"), items: [
+            shortcuts.k([["alt", "up"], ["alt", "down"]], I18n.tr("shortcuts.panel.places")),
             shortcuts.k([["ctrl", "tab"]], I18n.tr("shortcuts.panel.next")),
             shortcuts.k([["ctrl", "shift", "tab"]], I18n.tr("shortcuts.panel.prev")),
             shortcuts.k([["tab"], ["shift", "tab"]], I18n.tr("shortcuts.panel.tab")),
@@ -73,7 +74,7 @@ Singleton {
             shortcuts.k([["space"]], I18n.tr("shortcuts.explorer.toggle")),
             shortcuts.k([["ctrl", "A"]], I18n.tr("shortcuts.explorer.all")),
             shortcuts.k([["enter"]], I18n.tr("shortcuts.explorer.open")),
-            shortcuts.k([["backspace"], ["alt", "up"]], I18n.tr("shortcuts.explorer.parent")),
+            shortcuts.k([["backspace"]], I18n.tr("shortcuts.explorer.parent")),
             shortcuts.k([["alt", "left"], ["alt", "right"]], I18n.tr("shortcuts.explorer.history")),
             shortcuts.k([["ctrl", "L"], ["F6"], ["/"], ["~"]], I18n.tr("shortcuts.explorer.path")),
             shortcuts.k([["ctrl", "F"]], I18n.tr("shortcuts.explorer.filter")),
@@ -90,8 +91,7 @@ Singleton {
             shortcuts.k([["/"], ["tab"]], I18n.tr("shortcuts.claude.slash")),
             shortcuts.k([["esc"]], I18n.tr("shortcuts.claude.stop")),
             shortcuts.k([["alt", "left"], ["alt", "right"]], I18n.tr("shortcuts.claude.panes")),
-            shortcuts.k([["alt", "left"], ["alt", "right"]], I18n.tr("shortcuts.claude.dirs")),
-            shortcuts.k([["alt", "up"], ["alt", "down"]], I18n.tr("shortcuts.claude.sessions"))
+            shortcuts.k([["alt", "left"], ["alt", "right"]], I18n.tr("shortcuts.claude.dirs"))
         ] },
         { title: I18n.tr("shortcuts.group.music"), items: [
             shortcuts.k([["left"], ["right"]], I18n.tr("shortcuts.music.seek")),

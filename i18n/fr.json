@@ -697,12 +697,12 @@
   "shortcuts.claude.dictate": "Dicter (maintenir, champ vide)",
   "shortcuts.claude.slash": "Commandes, compléter",
   "shortcuts.claude.stop": "Interrompre Claude",
-  "shortcuts.claude.sessions": "Session précédente, suivante (l'accueil, pour une nouvelle, au-dessus de la première)",
   "shortcuts.music.seek": "Reculer, avancer de 5 s (barre de lecture)",
   "shortcuts.music.start": "Revenir au début",
   "shortcuts.music.tempo": "Tempo du métronome ; La de référence de l'accordeur",
   "shortcuts.music.tempo10": "Tempo ±10",
   "shortcuts.disks.eject": "Éjecter le disque (tuile retenue)",
   "shortcuts.claude.panes": "Volet précédent, suivant (conversation, changements, sorties, tâches)",
-  "shortcuts.claude.dirs": "Sur l'accueil : dossier récent précédent, suivant"
+  "shortcuts.claude.dirs": "Sur l'accueil : dossier récent précédent, suivant",
+  "shortcuts.panel.places": "Place précédente, suivante de la barre de droite : onglets, accueil Claude, sessions"
 }

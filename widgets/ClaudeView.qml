@@ -11,8 +11,8 @@ import "../services"
 //
 // Ouvert au clavier, le champ le prend. Alt+← / Alt+→ passent d'un volet
 // de la session à l'autre (conversation, changements, sorties, tâches).
-// Alt+↑ / Alt+↓ passent, l'accueil en tête, à la session d'au-dessus ou d'en dessous, dans
-// l'ordre de la barre des sessions.
+// Alt+↑ / Alt+↓ (SidePanel.stepPlace) passent d'un onglet, de l'accueil
+// ou d'une session à l'autre, dans l'ordre de la barre de droite.
 Item {
     id: tab
 
@@ -59,15 +59,5 @@ Item {
         sequences: ["Alt+Right"]
         enabled: tab.visible && conversation.visible
         onActivated: conversation.stepPane(1)
-    }
-    Shortcut {
-        sequences: ["Alt+Up"]
-        enabled: tab.visible
-        onActivated: ClaudeSessions.step(-1)
-    }
-    Shortcut {
-        sequences: ["Alt+Down"]
-        enabled: tab.visible
-        onActivated: ClaudeSessions.step(1)
     }
 }

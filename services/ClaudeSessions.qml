@@ -128,25 +128,6 @@ Singleton {
     readonly property var ordered: root.sectionsFor("", false).reduce((acc, g) => acc.concat(g.items), [])
 
     // La session d'au-dessus (-1) ou d'en dessous (1) de celle qu'on lit.
-    // L'accueil (sans session, le bouton ✦ de SessionBar) compte comme la
-    // première place, au-dessus des sessions : Alt+↑ depuis la première
-    // session y remonte, et c'est de là qu'on en démarre une nouvelle.
-    function step(d) {
-        var list = root.ordered;
-        var n = list.length + 1;
-        var here = ClaudeChat.open && !ClaudeChat.isNew
-                   ? list.findIndex(s => s.id === ClaudeChat.sessionId) + 1 : 0;
-        var next = (Math.max(here, 0) + d + n) % n;
-        if (next === 0) {
-            ClaudeChat.goHome();
-            Widgets.show("claude");
-        } else if (list[next - 1].id !== ClaudeChat.sessionId) {
-            root.openInPanel(list[next - 1]);
-        } else if (ClaudeChat.agent !== "") {
-            ClaudeChat.close();  // d'un sous-agent, à sa session
-        }
-    }
-
     // Ouvrir une session dans l'onglet Claude du panneau.
     function openInPanel(session) {
         if (!session)

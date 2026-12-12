@@ -233,6 +233,43 @@ PanelWindow { // qmllint disable uncreatable-type
             panel.releaseKeyboard();
     }
 
+    // Alt+↑ / Alt+↓ : la place d'au-dessus, d'en dessous, dans l'ordre de
+    // la barre de droite (SessionBar) — les onglets, puis l'accueil Claude
+    // (✦, sans session), puis chaque session —, en boucle. Le panneau doit
+    // avoir le clavier ; celui d'arrivée le prend (focusView).
+    function stepPlace(d) {
+        var tabs = Widgets.tabOrder.filter(t => t !== "claude");
+        var list = ClaudeSessions.ordered;
+        var n = tabs.length + 1 + list.length;
+        var here = tabs.length;
+        if (Widgets.panelTab !== "claude")
+            here = Math.max(0, tabs.indexOf(Widgets.panelTab));
+        else if (ClaudeChat.open && !ClaudeChat.isNew)
+            here = tabs.length + 1 + list.findIndex(s => s.id === ClaudeChat.sessionId);
+        var next = (here + d + n) % n;
+        if (next < tabs.length) {
+            Widgets.show(tabs[next]);
+        } else if (next === tabs.length) {
+            ClaudeChat.goHome();
+            Widgets.show("claude");
+        } else {
+            var s = list[next - tabs.length - 1];
+            if (s.id === ClaudeChat.sessionId && ClaudeChat.agent !== "")
+                ClaudeChat.close();  // d'un sous-agent, à sa session
+            ClaudeSessions.openInPanel(s);
+        }
+    }
+    Shortcut {
+        sequences: ["Alt+Up"]
+        enabled: Widgets.panelOpen
+        onActivated: panel.stepPlace(-1)
+    }
+    Shortcut {
+        sequences: ["Alt+Down"]
+        enabled: Widgets.panelOpen
+        onActivated: panel.stepPlace(1)
+    }
+
     // Ctrl+Tab, Ctrl+Maj+Tab : l'onglet suivant, le précédent. Le panneau
     // doit avoir le clavier (un raccourci, ou un clic dedans).
     Shortcut {

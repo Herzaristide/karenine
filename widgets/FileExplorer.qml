@@ -2132,8 +2132,6 @@ Item {
             root.back();
         else if (alt && event.key === Qt.Key_Right)
             root.forward();
-        else if (alt && event.key === Qt.Key_Up)
-            root.up();
         else
             return;
         event.accepted = true;
