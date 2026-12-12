@@ -278,8 +278,8 @@ PanelWindow { // qmllint disable uncreatable-type
     // L'ordre des onglets, celui de leurs boutons (SessionBar.tabs) : il
     // donne le sens dans lequel les vues se relaient.
     readonly property var tabs: [
-        { key: "claude" }, { key: "music" }, { key: "files" }, { key: "system" }, { key: "agenda" },
-        { key: "settings" }
+        { key: "music" }, { key: "files" }, { key: "system" }, { key: "agenda" }, { key: "settings" },
+        { key: "claude" }
     ]
 
     // ── Le panneau tel qu'ouvert ─────────────────────────────────

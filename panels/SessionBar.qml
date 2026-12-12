@@ -12,9 +12,11 @@ import "../widgets"
 // d'Hyprland). shell.qml la crée après la barre du bas (qui garde toute la
 // largeur) et avant le panneau, qui se range à sa gauche.
 //
-// En haut, les onglets du panneau de droite (Claude, Musique, Explorer,
-// Système, Agenda, Réglages) : c'est d'ici seulement qu'on l'ouvre et qu'on passe
-// d'un onglet à l'autre. Puis « + » (l'accueil : une nouvelle session), et
+// En haut, les onglets du panneau de droite (Musique, Explorer, Système,
+// Agenda, Réglages) : c'est d'ici seulement qu'on l'ouvre et qu'on passe
+// d'un onglet à l'autre. Puis Claude (✦), au-dessus de ses sessions : il
+// mène à l'accueil, d'où part une nouvelle session, et ne s'allume que
+// là — une session ouverte, c'est son icône qui s'allume. Puis
 // une icône par session Claude Code, par urgence (ClaudeSessions.
 // sectionsFor), sans celles qui sont terminées sauf épinglées : les initiales de son
 // projet et un point d'état. La survoler
@@ -22,10 +24,9 @@ import "../widgets"
 // état et depuis quand (rien d'autre ne s'ouvre) ; un clic l'ouvre dans
 // l'onglet Claude du panneau ; le clic droit l'épingle ou la désépingle.
 //
-//   ┃ ✦ ┃   Claude (le nombre qui attend)
 //   ┃ ♫ ┃   Musique, Explorer, Système, Agenda, Réglages
 //   ┃ ─ ┃
-//   ┃ + ┃   l'accueil (une nouvelle session)
+//   ┃ ✦ ┃   Claude : l'accueil (le nombre qui attend)
 //   ┃KA●┃   attend : l'accent, qui pulse
 //   ┃ ─ ┃
 //   ┃GP●┃   travaille : cyan
@@ -57,7 +58,6 @@ PanelWindow { // qmllint disable uncreatable-type
     // d'onglets à lui. Leur place est connue (tabTop), pour que le génie du
     // panneau entre dans le bouton de son onglet (SidePanel.buttonTop).
     readonly property var tabs: [
-        { key: "claude", icon: "sparkles.svg" },
         { key: "music", icon: "music.svg" },
         { key: "files", icon: "folder.svg" },
         { key: "system", icon: "monitor.svg" },
@@ -66,6 +66,9 @@ PanelWindow { // qmllint disable uncreatable-type
     ]
     readonly property int tabGap: 8
     function tabTop(key) {
+        // Claude : sous les onglets et leur trait (Column, tabGap entre chacun).
+        if (key === "claude")
+            return sidebar.edge + sidebar.tabs.length * (30 + sidebar.tabGap) + 1 + sidebar.tabGap;
         var i = sidebar.tabs.findIndex(t => t.key === key);
         return sidebar.edge + Math.max(0, i) * (30 + sidebar.tabGap);
     }
@@ -139,25 +142,6 @@ PanelWindow { // qmllint disable uncreatable-type
                         color: tabBtn.active || tabMa.containsMouse ? Theme.accentColor : Theme.iconColor
                         Behavior on color { ColorAnimation { duration: 200 } }
                     }
-                    // Claude : le nombre de sessions qui attendent.
-                    Rectangle {
-                        visible: tabBtn.modelData.key === "claude" && ClaudeSessions.waiting > 0
-                        x: parent.width - width + 3
-                        y: -3
-                        width: Math.max(14, waitText.implicitWidth + 6)
-                        height: 14
-                        radius: 7
-                        color: Theme.accentColor
-                        Text {
-                            id: waitText
-                            anchors.centerIn: parent
-                            text: ClaudeSessions.waiting
-                            font.family: sidebar.uiFont
-                            font.pixelSize: 9
-                            font.weight: Font.Bold
-                            color: Theme.bgDeep
-                        }
-                    }
                     MouseArea {
                         id: tabMa
                         anchors.fill: parent
@@ -180,25 +164,55 @@ PanelWindow { // qmllint disable uncreatable-type
                 color: Theme.dividerColor
             }
 
-            // Une nouvelle session : l'accueil de l'onglet Claude.
+            // Claude : l'accueil, d'où part une nouvelle session. Allumé sur
+            // l'accueil seulement ; sur une session, c'est son icône. Un clic
+            // y mène (en quittant la session lue), un second referme.
             Rectangle {
+                id: claudeBtn
+                readonly property bool active: Widgets.panelOpen && Widgets.panelTab === "claude"
+                                               && ClaudeChat.agent === "" && (ClaudeChat.isNew || !ClaudeChat.open)
                 width: 30
                 height: 30
                 radius: Theme.radiusSmall
-                color: newMa.containsMouse ? Theme.hoverOverlay : "transparent"
-                Text {
+                color: claudeBtn.active ? Theme.selectedFill : claudeMa.containsMouse ? Theme.hoverOverlay : "transparent"
+                Behavior on color { ColorAnimation { duration: 160 } }
+
+                NixIcon {
                     anchors.centerIn: parent
-                    text: "+"
-                    font.family: sidebar.uiFont
-                    font.pixelSize: 18
-                    color: newMa.containsMouse ? Theme.accentColor : Theme.iconColor
+                    iconSize: 16
+                    source: "../assets/ui/sparkles.svg"
+                    color: claudeBtn.active || claudeMa.containsMouse ? Theme.accentColor : Theme.iconColor
+                    Behavior on color { ColorAnimation { duration: 200 } }
+                }
+                // Le nombre de sessions qui attendent.
+                Rectangle {
+                    visible: ClaudeSessions.waiting > 0
+                    x: parent.width - width + 3
+                    y: -3
+                    width: Math.max(14, waitText.implicitWidth + 6)
+                    height: 14
+                    radius: 7
+                    color: Theme.accentColor
+                    Text {
+                        id: waitText
+                        anchors.centerIn: parent
+                        text: ClaudeSessions.waiting
+                        font.family: sidebar.uiFont
+                        font.pixelSize: 9
+                        font.weight: Font.Bold
+                        color: Theme.bgDeep
+                    }
                 }
                 MouseArea {
-                    id: newMa
+                    id: claudeMa
                     anchors.fill: parent
                     hoverEnabled: true
                     cursorShape: Qt.PointingHandCursor
                     onClicked: {
+                        if (claudeBtn.active) {
+                            Widgets.panelOpen = false;
+                            return;
+                        }
                         ClaudeChat.goHome();
                         Widgets.show("claude");
                     }

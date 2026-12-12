@@ -702,5 +702,6 @@
   "shortcuts.music.start": "Revenir au début",
   "shortcuts.music.tempo": "Tempo du métronome ; La de référence de l'accordeur",
   "shortcuts.music.tempo10": "Tempo ±10",
-  "shortcuts.disks.eject": "Éjecter le disque (tuile retenue)"
+  "shortcuts.disks.eject": "Éjecter le disque (tuile retenue)",
+  "shortcuts.claude.panes": "Volet précédent, suivant (conversation, changements, sorties, tâches)"
 }

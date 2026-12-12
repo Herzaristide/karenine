@@ -702,5 +702,6 @@
   "shortcuts.music.start": "Back to the start",
   "shortcuts.music.tempo": "Metronome tempo; tuner reference A",
   "shortcuts.music.tempo10": "Tempo ±10",
-  "shortcuts.disks.eject": "Eject the disk (selected tile)"
+  "shortcuts.disks.eject": "Eject the disk (selected tile)",
+  "shortcuts.claude.panes": "Previous, next pane (conversation, changes, outputs, tasks)"
 }

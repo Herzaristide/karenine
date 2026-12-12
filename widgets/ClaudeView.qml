@@ -9,7 +9,9 @@ import "../services"
 // l'accueil (ClaudeHome) : une nouvelle session, dans le dossier qu'on
 // choisit, que le premier message démarre.
 //
-// Ouvert au clavier, le champ le prend. Alt+↑ / Alt+↓ passent à la session d'au-dessus ou d'en dessous, dans
+// Ouvert au clavier, le champ le prend. Alt+← / Alt+→ passent d'un volet
+// de la session à l'autre (conversation, changements, sorties, tâches).
+// Alt+↑ / Alt+↓ passent à la session d'au-dessus ou d'en dessous, dans
 // l'ordre de la barre des sessions.
 Item {
     id: tab
@@ -48,6 +50,16 @@ Item {
         visible: ClaudeChat.open
     }
 
+    Shortcut {
+        sequences: ["Alt+Left"]
+        enabled: tab.visible && conversation.visible
+        onActivated: conversation.stepPane(-1)
+    }
+    Shortcut {
+        sequences: ["Alt+Right"]
+        enabled: tab.visible && conversation.visible
+        onActivated: conversation.stepPane(1)
+    }
     Shortcut {
         sequences: ["Alt+Up"]
         enabled: tab.visible

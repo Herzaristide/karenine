@@ -52,7 +52,7 @@ Singleton {
     property bool panelKeyboard: false
     // L'ordre des onglets, celui de leurs boutons dans la barre des
     // sessions : Ctrl+Tab passe au suivant.
-    readonly property var tabOrder: ["claude", "music", "files", "system", "agenda", "settings"]
+    readonly property var tabOrder: ["music", "files", "system", "agenda", "settings", "claude"]
     // Son onglet ("claude", "music", "files", "system", "agenda", et
     // "settings" que la palette de la barre ouvre) et sa largeur, qu'on
     // règle en tirant son bord gauche.

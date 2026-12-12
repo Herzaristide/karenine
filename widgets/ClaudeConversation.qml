@@ -200,6 +200,19 @@ Item {
             .map((x) => x.c);
     }
 
+    // Alt+← / Alt+→ (ClaudeView) : le volet d'à côté — conversation,
+    // changements, sorties, tâches —, en boucle. Rien sur l'accueil, qui
+    // n'en a pas. De retour sur la conversation, le champ reprend le clavier.
+    function stepPane(d) {
+        if (ClaudeChat.isNew && !root.isAgent)
+            return;
+        var ids = root.panes.map(p => p.id);
+        var i = ids.indexOf(root.pane);
+        root.pane = ids[((i < 0 ? 0 : i) + d + ids.length) % ids.length];
+        if (root.pane === "chat")
+            root.takeKeyboard();
+    }
+
     // Le panneau ouvert au clavier (SidePanel.focusView) : le champ.
     function takeKeyboard() {
         input.cursorPosition = input.length;

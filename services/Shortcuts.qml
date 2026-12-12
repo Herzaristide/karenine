@@ -89,6 +89,7 @@ Singleton {
             shortcuts.k([["space"]], I18n.tr("shortcuts.claude.dictate")),
             shortcuts.k([["/"], ["tab"]], I18n.tr("shortcuts.claude.slash")),
             shortcuts.k([["esc"]], I18n.tr("shortcuts.claude.stop")),
+            shortcuts.k([["alt", "left"], ["alt", "right"]], I18n.tr("shortcuts.claude.panes")),
             shortcuts.k([["alt", "up"], ["alt", "down"]], I18n.tr("shortcuts.claude.sessions"))
         ] },
         { title: I18n.tr("shortcuts.group.music"), items: [
