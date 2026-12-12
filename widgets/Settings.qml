@@ -21,6 +21,10 @@ import "../services"
 //
 // Le son et le Wi-Fi se règlent dans leurs volets de la barre du bas. Tout
 // s'applique tout de suite : anna l'enregistre.
+//
+// Au clavier : ↑ / ↓ passent d'un réglage à l'autre, ← / → choisissent
+// (les selects horizontaux, SettingsSelect ; ← éteint et → allume un
+// interrupteur), Entrée actionne un bouton.
 Item {
     id: root
 
@@ -28,8 +32,41 @@ Item {
     property bool showInternalHeader: false
 
     // ── Le clavier ────────────────────────────────────────────────
-    // Tab passe d'un réglage à l'autre ; ce qui prend le clavier défile en
-    // vue.
+    // ↑ / ↓ (ou Tab) passent d'un réglage à l'autre, sans sortir de
+    // l'onglet ; ce qui prend le clavier défile en vue.
+    function within(it) {
+        for (var p = it; p; p = p.parent)
+            if (p === flick.contentItem)
+                return true;
+        return false;
+    }
+    function stepFocus(d) {
+        var it = Window.activeFocusItem;
+        if (!it || !root.within(it)) {
+            root.takeKeyboard();
+            return;
+        }
+        var next = it.nextItemInFocusChain(d > 0);
+        if (next && next !== it && root.within(next))
+            next.forceActiveFocus(d > 0 ? Qt.TabFocusReason : Qt.BacktabFocusReason);
+    }
+    // Le panneau ouvert au clavier (SidePanel.focusView) : le premier réglage.
+    function takeKeyboard() {
+        var first = flick.contentItem.nextItemInFocusChain(true);
+        if (first && root.within(first))
+            first.forceActiveFocus(Qt.TabFocusReason);
+        else
+            root.forceActiveFocus();
+    }
+    Keys.onPressed: (event) => {
+        if (event.modifiers & (Qt.AltModifier | Qt.ControlModifier | Qt.ShiftModifier | Qt.MetaModifier))
+            return;
+        if (event.key === Qt.Key_Up || event.key === Qt.Key_Down) {
+            root.stepFocus(event.key === Qt.Key_Up ? -1 : 1);
+            event.accepted = true;
+        }
+    }
+
     readonly property Item keyboardItem: Window.activeFocusItem
     onKeyboardItemChanged: {
         var it = root.keyboardItem;
@@ -50,15 +87,6 @@ Item {
     function accentAt(h) {
         var c = Theme.accentColor;
         return Qt.hsva(h, Math.max(0.35, c.hsvSaturation), Math.max(0.35, c.hsvValue), 1);
-    }
-
-    // ‹ › : deux petits boutons pour passer d'un choix à l'autre.
-    component Stepper: Row {
-        id: stepper
-        signal step(int dir)
-        spacing: 2
-        BarButton { size: 26; icon: "chevron-left.svg"; onClicked: stepper.step(-1) }
-        BarButton { size: 26; icon: "chevron-right.svg"; onClicked: stepper.step(1) }
     }
 
     Flickable {
@@ -83,6 +111,12 @@ Item {
                 SettingsRow {
                     icon: "theme.svg"
                     title: I18n.tr("setting.theme")
+                    steps: true
+                    // ← sombre, → clair : l'ordre des options.
+                    onStepped: (d) => {
+                        if (Theme.darkMode !== (d < 0))
+                            Theme.toggleTheme();
+                    }
                     Segmented {
                         implicitWidth: 168
                         options: [{ label: I18n.tr("settings.theme.dark"), value: true },
@@ -97,12 +131,21 @@ Item {
                     title: I18n.tr("setting.accent")
                     subtitle: Theme.accentHex.toUpperCase()
                     Text {
+                        id: resetBtn
                         anchors.verticalCenter: parent.verticalCenter
+                        activeFocusOnTab: true
+                        Keys.onPressed: (event) => {
+                            if (event.key === Qt.Key_Space || event.key === Qt.Key_Return || event.key === Qt.Key_Enter) {
+                                Theme.resetToDefaults();
+                                event.accepted = true;
+                            }
+                        }
+                        FocusRing { gap: 5 }
                         text: I18n.tr("settings.reset")
                         font.family: "Inter"
                         font.pixelSize: 12
                         font.weight: Font.Medium
-                        color: resetMa.containsMouse ? Theme.textPrimary : Theme.textSecondary
+                        color: resetMa.containsMouse || resetBtn.activeFocus ? Theme.textPrimary : Theme.textSecondary
                         Behavior on color { ColorAnimation { duration: 160 } }
                         MouseArea {
                             id: resetMa
@@ -126,42 +169,61 @@ Item {
                         width: parent.width - 24
                         spacing: 14
 
-                        Row {
-                            spacing: 10
-                            Repeater {
-                                model: Theme.presets
+                        // ← / → : la teinte d'à côté.
+                        Item {
+                            id: presetRow
+                            Layout.fillWidth: true
+                            implicitHeight: swatches.implicitHeight
+                            activeFocusOnTab: true
+                            Keys.onLeftPressed: presetRow.step(-1)
+                            Keys.onRightPressed: presetRow.step(1)
+                            FocusRing { gap: 6; radius: 19 }
+                            function step(d) {
+                                var list = Theme.presets;
+                                var i = list.findIndex(c => c.toLowerCase() === Theme.accentHex.toLowerCase());
+                                var next = i < 0 ? (d > 0 ? 0 : list.length - 1) : Math.max(0, Math.min(list.length - 1, i + d));
+                                if (next !== i)
+                                    Theme.setAccentColor(list[next]);
+                            }
 
-                                Rectangle {
-                                    id: swatch
-                                    required property string modelData
-                                    readonly property bool active: Theme.accentHex.toLowerCase() === swatch.modelData.toLowerCase()
-                                    width: 26
-                                    height: 26
-                                    radius: 13
-                                    color: swatch.modelData
-                                    scale: swatchMa.pressed ? 0.88 : swatchMa.containsMouse ? 1.08 : 1
-                                    Behavior on scale { SpringAnimation { spring: 5; damping: 0.35; epsilon: 0.002 } }
+                            Row {
+                                id: swatches
+                                spacing: 10
+                                Repeater {
+                                    model: Theme.presets
 
-                                    // L'anneau autour de la teinte choisie.
                                     Rectangle {
-                                        anchors.centerIn: parent
-                                        width: parent.width + 8
-                                        height: parent.height + 8
-                                        radius: width / 2
-                                        color: "transparent"
-                                        border.width: 2
-                                        border.color: swatch.modelData
-                                        opacity: swatch.active ? 1 : 0
-                                        scale: swatch.active ? 1 : 0.7
-                                        Behavior on opacity { NumberAnimation { duration: 180 } }
-                                        Behavior on scale { NumberAnimation { duration: 320; easing.type: Easing.OutBack; easing.overshoot: 2 } }
-                                    }
-                                    MouseArea {
-                                        id: swatchMa
-                                        anchors.fill: parent
-                                        hoverEnabled: true
-                                        cursorShape: Qt.PointingHandCursor
-                                        onClicked: Theme.setAccentColor(swatch.modelData)
+                                        id: swatch
+                                        required property string modelData
+                                        readonly property bool active: Theme.accentHex.toLowerCase() === swatch.modelData.toLowerCase()
+                                        width: 26
+                                        height: 26
+                                        radius: 13
+                                        color: swatch.modelData
+                                        scale: swatchMa.pressed ? 0.88 : swatchMa.containsMouse ? 1.08 : 1
+                                        Behavior on scale { SpringAnimation { spring: 5; damping: 0.35; epsilon: 0.002 } }
+
+                                        // L'anneau autour de la teinte choisie.
+                                        Rectangle {
+                                            anchors.centerIn: parent
+                                            width: parent.width + 8
+                                            height: parent.height + 8
+                                            radius: width / 2
+                                            color: "transparent"
+                                            border.width: 2
+                                            border.color: swatch.modelData
+                                            opacity: swatch.active ? 1 : 0
+                                            scale: swatch.active ? 1 : 0.7
+                                            Behavior on opacity { NumberAnimation { duration: 180 } }
+                                            Behavior on scale { NumberAnimation { duration: 320; easing.type: Easing.OutBack; easing.overshoot: 2 } }
+                                        }
+                                        MouseArea {
+                                            id: swatchMa
+                                            anchors.fill: parent
+                                            hoverEnabled: true
+                                            cursorShape: Qt.PointingHandCursor
+                                            onClicked: Theme.setAccentColor(swatch.modelData)
+                                        }
                                     }
                                 }
                             }
@@ -169,10 +231,28 @@ Item {
 
                         // N'importe quelle teinte : elle ne part à anna qu'au
                         // lâcher, chaque changement d'accent rechargeant Hyprland.
+                        // Au clavier, ← / → la déplacent d'un 36ᵉ de tour ; elle
+                        // part à anna une fois les touches lâchées.
                         Item {
                             id: hues
                             Layout.fillWidth: true
                             implicitHeight: 18
+                            activeFocusOnTab: true
+                            Keys.onLeftPressed: hues.nudge(-1)
+                            Keys.onRightPressed: hues.nudge(1)
+                            function nudge(d) {
+                                hues.dragValue = Math.max(0, Math.min(0.999, hues.shown + d / 36));
+                                hueCommit.restart();
+                            }
+                            Timer {
+                                id: hueCommit
+                                interval: 600
+                                onTriggered: {
+                                    Theme.setAccentColor(root.accentAt(hues.dragValue).toString());
+                                    hues.dragValue = -1;
+                                }
+                            }
+                            FocusRing { gap: 6; radius: 12 }
                             property real dragValue: -1
                             readonly property real hue: Theme.accentColor.hsvHue < 0 ? 0 : Theme.accentColor.hsvHue
                             readonly property real shown: hues.dragValue >= 0 ? hues.dragValue : hues.hue
@@ -243,6 +323,11 @@ Item {
                             : Pilot.voiceWake ? I18n.tr("settings.voice.listening") : I18n.tr("common.off")
                     clickable: true
                     onClicked: Pilot.voiceWakeToggle()
+                    steps: true
+                    onStepped: (d) => {
+                        if (Pilot.voiceWake !== (d > 0))
+                            Pilot.voiceWakeToggle();
+                    }
                     SettingsSwitch {
                         anchors.verticalCenter: parent.verticalCenter
                         checked: Pilot.voiceWake
@@ -250,23 +335,12 @@ Item {
                     }
                 }
 
-                SettingsRow {
-                    id: voiceLang
-                    readonly property int at: Math.max(0, I18n.voiceChoices.findIndex(c => c.code === I18n.voice))
-                    function step(d) {
-                        var n = I18n.voiceChoices.length;
-                        if (n > 0)
-                            I18n.setVoice(I18n.voiceChoices[(voiceLang.at + d + n) % n].code);
-                    }
+                SettingsSelect {
                     icon: "chat.svg"
                     title: I18n.tr("settings.voice.language")
-                    subtitle: I18n.voiceChoices.length > 0 ? I18n.voiceChoices[voiceLang.at].name : ""
-                    Keys.onLeftPressed: voiceLang.step(-1)
-                    Keys.onRightPressed: voiceLang.step(1)
-                    Stepper {
-                        anchors.verticalCenter: parent.verticalCenter
-                        onStep: (d) => voiceLang.step(d)
-                    }
+                    options: I18n.voiceChoices.map(c => ({ label: c.name, value: c.code }))
+                    current: I18n.voice
+                    onPicked: (v) => I18n.setVoice(v)
                 }
             }
 
@@ -278,24 +352,17 @@ Item {
                 Layout.fillWidth: true
                 title: I18n.tr("settings.screen")
 
-                Repeater {
-                    model: [null].concat(Quickshell.screens)
-
-                    SettingsRow {
-                        id: screenRow
-                        required property var modelData
-                        readonly property string key: screenRow.modelData ? Display.screenKey(screenRow.modelData) : ""
-                        icon: "monitor.svg"
-                        title: screenRow.modelData ? screenRow.modelData.model || screenRow.modelData.name
-                                                   : I18n.tr("settings.screen.auto")
-                        subtitle: (screenRow.modelData
-                                   ? screenRow.modelData.name + "  ·  " + screenRow.modelData.width + "×" + screenRow.modelData.height
-                                   : I18n.tr("settings.screen.default", { name: Display.defaultName || "—" }))
-                                  + (screenRow.modelData !== null && Display.primary === screenRow.modelData ? "  ·  ●" : "")
-                        clickable: true
-                        selected: Display.preferred === screenRow.key
-                        onClicked: Display.setPreferred(screenRow.key)
-                    }
+                // Le sous-titre : celui qui porte l'interface en ce moment.
+                SettingsSelect {
+                    icon: "monitor.svg"
+                    title: I18n.tr("settings.screen")
+                    subtitle: Display.preferred === ""
+                              ? I18n.tr("settings.screen.default", { name: Display.defaultName || "—" })
+                              : Display.primary ? "● " + Display.primary.name + "  ·  " + Display.primary.width + "×" + Display.primary.height : ""
+                    options: [{ label: I18n.tr("settings.screen.auto"), value: "" }]
+                             .concat(Quickshell.screens.map(s => ({ label: s.model || s.name, value: Display.screenKey(s) })))
+                    current: Display.preferred
+                    onPicked: (v) => Display.setPreferred(v)
                 }
             }
 
@@ -306,18 +373,12 @@ Item {
                 Layout.fillWidth: true
                 title: I18n.tr("settings.language")
 
-                Repeater {
-                    model: I18n.available
-
-                    SettingsRow {
-                        id: langRow
-                        required property var modelData
-                        icon: "globe.svg"
-                        title: langRow.modelData.name
-                        clickable: true
-                        selected: I18n.lang === langRow.modelData.code
-                        onClicked: I18n.setLang(langRow.modelData.code)
-                    }
+                SettingsSelect {
+                    icon: "globe.svg"
+                    title: I18n.tr("settings.language")
+                    options: I18n.available.map(l => ({ label: l.name, value: l.code }))
+                    current: I18n.lang
+                    onPicked: (v) => I18n.setLang(v)
                 }
             }
 
@@ -365,6 +426,12 @@ Item {
                             : Tailscale.stateText
                     clickable: Tailscale.loggedIn && Tailscale.busy === ""
                     onClicked: Tailscale.toggle()
+                    steps: Tailscale.loggedIn
+                    onStepped: (d) => {
+                        var on = Tailscale.running || Tailscale.backend === "Starting";
+                        if (Tailscale.busy === "" && on !== (d > 0))
+                            Tailscale.toggle();
+                    }
                     SettingsSwitch {
                         anchors.verticalCenter: parent.verticalCenter
                         visible: Tailscale.loggedIn

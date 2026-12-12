@@ -6,7 +6,8 @@ import "../services"
 // règle, une précision dessous, et à droite son contrôle (ce qu'on met
 // dedans). Cliquable (`clickable`) : le survol l'éclaire, Entrée ou Espace
 // l'actionne. `selected` : une coche d'accent à droite (un choix parmi
-// d'autres). Un filet la sépare de la précédente.
+// d'autres). `steps` : ← / → la règlent (`stepped`, -1 ou 1 ; pour un
+// interrupteur, ← éteint et → allume). Un filet la sépare de la précédente.
 Item {
     id: row
 
@@ -15,16 +16,21 @@ Item {
     property string subtitle: ""
     property bool clickable: false
     property bool selected: false
+    property bool steps: false
     default property alias trailing: trail.data
     signal clicked()
+    signal stepped(int dir)
 
     Layout.fillWidth: true
     implicitHeight: Math.max(row.subtitle !== "" ? 52 : 44, texts.implicitHeight + 18)
 
-    activeFocusOnTab: row.clickable
+    activeFocusOnTab: row.clickable || row.steps
     Keys.onPressed: (event) => {
         if (row.clickable && (event.key === Qt.Key_Space || event.key === Qt.Key_Return || event.key === Qt.Key_Enter)) {
             row.clicked();
+            event.accepted = true;
+        } else if (row.steps && (event.key === Qt.Key_Left || event.key === Qt.Key_Right)) {
+            row.stepped(event.key === Qt.Key_Left ? -1 : 1);
             event.accepted = true;
         }
     }
@@ -44,7 +50,7 @@ Item {
         anchors.margins: 2
         radius: Theme.radiusSmall
         color: Theme.hoverOverlay
-        opacity: row.clickable && (ma.containsMouse || row.activeFocus) ? 1 : 0
+        opacity: (row.clickable && ma.containsMouse) || row.activeFocus ? 1 : 0
         Behavior on opacity { NumberAnimation { duration: 180; easing.type: Easing.OutCubic } }
     }
 

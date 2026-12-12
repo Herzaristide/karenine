@@ -92,89 +92,92 @@ ColumnLayout {
     }
 
     // ── Le fournisseur ───────────────────────────────────────────
-    RowLayout {
+    // Un select horizontal : ← Ollama, → l'API.
+    Item {
+        id: providers
         Layout.fillWidth: true
-        spacing: 8
+        implicitHeight: providerRowLayout.implicitHeight
+        activeFocusOnTab: true
+        Keys.onLeftPressed: if (assistant.cfg.provider !== "ollama") assistant.apply({ provider: "ollama", url: "", model: "" })
+        Keys.onRightPressed: if (assistant.cfg.provider !== "anthropic") assistant.apply({ provider: "anthropic", url: "", model: "" })
+        FocusRing { radius: Theme.radiusSmall + gap }
 
-        Repeater {
-            model: [
-                { key: "ollama", icon: "computer", title: I18n.tr("settings.assistant.ollama"),
-                  sub: I18n.tr("settings.assistant.ollama.sub") },
-                { key: "anthropic", icon: "server", title: I18n.tr("settings.assistant.anthropic"),
-                  sub: I18n.tr("settings.assistant.anthropic.sub") }
-            ]
+        RowLayout {
+            id: providerRowLayout
+            width: parent.width
+            spacing: 8
 
-            delegate: Rectangle {
-                id: providerRow
-                required property var modelData
-                readonly property bool selected: assistant.cfg.provider === providerRow.modelData.key
+            Repeater {
+                model: [
+                    { key: "ollama", icon: "computer", title: I18n.tr("settings.assistant.ollama"),
+                      sub: I18n.tr("settings.assistant.ollama.sub") },
+                    { key: "anthropic", icon: "server", title: I18n.tr("settings.assistant.anthropic"),
+                      sub: I18n.tr("settings.assistant.anthropic.sub") }
+                ]
 
-                function choose() {
-                    // Un autre fournisseur : son adresse par défaut, et un
-                    // modèle à choisir dans sa liste.
-                    if (!providerRow.selected)
-                        assistant.apply({ provider: providerRow.modelData.key, url: "", model: "" });
-                }
+                delegate: Rectangle {
+                    id: providerRow
+                    required property var modelData
+                    readonly property bool selected: assistant.cfg.provider === providerRow.modelData.key
 
-                Layout.fillWidth: true
-                Layout.preferredWidth: 1
-                Layout.preferredHeight: 46
-                radius: Theme.radiusSmall
-                color: providerRow.selected ? Theme.selectedFill
-                                            : Qt.alpha(Theme.textPrimary, providerMa.containsMouse || activeFocus ? 0.09 : 0.05)
-                border.color: providerRow.selected ? "transparent" : Theme.dividerColor
-                border.width: 1
-                Behavior on color { ColorAnimation { duration: 160 } }
-
-                activeFocusOnTab: true
-                Keys.onPressed: (event) => {
-                    if (event.key === Qt.Key_Space || event.key === Qt.Key_Return || event.key === Qt.Key_Enter) {
-                        providerRow.choose();
-                        event.accepted = true;
+                    function choose() {
+                        // Un autre fournisseur : son adresse par défaut, et un
+                        // modèle à choisir dans sa liste.
+                        if (!providerRow.selected)
+                            assistant.apply({ provider: providerRow.modelData.key, url: "", model: "" });
                     }
-                }
-                FocusRing { radius: providerRow.radius + gap }
 
-                NixIcon {
-                    id: providerIcon
-                    anchors.left: parent.left
-                    anchors.leftMargin: 12
-                    anchors.verticalCenter: parent.verticalCenter
-                    iconSize: 16
-                    source: "../assets/icons/" + providerRow.modelData.icon + ".svg"
-                    color: providerRow.selected ? Theme.accentColor : Theme.textSecondary
-                }
-                Column {
-                    anchors.left: providerIcon.right
-                    anchors.leftMargin: 10
-                    anchors.right: parent.right
-                    anchors.rightMargin: 10
-                    anchors.verticalCenter: parent.verticalCenter
-                    spacing: 1
-                    Text {
-                        width: parent.width
-                        text: providerRow.modelData.title
-                        font.family: "Inter"
-                        font.pixelSize: 12
-                        font.weight: Font.Medium
-                        color: Theme.textPrimary
-                        elide: Text.ElideRight
+                    Layout.fillWidth: true
+                    Layout.preferredWidth: 1
+                    Layout.preferredHeight: 46
+                    radius: Theme.radiusSmall
+                    color: providerRow.selected ? Theme.selectedFill
+                                                : Qt.alpha(Theme.textPrimary, providerMa.containsMouse ? 0.09 : 0.05)
+                    border.color: providerRow.selected ? "transparent" : Theme.dividerColor
+                    border.width: 1
+                    Behavior on color { ColorAnimation { duration: 160 } }
+
+                    NixIcon {
+                        id: providerIcon
+                        anchors.left: parent.left
+                        anchors.leftMargin: 12
+                        anchors.verticalCenter: parent.verticalCenter
+                        iconSize: 16
+                        source: "../assets/icons/" + providerRow.modelData.icon + ".svg"
+                        color: providerRow.selected ? Theme.accentColor : Theme.textSecondary
                     }
-                    Text {
-                        width: parent.width
-                        text: providerRow.modelData.sub
-                        font.family: "Inter"
-                        font.pixelSize: 10
-                        color: Theme.textSecondary
-                        elide: Text.ElideRight
+                    Column {
+                        anchors.left: providerIcon.right
+                        anchors.leftMargin: 10
+                        anchors.right: parent.right
+                        anchors.rightMargin: 10
+                        anchors.verticalCenter: parent.verticalCenter
+                        spacing: 1
+                        Text {
+                            width: parent.width
+                            text: providerRow.modelData.title
+                            font.family: "Inter"
+                            font.pixelSize: 12
+                            font.weight: Font.Medium
+                            color: Theme.textPrimary
+                            elide: Text.ElideRight
+                        }
+                        Text {
+                            width: parent.width
+                            text: providerRow.modelData.sub
+                            font.family: "Inter"
+                            font.pixelSize: 10
+                            color: Theme.textSecondary
+                            elide: Text.ElideRight
+                        }
                     }
-                }
-                MouseArea {
-                    id: providerMa
-                    anchors.fill: parent
-                    hoverEnabled: true
-                    cursorShape: Qt.PointingHandCursor
-                    onClicked: providerRow.choose()
+                    MouseArea {
+                        id: providerMa
+                        anchors.fill: parent
+                        hoverEnabled: true
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: providerRow.choose()
+                    }
                 }
             }
         }
@@ -243,52 +246,62 @@ ColumnLayout {
         }
     }
 
-    // Les modèles du fournisseur, en pastilles ; le choisi s'allume.
-    Flow {
+    // Les modèles du fournisseur, en pastilles ; le choisi s'allume. Au
+    // clavier, un select : ← / → le modèle d'à côté.
+    Item {
+        id: modelSelect
         Layout.fillWidth: true
-        spacing: 6
+        implicitHeight: modelFlow.implicitHeight
         visible: assistant.models.length > 0
+        activeFocusOnTab: true
+        Keys.onLeftPressed: modelSelect.step(-1)
+        Keys.onRightPressed: modelSelect.step(1)
+        FocusRing { radius: 16 }
+        function step(d) {
+            var list = assistant.models;
+            var i = list.indexOf(assistant.cfg.model);
+            var next = i < 0 ? (d > 0 ? 0 : list.length - 1) : Math.max(0, Math.min(list.length - 1, i + d));
+            if (next !== i && list.length > 0)
+                assistant.apply({ model: list[next] });
+        }
 
-        Repeater {
-            model: assistant.models
+        Flow {
+            id: modelFlow
+            width: parent.width
+            spacing: 6
 
-            delegate: Rectangle {
-                id: chip
-                required property string modelData
-                readonly property bool selected: assistant.cfg.model === chip.modelData
-                width: chipLabel.implicitWidth + 22
-                height: 28
-                radius: 14
-                color: chip.selected ? Theme.selectedFill
-                                     : Qt.alpha(Theme.textPrimary, chipMa.containsMouse || activeFocus ? 0.09 : 0.04)
-                border.width: chip.selected ? 0 : 1
-                border.color: Theme.dividerColor
-                Behavior on color { ColorAnimation { duration: 140 } }
+            Repeater {
+                model: assistant.models
 
-                activeFocusOnTab: true
-                Keys.onPressed: (event) => {
-                    if (event.key === Qt.Key_Space || event.key === Qt.Key_Return || event.key === Qt.Key_Enter) {
-                        assistant.apply({ model: chip.modelData });
-                        event.accepted = true;
+                delegate: Rectangle {
+                    id: chip
+                    required property string modelData
+                    readonly property bool selected: assistant.cfg.model === chip.modelData
+                    width: chipLabel.implicitWidth + 22
+                    height: 28
+                    radius: 14
+                    color: chip.selected ? Theme.selectedFill
+                                         : Qt.alpha(Theme.textPrimary, chipMa.containsMouse ? 0.09 : 0.04)
+                    border.width: chip.selected ? 0 : 1
+                    border.color: Theme.dividerColor
+                    Behavior on color { ColorAnimation { duration: 140 } }
+
+                    Text {
+                        id: chipLabel
+                        anchors.centerIn: parent
+                        text: chip.modelData
+                        font.family: "Inter"
+                        font.pixelSize: 11
+                        font.weight: chip.selected ? Font.DemiBold : Font.Medium
+                        color: chip.selected ? Theme.textPrimary : Theme.textSecondary
                     }
-                }
-                FocusRing { radius: chip.radius + gap }
-
-                Text {
-                    id: chipLabel
-                    anchors.centerIn: parent
-                    text: chip.modelData
-                    font.family: "Inter"
-                    font.pixelSize: 11
-                    font.weight: chip.selected ? Font.DemiBold : Font.Medium
-                    color: chip.selected ? Theme.textPrimary : Theme.textSecondary
-                }
-                MouseArea {
-                    id: chipMa
-                    anchors.fill: parent
-                    hoverEnabled: true
-                    cursorShape: Qt.PointingHandCursor
-                    onClicked: assistant.apply({ model: chip.modelData })
+                    MouseArea {
+                        id: chipMa
+                        anchors.fill: parent
+                        hoverEnabled: true
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: assistant.apply({ model: chip.modelData })
+                    }
                 }
             }
         }
@@ -336,6 +349,11 @@ ColumnLayout {
         Keys.onPressed: (event) => {
             if (event.key === Qt.Key_Space || event.key === Qt.Key_Return || event.key === Qt.Key_Enter) {
                 assistant.apply({ think: !assistant.cfg.think });
+                event.accepted = true;
+            } else if (event.key === Qt.Key_Left || event.key === Qt.Key_Right) {
+                // ← éteint, → allume.
+                if (assistant.cfg.think !== (event.key === Qt.Key_Right))
+                    assistant.apply({ think: event.key === Qt.Key_Right });
                 event.accepted = true;
             }
         }

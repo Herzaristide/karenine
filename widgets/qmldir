@@ -50,6 +50,7 @@ SectionTitle 1.0 SectionTitle.qml
 SettingsSection 1.0 SettingsSection.qml
 ShortcutsSettings 1.0 ShortcutsSettings.qml
 SettingsRow 1.0 SettingsRow.qml
+SettingsSelect 1.0 SettingsSelect.qml
 SettingsSwitch 1.0 SettingsSwitch.qml
 Segmented 1.0 Segmented.qml
 DiskHealth 1.0 DiskHealth.qml

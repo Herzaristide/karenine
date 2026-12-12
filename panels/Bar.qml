@@ -299,7 +299,7 @@ PanelWindow { // qmllint disable uncreatable-type
             stack.takeKeyboard();
             return;
         }
-        var it = popLoader.item;
+        var it = popLoader.item as Item;
         if (!it) {
             popLoader.forceActiveFocus();
             return;

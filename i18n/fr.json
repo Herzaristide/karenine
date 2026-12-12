@@ -704,5 +704,9 @@
   "shortcuts.disks.eject": "Éjecter le disque (tuile retenue)",
   "shortcuts.claude.panes": "Volet précédent, suivant (conversation, changements, sorties, tâches)",
   "shortcuts.claude.dirs": "Sur l'accueil : dossier récent précédent, suivant",
-  "shortcuts.panel.places": "Place précédente, suivante de la barre de droite : onglets, accueil Claude, sessions"
+  "shortcuts.panel.places": "Place précédente, suivante de la barre de droite : onglets, accueil Claude, sessions",
+  "shortcuts.group.settings": "karenine · Réglages",
+  "shortcuts.settings.move": "Réglage précédent, suivant",
+  "shortcuts.settings.pick": "Choix précédent, suivant ; éteindre, allumer un interrupteur",
+  "shortcuts.settings.press": "Actionner un bouton, un interrupteur"
 }

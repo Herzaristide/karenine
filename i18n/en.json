@@ -704,5 +704,9 @@
   "shortcuts.disks.eject": "Eject the disk (selected tile)",
   "shortcuts.claude.panes": "Previous, next pane (conversation, changes, outputs, tasks)",
   "shortcuts.claude.dirs": "On the home page: previous, next recent folder",
-  "shortcuts.panel.places": "Previous, next place of the right-hand bar: tabs, Claude home, sessions"
+  "shortcuts.panel.places": "Previous, next place of the right-hand bar: tabs, Claude home, sessions",
+  "shortcuts.group.settings": "karenine · Settings",
+  "shortcuts.settings.move": "Previous, next setting",
+  "shortcuts.settings.pick": "Previous, next choice; switch off, on",
+  "shortcuts.settings.press": "Press a button, flip a switch"
 }

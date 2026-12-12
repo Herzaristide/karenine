@@ -170,11 +170,12 @@ PanelWindow { // qmllint disable uncreatable-type
         if (!panel.keyboard)
             return;
         var pane = stage.frontA ? paneA : paneB;
-        var item = pane.item;
+        var item = pane.item as Item;
         if (!item || pane.status !== Loader.Ready)
             return; // ViewPane.arrive() rappelle, une fois chargée.
-        if (typeof item.takeKeyboard === "function")
-            item.takeKeyboard();
+        // La vue sait où mettre le clavier (son champ, sa grille…).
+        if (typeof item.takeKeyboard === "function") // qmllint disable missing-property
+            item.takeKeyboard(); // qmllint disable missing-property
         else
             item.forceActiveFocus();
     }

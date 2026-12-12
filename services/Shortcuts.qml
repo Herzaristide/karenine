@@ -101,6 +101,11 @@ Singleton {
         ] },
         { title: I18n.tr("shortcuts.group.system"), items: [
             shortcuts.k([["ctrl", "E"]], I18n.tr("shortcuts.disks.eject"))
+        ] },
+        { title: I18n.tr("shortcuts.group.settings"), items: [
+            shortcuts.k([["up"], ["down"]], I18n.tr("shortcuts.settings.move")),
+            shortcuts.k([["left"], ["right"]], I18n.tr("shortcuts.settings.pick")),
+            shortcuts.k([["enter"]], I18n.tr("shortcuts.settings.press"))
         ] }
     ]
 

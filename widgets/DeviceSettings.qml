@@ -4,8 +4,8 @@ import Quickshell.Io
 import "../services"
 
 // La webcam, dans les réglages (widgets/Settings.qml) : celle que les
-// applications prennent par défaut (via le portail), et ‹ › pour en
-// changer. La section ne se montre que s'il y en a une. Le son et le Wi-Fi
+// applications prennent par défaut (via le portail), à choisir dans un
+// select horizontal. La section ne se montre que s'il y en a une. Le son et le Wi-Fi
 // se règlent dans leurs volets de la barre du bas (panels/Bar.qml).
 //
 // Ce sont des nœuds PipeWire : `wpctl status` les liste (le défaut marqué
@@ -63,22 +63,14 @@ SettingsSection {
         onRunningChanged: if (!running) statusProc.running = true
     }
 
-    // Le suivant (ou le précédent) de la liste devient le défaut.
-    function cycle(kind, dir) {
-        var list = root.nodes[kind];
-        if (list.length < 2 || setDefaultProc.running)
+    // Ce nœud devient le défaut.
+    function setDefault(id) {
+        if (setDefaultProc.running)
             return;
-        var cur = list.findIndex(n => n.active);
-        var next = list[(cur + dir + list.length) % list.length];
-        setDefaultProc.command = ["wpctl", "set-default", next.id];
+        setDefaultProc.command = ["wpctl", "set-default", id];
         setDefaultProc.running = true;
     }
 
-    function activeName(kind) {
-        var list = root.nodes[kind];
-        var a = list.find(n => n.active) || list[0];
-        return a ? a.name : "—";
-    }
 
     Timer {
         interval: 3000
@@ -92,17 +84,12 @@ SettingsSection {
     }
 
     // ── La ligne ─────────────────────────────────────────────────
-    SettingsRow {
+    // Un select horizontal, ← / → au clavier.
+    SettingsSelect {
         icon: "video.svg"
         title: I18n.tr("settings.video.webcam")
-        subtitle: root.activeName("video")
-        Row {
-            anchors.verticalCenter: parent.verticalCenter
-            spacing: 2
-            // Rien à choisir avec une seule.
-            visible: root.nodes.video.length > 1
-            BarButton { size: 26; icon: "chevron-left.svg"; onClicked: root.cycle("video", -1) }
-            BarButton { size: 26; icon: "chevron-right.svg"; onClicked: root.cycle("video", 1) }
-        }
+        options: root.nodes.video.map(n => ({ label: n.name, value: n.id }))
+        current: (root.nodes.video.find(n => n.active) || root.nodes.video[0] || { id: "" }).id
+        onPicked: (v) => root.setDefault(v)
     }
 }
