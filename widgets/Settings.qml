@@ -130,32 +130,6 @@ Item {
                     icon: "palette.svg"
                     title: I18n.tr("setting.accent")
                     subtitle: Theme.accentHex.toUpperCase()
-                    Text {
-                        id: resetBtn
-                        anchors.verticalCenter: parent.verticalCenter
-                        activeFocusOnTab: true
-                        Keys.onPressed: (event) => {
-                            if (event.key === Qt.Key_Space || event.key === Qt.Key_Return || event.key === Qt.Key_Enter) {
-                                Theme.resetToDefaults();
-                                event.accepted = true;
-                            }
-                        }
-                        FocusRing { gap: 5 }
-                        text: I18n.tr("settings.reset")
-                        font.family: "Inter"
-                        font.pixelSize: 12
-                        font.weight: Font.Medium
-                        color: resetMa.containsMouse || resetBtn.activeFocus ? Theme.textPrimary : Theme.textSecondary
-                        Behavior on color { ColorAnimation { duration: 160 } }
-                        MouseArea {
-                            id: resetMa
-                            anchors.fill: parent
-                            anchors.margins: -6
-                            hoverEnabled: true
-                            cursorShape: Qt.PointingHandCursor
-                            onClicked: Theme.resetToDefaults()
-                        }
-                    }
                 }
 
                 // Les teintes, puis n'importe laquelle de l'arc-en-ciel.

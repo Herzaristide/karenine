@@ -500,7 +500,6 @@
   "settings.assistant.url": "Address",
   "settings.language": "Interface language",
   "settings.rainbow": "Rainbow",
-  "settings.reset": "Default",
   "settings.screen": "Screen",
   "settings.screen.auto": "Auto",
   "settings.screen.default": "default: {name}",
