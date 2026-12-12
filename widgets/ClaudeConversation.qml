@@ -201,11 +201,14 @@ Item {
     }
 
     // Alt+← / Alt+→ (ClaudeView) : le volet d'à côté — conversation,
-    // changements, sorties, tâches —, en boucle. Rien sur l'accueil, qui
-    // n'en a pas. De retour sur la conversation, le champ reprend le clavier.
+    // changements, sorties, tâches —, en boucle. Sur l'accueil, qui n'en a
+    // pas : le dossier récent d'à côté. De retour sur la conversation, le
+    // champ reprend le clavier.
     function stepPane(d) {
-        if (ClaudeChat.isNew && !root.isAgent)
+        if (ClaudeChat.isNew && !root.isAgent) {
+            homeView.stepDir(d);
             return;
+        }
         var ids = root.panes.map(p => p.id);
         var i = ids.indexOf(root.pane);
         root.pane = ids[((i < 0 ? 0 : i) + d + ids.length) % ids.length];
@@ -779,6 +782,7 @@ Item {
     // Une nouvelle session, pas encore écrite : le choix du dossier, sur la
     // conversation vide (le champ reste dessous).
     ClaudeHome {
+        id: homeView
         opacity: Math.min(1, root.bodyIn)
         transform: [
             Translate { y: (1 - root.bodyIn) * root.enterDir * 28 },

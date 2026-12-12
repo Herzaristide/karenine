@@ -32,6 +32,17 @@ Item {
         return list;
     }
 
+    // Alt+← / Alt+→ (ClaudeConversation.stepPane) : le dossier d'à côté,
+    // en boucle ; le champ garde le clavier.
+    function stepDir(d) {
+        var list = home.dirs;
+        if (list.length === 0)
+            return;
+        var i = list.findIndex(p => p.dir === home.cwd);
+        var next = i < 0 ? (d > 0 ? 0 : list.length - 1) : (i + d + list.length) % list.length;
+        ClaudeChat.homeIn(list[next].dir);
+    }
+
     // Les dernières sessions terminées, la plus récente d'abord.
     readonly property var recent: ClaudeSessions.recent.slice()
         .sort((a, b) => (b.updated || 0) - (a.updated || 0))
