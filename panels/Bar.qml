@@ -149,7 +149,7 @@ PanelWindow { // qmllint disable uncreatable-type
         interval: 80
         repeat: true
         triggeredOnStart: true
-        running: bar.focusRequested
+        running: bar.focusRequested || bar.popKeyboard
         onRunningChanged: bar.cursorKnown = false
         onTriggered: if (!cursorProc.running) cursorProc.running = true
     }
@@ -160,19 +160,23 @@ PanelWindow { // qmllint disable uncreatable-type
         onRunningChanged: if (!running) bar.cursorAt(cursorOut.text)
     }
     function cursorAt(text) {
-        if (!bar.focusRequested)
+        if (!bar.focusRequested && !bar.popKeyboard)
             return;
         var m = /(-?\d+)\s*,\s*(-?\d+)/.exec(text);
         if (!m)
             return;
         var p = Qt.point(Number(m[1]), Number(m[2]));
-        if (!bar.cursorKnown || bar.pointerInside || bar.cursorOnBar(p)) {
+        if (!bar.cursorKnown || bar.pointerInside || bar.cursorOnBar(p) || (bar.popKeyboard && bar.popHovered)) {
             bar.cursorOrigin = p;
             bar.cursorKnown = true;
             return;
         }
-        if (Math.abs(p.x - bar.cursorOrigin.x) + Math.abs(p.y - bar.cursorOrigin.y) > 10)
+        if (Math.abs(p.x - bar.cursorOrigin.x) + Math.abs(p.y - bar.cursorOrigin.y) > 10) {
+            // Un volet ouvert au clavier se referme ; le champ rend le clavier.
+            if (bar.popKeyboard)
+                bar.pop = "";
             bar.loseFocus();
+        }
     }
 
     // Le pointeur (position globale, celle de hyprctl) sur la barre, le
@@ -202,13 +206,15 @@ PanelWindow { // qmllint disable uncreatable-type
     Connections {
         target: Hyprland
         function onRawEvent(event) {
-            if (!bar.focusRequested)
+            if (!bar.focusRequested && !bar.popKeyboard)
                 return;
             switch (event.name) {
             case "workspacev2":
             case "focusedmonv2":
             case "activespecialv2":
             case "openwindow":
+                if (bar.popKeyboard)
+                    bar.pop = "";
                 bar.loseFocus();
             }
         }
@@ -226,6 +232,10 @@ PanelWindow { // qmllint disable uncreatable-type
     }
 
     function submit() {
+        if (bar.toolSel >= 0) {
+            bar.openTool(bar.shownTools[bar.toolSel]);
+            return;
+        }
         if (bar.selected >= 0) {
             bar.activateResult(bar.nav[bar.selected]);
             return;
@@ -259,6 +269,51 @@ PanelWindow { // qmllint disable uncreatable-type
     readonly property string drawer: bar.pop === "phone" || bar.pop === "power" || bar.pop === "tray"
                                      ? "" : bar.pop
 
+    // Le volet ouvert par un raccourci (Widgets.apply, action « clavier ») :
+    // il a le clavier (Exclusive), Tab va de contrôle en contrôle, Échap le
+    // referme ; la souris qui part ailleurs aussi (cursorAt).
+    property bool popKeyboard: false
+    // Le clavier rendu, un instant à personne (cf. dropFocus).
+    property bool overDrop: false
+    Timer {
+        id: overDropTimer
+        interval: 120
+        onTriggered: bar.overDrop = false
+    }
+    onPopKeyboardChanged: {
+        if (bar.popKeyboard) {
+            overDropTimer.stop();
+            bar.overDrop = false;
+        } else {
+            bar.overDrop = true;
+            overDropTimer.restart();
+        }
+    }
+    // Le volet ouvert au clavier prend le focus : la colonne (téléphone,
+    // alimentation, applications), ou le premier contrôle du volet.
+    function focusPop() {
+        if (!bar.popKeyboard)
+            return;
+        var stack = ({ phone: phoneStack, power: powerStack, tray: trayStack })[bar.pop];
+        if (stack) {
+            stack.takeKeyboard();
+            return;
+        }
+        var it = popLoader.item;
+        if (!it) {
+            popLoader.forceActiveFocus();
+            return;
+        }
+        var next = it.nextItemInFocusChain(true);
+        var p = next;
+        while (p && p !== it)
+            p = p.parent;
+        if (next && p === it)
+            next.forceActiveFocus();
+        else
+            popLoader.forceActiveFocus();
+    }
+
     function togglePop(name, button) {
         if (bar.pop === name) {
             bar.pop = "";
@@ -279,6 +334,7 @@ PanelWindow { // qmllint disable uncreatable-type
                 notifications: notifBtn, tasks: tasksBtn, power: powerBtn, tray: trayBtn,
                 energy: batteryBtn.visible ? batteryBtn : clockBtn
             };
+            // Le lanceur : au clavier ou non, il prend toujours le champ.
             if (name === "apps") {
                 var show = action === "ouvrir" ? true : action === "fermer" ? false : !results.on;
                 if (show)
@@ -287,12 +343,19 @@ PanelWindow { // qmllint disable uncreatable-type
                     bar.release();
                 return;
             }
+            var keyboard = action === "clavier";
             var on = action === "ouvrir" ? true
                    : action === "fermer" ? false
+                   : keyboard ? !(bar.pop === name && bar.popKeyboard)
                    : bar.pop !== name;
             if (on) {
                 bar.popAnchor = buttons[name] || null;
                 bar.pop = name;
+                if (keyboard) {
+                    bar.release();
+                    bar.popKeyboard = true;
+                    Qt.callLater(bar.focusPop);
+                }
             } else if (bar.pop === name) {
                 bar.pop = "";
             }
@@ -384,6 +447,8 @@ PanelWindow { // qmllint disable uncreatable-type
     property bool popArmed: false
 
     onPopChanged: {
+        // Un autre volet, ou plus de volet : celui du clavier est parti.
+        bar.popKeyboard = false;
         bar.popArmed = bar.popHovered;
         if (bar.pop !== bar.keyPop)
             bar.keyPop = "";
@@ -478,6 +543,26 @@ PanelWindow { // qmllint disable uncreatable-type
         else
             bar.openLauncher();
     }
+    // Tab : la rangée d'outils du lanceur (Musique, Fichiers…), outil par
+    // outil ; Maj+Tab à rebours. Ouvre le lanceur s'il ne l'est pas. Après
+    // le dernier, le champ.
+    property int toolSel: -1
+    function toolStep(dir) {
+        if (!results.on)
+            bar.openLauncher();
+        var t = bar.shownTools.length;
+        if (t === 0)
+            return;
+        bar.selected = -1;
+        if (bar.toolSel < 0)
+            bar.toolSel = dir > 0 ? 0 : t - 1;
+        else if (bar.toolSel + dir >= t)
+            bar.toolSel = -1;
+        else
+            bar.toolSel += dir; // de 0 vers l'arrière : -1, le champ
+
+    }
+
     function openTool(t) {
         if (!t)
             return;
@@ -530,6 +615,12 @@ PanelWindow { // qmllint disable uncreatable-type
     }
 
     function adjustSelected(dir) {
+        // Sur la rangée d'outils, ← → passent de l'un à l'autre.
+        if (bar.toolSel >= 0) {
+            var t = bar.shownTools.length;
+            bar.toolSel = (bar.toolSel + dir + t) % t;
+            return true;
+        }
         var item = bar.selected >= 0 ? bar.nav[bar.selected] : null;
         if (!item || !item.payload || !item.payload.adjust)
             return false;
@@ -551,11 +642,13 @@ PanelWindow { // qmllint disable uncreatable-type
         var n = results.on ? bar.nav.length : 0;
         if (n === 0 || (dir < 0 && bar.selected < 0))
             return false;
+        bar.toolSel = -1;
         bar.selected = Math.max(-1, Math.min(n - 1, bar.selected + dir));
         return true;
     }
     function clearSelection() {
         bar.selected = -1;
+        bar.toolSel = -1;
     }
 
     // Le contrôle qu'une ligne de réglage porte à droite, ou "".
@@ -1192,8 +1285,10 @@ PanelWindow { // qmllint disable uncreatable-type
                     // ailleurs ils déplacent le curseur du texte.
                     Keys.onLeftPressed: (event) => event.accepted = bar.adjustSelected(-1)
                     Keys.onRightPressed: (event) => event.accepted = bar.adjustSelected(1)
+                    Keys.onTabPressed: (event) => { bar.toolStep(1); event.accepted = true; }
+                    Keys.onBacktabPressed: (event) => { bar.toolStep(-1); event.accepted = true; }
                     Keys.onEscapePressed: {
-                        if (bar.selected >= 0)
+                        if (bar.selected >= 0 || bar.toolSel >= 0)
                             bar.clearSelection();
                         else
                             bar.release();
@@ -1618,7 +1713,10 @@ PanelWindow { // qmllint disable uncreatable-type
         WlrLayershell.namespace: "quickshell-bar-over"
         WlrLayershell.exclusionMode: ExclusionMode.Ignore
         // Le mot de passe d'un réseau Wi-Fi s'y tape, et les tâches.
-        WlrLayershell.keyboardFocus: bar.pop === "wifi" || bar.pop === "tasks" ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.OnDemand
+        // Ouvert par un raccourci, tout volet (popKeyboard).
+        WlrLayershell.keyboardFocus: bar.overDrop ? WlrKeyboardFocus.None
+            : bar.pop === "wifi" || bar.pop === "tasks" || (bar.popKeyboard && !DragState.active)
+            ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.OnDemand
 
         // La largeur de la barre, pas de l'écran : la barre des sessions
         // (SessionBar) en prend le bord droit, et les volets se placent
@@ -2027,10 +2125,13 @@ PanelWindow { // qmllint disable uncreatable-type
                         Rectangle {
                             id: tool
                             required property var modelData
+                            required property int index
+                            readonly property bool chosen: bar.toolSel === tool.index
                             width: toolRow.implicitWidth + 18
                             height: 30
                             radius: Theme.radiusSmall
-                            color: toolMa.containsMouse ? Theme.hoverOverlay : Qt.alpha(Theme.textPrimary, 0.06)
+                            color: tool.chosen ? Theme.selectedFill
+                                 : toolMa.containsMouse ? Theme.hoverOverlay : Qt.alpha(Theme.textPrimary, 0.06)
                             Behavior on color { ColorAnimation { duration: 120 } }
                             Row {
                                 id: toolRow
@@ -2040,7 +2141,7 @@ PanelWindow { // qmllint disable uncreatable-type
                                     anchors.verticalCenter: parent.verticalCenter
                                     iconSize: 15
                                     source: "../assets/ui/" + tool.modelData.icon
-                                    color: toolMa.containsMouse ? Theme.accentColor : Theme.iconColor
+                                    color: tool.chosen || toolMa.containsMouse ? Theme.accentColor : Theme.iconColor
                                 }
                                 Text {
                                     anchors.verticalCenter: parent.verticalCenter
@@ -2248,6 +2349,7 @@ PanelWindow { // qmllint disable uncreatable-type
                 var p = phoneBtn.mapToItem(root, phoneBtn.width / 2, 0);
                 return Math.round(Math.max(0, Math.min(p.x - width / 2, root.width - width)));
             }
+            onEscaped: bar.pop = ""
             HoverHandler { id: phoneHover }
         }
 
@@ -2266,6 +2368,7 @@ PanelWindow { // qmllint disable uncreatable-type
                 return Math.round(Math.max(0, Math.min(p.x - width / 2, root.width - width)));
             }
             onLeaving: bar.dismiss()
+            onEscaped: bar.pop = ""
             HoverHandler { id: powerHover }
         }
 
@@ -2285,6 +2388,7 @@ PanelWindow { // qmllint disable uncreatable-type
                 return Math.round(Math.max(0, Math.min(p.x - width / 2, root.width - width)));
             }
             onDismissed: bar.pop = ""
+            onEscaped: bar.pop = ""
             HoverHandler { id: trayHover }
         }
 
@@ -2424,6 +2528,7 @@ PanelWindow { // qmllint disable uncreatable-type
                     active: popHost.shown !== ""
                     focus: true
                     Keys.onEscapePressed: bar.pop = ""
+                    onLoaded: Qt.callLater(bar.focusPop)
                     sourceComponent: ({
                         "wifi": wifiPop, "bluetooth": btPop, "sound": soundPop,
                         "mic": micPop, "notifications": notifPop,

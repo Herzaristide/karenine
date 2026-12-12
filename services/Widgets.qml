@@ -10,6 +10,12 @@ import Quickshell
 //   echo "widget:stats"            > /tmp/qs-panel.fifo   → bascule
 //   echo "widget:lecteur:ouvrir"   > /tmp/qs-panel.fifo
 //   echo "widget:tout:fermer"      > /tmp/qs-panel.fifo
+//   echo "widget:explorer:clavier" > /tmp/qs-panel.fifo   → ouvre et donne le clavier
+//
+// « clavier » est l'action des raccourcis (home/modules/shortcuts.nix dans
+// la config NixOS) : l'onglet ou le volet s'ouvre avec le clavier, comme
+// s'il avait été cliqué ; le même raccourci le referme. Le pilote, lui,
+// ouvre sans prendre le clavier (« ouvrir », « basculer »).
 //
 // Les noms sont ceux de `names`, en français comme les outils du pilote ;
 // chacun mène à un onglet du panneau (`tabs`) ou à un volet de la barre du
@@ -40,6 +46,13 @@ Singleton {
     signal popRequested(string pop, string action)
 
     property bool panelOpen: false
+    // Le panneau a pris le clavier (un raccourci, action « clavier ») : il
+    // le garde (Exclusive) jusqu'à Échap, un autre bureau, ou la souris qui
+    // part ailleurs (SidePanel). Sans lui, il ne l'a qu'une fois cliqué.
+    property bool panelKeyboard: false
+    // L'ordre des onglets, celui de leurs boutons dans la barre des
+    // sessions : Ctrl+Tab passe au suivant.
+    readonly property var tabOrder: ["claude", "music", "files", "system", "agenda", "settings"]
     // Son onglet ("claude", "music", "files", "system", "agenda", et
     // "settings" que la palette de la barre ouvre) et sa largeur, qu'on
     // règle en tirant son bord gauche.
@@ -97,11 +110,19 @@ Singleton {
         widgets.panelOpen = true;
     }
 
-    // action : "ouvrir", "fermer" ou "basculer" (le défaut). « tout » ne
-    // sait que se fermer. Renvoie false pour un nom inconnu.
+    // L'onglet voisin (dir : 1 le suivant, -1 le précédent), en boucle.
+    function stepTab(dir) {
+        var order = widgets.tabOrder;
+        var i = order.indexOf(widgets.panelTab);
+        widgets.show(order[((i < 0 ? 0 : i) + dir + order.length) % order.length]);
+    }
+
+    // action : "ouvrir", "fermer", "basculer" (le défaut) ou "clavier"
+    // (basculer, et l'ouvert prend le clavier). « tout » ne sait que se
+    // fermer. Renvoie false pour un nom inconnu.
     function apply(name, action) {
         if (name === "tout") {
-            if (action === "fermer" || action === "basculer" || !action)
+            if (action === "fermer" || action === "basculer" || action === "clavier" || !action)
                 widgets.closeAll();
             return true;
         }
@@ -113,6 +134,17 @@ Singleton {
         var tab = widgets.tabs[name];
         if (!tab)
             return false;
+        if (action === "clavier") {
+            // Ouvert et au clavier : le raccourci le referme. Ouvert sans
+            // le clavier (cliqué ailleurs, ouvert par le pilote) : il le prend.
+            if (widgets.isOpen(name) && widgets.panelKeyboard) {
+                widgets.panelOpen = false;
+            } else {
+                widgets.show(tab);
+                widgets.panelKeyboard = true;
+            }
+            return true;
+        }
         var on = action === "ouvrir" ? true
                : action === "fermer" ? false
                : !widgets.isOpen(name);
@@ -206,6 +238,11 @@ Singleton {
         widgets.pickOpenedPanel = false;
     }
 
-    onPanelOpenChanged: if (!widgets.panelOpen) widgets.explorerPickFinish([])
+    onPanelOpenChanged: {
+        if (!widgets.panelOpen) {
+            widgets.panelKeyboard = false;
+            widgets.explorerPickFinish([]);
+        }
+    }
     onPanelTabChanged: if (widgets.panelTab !== "files") widgets.explorerPickFinish([])
 }

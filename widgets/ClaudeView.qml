@@ -9,7 +9,7 @@ import "../services"
 // l'accueil (ClaudeHome) : une nouvelle session, dans le dossier qu'on
 // choisit, que le premier message démarre.
 //
-// Alt+↑ / Alt+↓ passent à la session d'au-dessus ou d'en dessous, dans
+// Ouvert au clavier, le champ le prend. Alt+↑ / Alt+↓ passent à la session d'au-dessus ou d'en dessous, dans
 // l'ordre de la barre des sessions.
 Item {
     id: tab
@@ -33,7 +33,17 @@ Item {
         }
     }
 
+    // Le panneau ouvert au clavier (SidePanel.focusView) : le champ de la
+    // conversation.
+    function takeKeyboard() {
+        if (conversation.visible)
+            conversation.takeKeyboard();
+        else
+            tab.forceActiveFocus();
+    }
+
     ClaudeConversation {
+        id: conversation
         anchors.fill: parent
         visible: ClaudeChat.open
     }

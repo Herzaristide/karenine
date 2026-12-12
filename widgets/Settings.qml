@@ -17,6 +17,7 @@ import "../services"
 //   TAILSCALE    le nœud allumé ou coupé, le compte (services/Tailscale.qml)
 //   DISQUES      ceux de cette machine, leur santé SMART (DiskHealth)
 //   COMPTE       Google, pour l'agenda (GoogleAccount)
+//   RACCOURCIS   tous les raccourcis clavier, à chercher (ShortcutsSettings)
 //
 // Le son et le Wi-Fi se règlent dans leurs volets de la barre du bas. Tout
 // s'applique tout de suite : anna l'enregistre.
@@ -462,6 +463,12 @@ Item {
                         width: parent.width - 24
                     }
                 }
+            }
+
+            // ── Raccourcis ───────────────────────────────────────
+            // Ceux de karenine et du bureau (services/Shortcuts.qml).
+            ShortcutsSettings {
+                Layout.fillWidth: true
             }
         }
     }

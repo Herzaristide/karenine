@@ -200,6 +200,12 @@ Item {
             .map((x) => x.c);
     }
 
+    // Le panneau ouvert au clavier (SidePanel.focusView) : le champ.
+    function takeKeyboard() {
+        input.cursorPosition = input.length;
+        input.forceActiveFocus();
+    }
+
     function setInput(text) {
         ClaudeChat.setDraft(text);
         input.cursorPosition = input.length;

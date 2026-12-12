@@ -35,7 +35,8 @@ ShellRoot {
     //         alimentation, taches (volets de la barre), tout
     //   echo "reglage:langue:fr" > /tmp/qs-panel.fifo → la langue de l'interface
     //   echo "reglage:langue_voix:auto" > /tmp/qs-panel.fifo → celle de la voix ("" : l'interface)
-    //   ACTION : ouvrir, fermer, basculer (le défaut)
+    //   ACTION : ouvrir, fermer, basculer (le défaut), clavier (basculer, et
+    //            l'ouvert prend le clavier : ce qu'envoient les raccourcis)
     //   « widget:N » reste compris : 0=stats 3=musique 4=lecteur
     //   echo "metronome:ACTION[:BPM[:TEMPS]]" > /tmp/qs-panel.fifo → lance, arrête ou
     //        bascule le métronome (services/Tempo.qml), onglet ouvert ou non

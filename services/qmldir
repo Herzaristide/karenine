@@ -32,3 +32,4 @@ singleton Places 1.0 Places.qml
 singleton World 1.0 World.qml
 singleton Tailscale 1.0 Tailscale.qml
 singleton Disks 1.0 Disks.qml
+singleton Shortcuts 1.0 Shortcuts.qml

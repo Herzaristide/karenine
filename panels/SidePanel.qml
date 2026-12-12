@@ -1,6 +1,8 @@
 pragma ComponentBehavior: Bound
 import QtQuick
 import Quickshell
+import Quickshell.Hyprland
+import Quickshell.Io
 import Quickshell.Wayland
 import "../services"
 import "../widgets"
@@ -132,7 +134,118 @@ PanelWindow { // qmllint disable uncreatable-type
     // de la barre, sur la couche Overlay, passent par-dessus.
     WlrLayershell.layer: WlrLayer.Top
     WlrLayershell.namespace: "quickshell-panel"
-    WlrLayershell.keyboardFocus: WlrKeyboardFocus.OnDemand
+    // Ouvert par un raccourci (Widgets.panelKeyboard) : il prend le clavier
+    // tout de suite (Exclusive). Sinon, comme avant, au premier clic
+    // (OnDemand). Le clavier rendu, un instant à personne : Hyprland le
+    // redonne à la fenêtre d'avant (cf. Bar.dropFocus). Pas pendant un
+    // glisser depuis l'explorateur (cf. Bar).
+    WlrLayershell.keyboardFocus: panel.dropKeyboard ? WlrKeyboardFocus.None
+                                 : panel.keyboard && !DragState.active
+                                 ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.OnDemand
+
+    // ── Le clavier ───────────────────────────────────────────────
+    readonly property bool keyboard: Widgets.panelKeyboard && Widgets.panelOpen
+
+    property bool dropKeyboard: false
+    Timer {
+        id: dropTimer
+        interval: 120
+        onTriggered: panel.dropKeyboard = false
+    }
+    onKeyboardChanged: {
+        if (panel.keyboard) {
+            dropTimer.stop();
+            panel.dropKeyboard = false;
+            Qt.callLater(panel.focusView);
+        } else {
+            panel.dropKeyboard = true;
+            dropTimer.restart();
+        }
+    }
+
+    // La vue de devant prend le clavier : son élément principal si elle en
+    // a un (`takeKeyboard()` : la grille de l'Explorer, le champ de Claude),
+    // sinon elle-même — Tab mène alors à ses contrôles.
+    function focusView() {
+        if (!panel.keyboard)
+            return;
+        var pane = stage.frontA ? paneA : paneB;
+        var item = pane.item;
+        if (!item || pane.status !== Loader.Ready)
+            return; // ViewPane.arrive() rappelle, une fois chargée.
+        if (typeof item.takeKeyboard === "function")
+            item.takeKeyboard();
+        else
+            item.forceActiveFocus();
+    }
+
+    // Le panneau rend le clavier (il reste ouvert) : un autre bureau, un
+    // autre écran, une fenêtre qui s'ouvre…
+    function releaseKeyboard() {
+        Widgets.panelKeyboard = false;
+    }
+    Connections {
+        target: Hyprland
+        function onRawEvent(event) {
+            if (!panel.keyboard)
+                return;
+            switch (event.name) {
+            case "workspacev2":
+            case "focusedmonv2":
+            case "activespecialv2":
+            case "openwindow":
+                panel.releaseKeyboard();
+            }
+        }
+    }
+    // … ou la souris qui s'en va : suivie tant qu'il tient le clavier (une
+    // surface ne voit le pointeur que sur elle). Elle bouge de plus de 10 px
+    // hors du panneau : on se sert d'autre chose (cf. Bar.cursorAt).
+    property point cursorOrigin: Qt.point(0, 0)
+    property bool cursorKnown: false
+    Timer {
+        interval: 80
+        repeat: true
+        triggeredOnStart: true
+        running: panel.keyboard
+        onRunningChanged: panel.cursorKnown = false
+        onTriggered: if (!cursorProc.running) cursorProc.running = true
+    }
+    Process {
+        id: cursorProc
+        command: ["hyprctl", "cursorpos"]
+        stdout: StdioCollector { id: cursorOut }
+        onRunningChanged: if (!running) panel.cursorAt(cursorOut.text)
+    }
+    function cursorAt(text) {
+        if (!panel.keyboard)
+            return;
+        var m = /(-?\d+)\s*,\s*(-?\d+)/.exec(text);
+        if (!m)
+            return;
+        var p = Qt.point(Number(m[1]), Number(m[2]));
+        if (!panel.cursorKnown || panelHover.hovered) {
+            panel.cursorOrigin = p;
+            panel.cursorKnown = true;
+            return;
+        }
+        if (Math.abs(p.x - panel.cursorOrigin.x) + Math.abs(p.y - panel.cursorOrigin.y) > 10)
+            panel.releaseKeyboard();
+    }
+
+    // Ctrl+Tab, Ctrl+Maj+Tab : l'onglet suivant, le précédent. Le panneau
+    // doit avoir le clavier (un raccourci, ou un clic dedans).
+    Shortcut {
+        sequences: ["Ctrl+Tab"]
+        enabled: Widgets.panelOpen
+        onActivated: Widgets.stepTab(1)
+    }
+    Shortcut {
+        sequences: ["Ctrl+Shift+Tab"]
+        enabled: Widgets.panelOpen
+        onActivated: Widgets.stepTab(-1)
+        onActivatedAmbiguously: Widgets.stepTab(-1)
+    }
 
     anchors { // qmllint disable unqualified unresolved-type
         top: true
@@ -190,9 +303,18 @@ PanelWindow { // qmllint disable uncreatable-type
             width: panel.shownW
             height: parent.height
 
+            HoverHandler { id: panelHover }
+
             Item {
                 id: body
                 anchors.fill: parent
+                // Échap que la vue n'a pas pris (rien de sélectionné, pas de
+                // champ à vider) : ouvert au clavier, le panneau se referme.
+                Keys.onEscapePressed: (event) => {
+                    event.accepted = panel.keyboard;
+                    if (panel.keyboard)
+                        Widgets.panelOpen = false;
+                }
                 anchors.topMargin: panel.edge
                 anchors.rightMargin: panel.edge
                 anchors.leftMargin: panel.inset
@@ -225,6 +347,8 @@ PanelWindow { // qmllint disable uncreatable-type
                             outgoing.leave(-dir);
                             incoming.enter(Widgets.panelTab, dir);
                             stage.frontA = !stage.frontA;
+                            // Au clavier, la nouvelle vue le prend (une fois chargée).
+                            Qt.callLater(panel.focusView);
                         }
                     }
 
@@ -280,6 +404,8 @@ PanelWindow { // qmllint disable uncreatable-type
                     }
                     // Elle n'arrive qu'une fois chargée : pas de vide qui glisse.
                     function arrive() {
+                        if (pane.front && pane.status === Loader.Ready)
+                            Qt.callLater(panel.focusView);
                         if (pane.front && pane.status === Loader.Ready && pane.t < 1 && !inAnim.running)
                             inAnim.restart();
                     }

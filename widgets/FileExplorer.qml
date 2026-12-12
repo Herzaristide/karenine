@@ -217,6 +217,7 @@ Item {
     property bool menuArmed: false
     function showMenu(path, isDir, below, x, y, paths, isVoid) {
         root.menuArmed = false;
+        root.menuIndex = -1;
         root.menuTarget = { path: path, isDir: isDir, below: below,
                             paths: paths && paths.length > 0 ? paths : [path], isVoid: isVoid === true };
         contextMenu.x = Math.max(4, Math.min(x, root.width - contextMenu.width - 4));
@@ -409,6 +410,57 @@ Item {
         rows.push({ label: I18n.tr("explorer.prop.access"),
                     value: p.mode ? p.mode + "  " + p.owner : p.done ? "—" : wait });
         return rows;
+    }
+
+    // ── Le menu au clavier ───────────────────────────────────────
+    // Menu (ou Maj+F10) sur l'élément courant ; Suppr l'ouvre sur
+    // « Supprimer » (Entrée arme, Entrée encore supprime). ↑ ↓ passent
+    // d'une ligne à l'autre (pas la rangée d'icônes), Entrée l'actionne.
+    property int menuIndex: -1
+    function menuAtCurrent(onDelete) {
+        var i = grid.currentIndex;
+        var e = i >= 0 ? root.entries[i] : null;
+        var cell = i >= 0 ? grid.itemAtIndex(i) : null;
+        var at = cell ? cell.mapToItem(root, cell.width / 2, cell.height / 2) : Qt.point(root.width / 3, root.height / 3);
+        if (e)
+            root.showMenu(e.path, e.isDir, false, at.x, at.y, root.dragPaths(e.path), false);
+        else
+            root.showMenu(root.path, true, false, at.x, at.y, [], true);
+        var acts = root.menuActions;
+        root.menuIndex = -1;
+        for (var k = 0; k < acts.length; k++) {
+            if (acts[k].divider)
+                continue;
+            if (!onDelete || acts[k].danger) {
+                root.menuIndex = k;
+                break;
+            }
+        }
+    }
+    function menuStep(dir) {
+        var acts = root.menuActions;
+        var n = acts.length;
+        if (n === 0)
+            return;
+        var k = root.menuIndex;
+        for (var t = 0; t < n; t++) {
+            k = k < 0 ? (dir > 0 ? 0 : n - 1) : (k + dir + n) % n;
+            if (!acts[k].divider)
+                break;
+        }
+        root.menuArmed = false;
+        root.menuIndex = k;
+    }
+
+    function menuActivate() {
+        var a = root.menuActions[root.menuIndex];
+        if (!a || a.divider)
+            return;
+        root.runMenu(a);
+        // Le menu refermé (l'action faite) : la grille reprend le clavier,
+        // sauf si un champ (renommer, nouveau dossier) l'a pris.
+        if (root.menuTarget === null && !root.naming)
+            root.focusGrid();
     }
 
     function runMenu(action) {
@@ -883,6 +935,15 @@ Item {
             root.sortKey = key;
             root.sortReversed = false;
         }
+    }
+
+    // Le panneau ouvert au clavier (SidePanel.focusView) : la grille le
+    // prend ; en enregistrant, le champ du nom.
+    function takeKeyboard() {
+        if (Widgets.explorerPick && Widgets.explorerPick.mode === "save")
+            pickName.forceActiveFocus();
+        else
+            root.focusGrid();
     }
 
     function focusGrid() {
@@ -2814,6 +2875,11 @@ Item {
                     root.toggle(i);
                 } else if (ctrl && event.key === Qt.Key_A) {
                     root.selectAll();
+                } else if (event.key === Qt.Key_F2 && i >= 0 && !root.picking) {
+                    root.startRename(root.entries[i].path);
+                } else if ((event.key === Qt.Key_Delete && i >= 0 && !root.picking)
+                           || event.key === Qt.Key_Menu || (shift && event.key === Qt.Key_F10)) {
+                    root.menuAtCurrent(event.key === Qt.Key_Delete);
                 } else if (event.key === Qt.Key_Escape && root.selectedCount > 0) {
                     root.clearSelection();
                 } else if (event.key === Qt.Key_Escape && root.filtering) {
@@ -3548,7 +3614,16 @@ Item {
         color: Theme.bgElevated
         border.width: 1
         border.color: Theme.dividerColor
-        Keys.onEscapePressed: root.menuTarget = null
+        Keys.onEscapePressed: {
+            root.menuTarget = null;
+            root.focusGrid();
+        }
+        Keys.onUpPressed: root.menuStep(-1)
+        Keys.onDownPressed: root.menuStep(1)
+        Keys.onTabPressed: root.menuStep(1)
+        Keys.onBacktabPressed: root.menuStep(-1)
+        Keys.onReturnPressed: root.menuActivate()
+        Keys.onEnterPressed: root.menuActivate()
 
         Column {
             id: menuColumn
@@ -3606,6 +3681,8 @@ Item {
                 Rectangle {
                     id: menuItem
                     required property var modelData
+                    required property int index
+                    readonly property bool keyed: root.menuIndex === menuItem.index && contextMenu.activeFocus
                     readonly property bool divider: menuItem.modelData.divider === true
                     readonly property bool danger: menuItem.modelData.danger === true
                     // Supprimer, appuyé une fois : il demande confirmation.
@@ -3616,7 +3693,7 @@ Item {
                     color: menuItem.divider ? "transparent"
                          : menuItem.armed ? Qt.alpha(Theme.colorDanger, 0.18)
                          : Qt.alpha(menuItem.danger ? Theme.colorDanger : Theme.textPrimary,
-                                    menuItemMa.containsMouse ? 0.1 : 0)
+                                    menuItemMa.containsMouse || menuItem.keyed ? 0.1 : 0)
                     Behavior on color { ColorAnimation { duration: 120 } }
 
                     Rectangle {

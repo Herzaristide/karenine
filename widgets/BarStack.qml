@@ -17,6 +17,10 @@ import "../services"
 //
 // Le téléphone (PhonePop), l'alimentation (PowerStack) et les applications
 // en arrière-plan (TrayStack) s'en servent.
+//
+// Au clavier (ouverte par un raccourci, cf. Bar.focusPop) : ↑ ↓ passent
+// d'un bouton à l'autre, Entrée ou Espace l'actionne (un clic gauche),
+// Échap referme (`escaped`).
 Item {
     id: root
 
@@ -37,6 +41,35 @@ Item {
     signal triggered(string name)
     signal picked(string name, int button, Item cell)
     signal wheeled(string name, int delta)
+    signal escaped()
+
+    // ── Le clavier ──
+    // Le bouton retenu (-1 : aucun) : un contour d'accent tant que la
+    // colonne a le clavier.
+    property int current: -1
+    function takeKeyboard() {
+        root.current = root.actions.length > 0 ? 0 : -1;
+        root.forceActiveFocus();
+    }
+    Keys.onPressed: (event) => {
+        var n = root.actions.length;
+        if (event.key === Qt.Key_Up && n > 0)
+            root.current = Math.min(n - 1, root.current + 1);
+        else if (event.key === Qt.Key_Down && n > 0)
+            root.current = Math.max(0, root.current - 1);
+        else if ((event.key === Qt.Key_Return || event.key === Qt.Key_Enter || event.key === Qt.Key_Space)
+                 && root.current >= 0 && root.current < n) {
+            var a = root.actions[root.current];
+            if (a.source)
+                root.picked(a.name, Qt.LeftButton, slots.itemAt(root.current));
+            else
+                root.triggered(a.name);
+        } else if (event.key === Qt.Key_Escape)
+            root.escaped();
+        else
+            return;
+        event.accepted = true;
+    }
 
     readonly property int chip: 34
     readonly property int gap: 4
@@ -52,6 +85,8 @@ Item {
     // La colonne : sort de la barre, plus vite qu'elle n'y rentre.
     property real env: 0
     onShownChanged: {
+        if (!root.shown)
+            root.current = -1;
         envOpen.stop();
         envClose.stop();
         if (root.shown)
@@ -132,6 +167,7 @@ Item {
 
         // ── Les boutons, de bas en haut ──
         Repeater {
+            id: slots
             model: root.actions
 
             Riser {
@@ -148,6 +184,16 @@ Item {
                 readonly property bool isDone: root.done === slot.modelData.name
                 readonly property bool isArmed: root.armed === slot.modelData.name
 
+                // Retenu au clavier : un contour d'accent.
+                Rectangle {
+                    anchors.fill: parent
+                    anchors.margins: -2
+                    radius: Theme.radiusSmall + 2
+                    color: "transparent"
+                    border.width: 2
+                    border.color: Qt.alpha(Theme.glow(0), 0.9)
+                    visible: root.activeFocus && root.current === slot.index
+                }
                 // Armé : le fond et l'icône passent au rouge.
                 Rectangle {
                     anchors.fill: parent
