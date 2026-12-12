@@ -75,7 +75,7 @@ Singleton {
             shortcuts.k([["ctrl", "A"]], I18n.tr("shortcuts.explorer.all")),
             shortcuts.k([["enter"]], I18n.tr("shortcuts.explorer.open")),
             shortcuts.k([["backspace"]], I18n.tr("shortcuts.explorer.parent")),
-            shortcuts.k([["alt", "left"], ["alt", "right"]], I18n.tr("shortcuts.explorer.history")),
+            shortcuts.k([["alt", "left"], ["alt", "right"]], I18n.tr("shortcuts.explorer.places")),
             shortcuts.k([["ctrl", "L"], ["F6"], ["/"], ["~"]], I18n.tr("shortcuts.explorer.path")),
             shortcuts.k([["ctrl", "F"]], I18n.tr("shortcuts.explorer.filter")),
             shortcuts.k([["ctrl", "H"]], I18n.tr("shortcuts.explorer.hidden")),

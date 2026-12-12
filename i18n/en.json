@@ -683,7 +683,6 @@
   "shortcuts.explorer.all": "Select all",
   "shortcuts.explorer.open": "Open",
   "shortcuts.explorer.parent": "Parent folder",
-  "shortcuts.explorer.history": "Back, forward",
   "shortcuts.explorer.path": "Type a path",
   "shortcuts.explorer.filter": "Filter",
   "shortcuts.explorer.hidden": "Show hidden files",
@@ -712,5 +711,6 @@
   "shortcuts.agenda.day": "Previous, next day",
   "shortcuts.agenda.week": "Previous, next week",
   "shortcuts.agenda.open": "In Month mode: open the chosen day",
-  "shortcuts.agenda.mode": "Previous, next mode (Day, 3 days, Week, Month, Tasks)"
+  "shortcuts.agenda.mode": "Previous, next mode (Day, 3 days, Week, Month, Tasks)",
+  "shortcuts.explorer.places": "Previous, next favourite (home, XDG folders, nixos)"
 }

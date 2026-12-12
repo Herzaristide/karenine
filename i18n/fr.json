@@ -683,7 +683,6 @@
   "shortcuts.explorer.all": "Tout sélectionner",
   "shortcuts.explorer.open": "Ouvrir",
   "shortcuts.explorer.parent": "Dossier parent",
-  "shortcuts.explorer.history": "Précédent, suivant",
   "shortcuts.explorer.path": "Taper un chemin",
   "shortcuts.explorer.filter": "Filtrer",
   "shortcuts.explorer.hidden": "Afficher les fichiers cachés",
@@ -712,5 +711,6 @@
   "shortcuts.agenda.day": "Jour précédent, suivant",
   "shortcuts.agenda.week": "Semaine précédente, suivante",
   "shortcuts.agenda.open": "En mode Mois : ouvrir le jour choisi",
-  "shortcuts.agenda.mode": "Mode précédent, suivant (Jour, 3 jours, Semaine, Mois, Tâches)"
+  "shortcuts.agenda.mode": "Mode précédent, suivant (Jour, 3 jours, Semaine, Mois, Tâches)",
+  "shortcuts.explorer.places": "Favori précédent, suivant (dossier personnel, dossiers XDG, nixos)"
 }

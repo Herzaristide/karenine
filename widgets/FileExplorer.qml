@@ -26,8 +26,9 @@ import "../services"
 // avec ~ ou .. ; les entrées du dossier tapé sont proposées dessous, Tab
 // complète (le préfixe commun, puis chaque proposition), ↑ ↓ choisissent,
 // Entrée y va (un fichier : son dossier, lui sélectionné), Échap annule.
-// La loupe (Ctrl+F) change la barre en filtre du dossier. Alt+← → ↑ et
-// les boutons latéraux de la souris parcourent l'historique.
+// La loupe (Ctrl+F) change la barre en filtre du dossier. Les boutons
+// latéraux de la souris parcourent l'historique ; Alt+← / Alt+→ passent
+// d'un favori à l'autre (le dossier personnel, les dossiers XDG, nixos).
 //
 // Comme dans un gestionnaire de fichiers : un clic sélectionne, Ctrl+clic
 // ajoute ou retire, Maj+clic prend une plage, un clic dans le vide
@@ -1977,6 +1978,24 @@ Item {
 
     // Un favori : toujours de cette machine ; depuis un serveur, on revient
     // ici (cf. follow), puis on y va.
+    // Alt+← / Alt+→ : le favori d'avant, d'après, en boucle ; depuis un
+    // dossier hors des favoris, le premier ou le dernier. Celui où l'on est :
+    // le plus précis qui contient le dossier.
+    function stepPlace(d) {
+        var list = root.places;
+        if (list.length === 0)
+            return;
+        var at = -1;
+        if (!root.remote)
+            list.forEach((pl, i) => {
+                var inside = root.path === pl.path || (!pl.exact && root.path.indexOf(pl.path + "/") === 0);
+                if (inside && (at < 0 || pl.path.length > list[at].path.length))
+                    at = i;
+            });
+        var next = at < 0 ? (d > 0 ? 0 : list.length - 1) : (at + d + list.length) % list.length;
+        root.openPlace(list[next].path);
+    }
+
     function openPlace(p) {
         root.pendingDisk = null;
         if (Widgets.machine)
@@ -2129,9 +2148,9 @@ Item {
         else if (ctrl && event.key === Qt.Key_H)
             root.showHidden = !root.showHidden;
         else if (alt && event.key === Qt.Key_Left)
-            root.back();
+            root.stepPlace(-1);
         else if (alt && event.key === Qt.Key_Right)
-            root.forward();
+            root.stepPlace(1);
         else
             return;
         event.accepted = true;
@@ -2844,7 +2863,7 @@ Item {
             // les doigts) ; ↑ depuis la première rangée en sort. Maj+flèches
             // étendent la sélection, Espace ajoute ou retire, Ctrl+A prend tout ;
             // Échap vide la sélection, puis le filtre. « / » ou « ~ » ouvrent
-            // le chemin à l'édition. Avec Alt, rien : c'est l'historique.
+            // le chemin à l'édition. Avec Alt, rien : ce sont les favoris.
             Keys.onPressed: (event) => {
                 if (event.modifiers & Qt.AltModifier)
                     return;
