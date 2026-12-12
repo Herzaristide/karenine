@@ -48,6 +48,7 @@ AgendaEditor 1.0 AgendaEditor.qml
 AssistantSettings 1.0 AssistantSettings.qml
 SectionTitle 1.0 SectionTitle.qml
 SettingsSection 1.0 SettingsSection.qml
+ShortcutsSettings 1.0 ShortcutsSettings.qml
 SettingsRow 1.0 SettingsRow.qml
 SettingsSwitch 1.0 SettingsSwitch.qml
 Segmented 1.0 Segmented.qml
