@@ -697,7 +697,7 @@
   "shortcuts.claude.dictate": "Dictate (hold, empty field)",
   "shortcuts.claude.slash": "Commands, complete",
   "shortcuts.claude.stop": "Interrupt Claude",
-  "shortcuts.claude.sessions": "Previous, next session",
+  "shortcuts.claude.sessions": "Previous, next session (home, for a new one, above the first)",
   "shortcuts.music.seek": "Back, forward 5 s (progress bar)",
   "shortcuts.music.start": "Back to the start",
   "shortcuts.music.tempo": "Metronome tempo; tuner reference A",

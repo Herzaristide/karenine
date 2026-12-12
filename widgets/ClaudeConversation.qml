@@ -381,10 +381,10 @@ Item {
             Layout.fillWidth: true
             spacing: 8
 
-            // Le retour : d'un sous-agent à sa session, d'une session à
-            // l'accueil ; l'accueil n'en a pas.
+            // Le retour, d'un sous-agent à sa session. Une session ne s'en
+            // va pas d'ici : l'accueil est au-dessus d'elle (Alt+↑, ou ✦).
             Rectangle {
-                visible: root.isAgent || !ClaudeChat.isNew
+                visible: root.isAgent
                 implicitWidth: 28
                 implicitHeight: 28
                 radius: Theme.radiusSmall

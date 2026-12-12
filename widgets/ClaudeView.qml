@@ -11,7 +11,7 @@ import "../services"
 //
 // Ouvert au clavier, le champ le prend. Alt+← / Alt+→ passent d'un volet
 // de la session à l'autre (conversation, changements, sorties, tâches).
-// Alt+↑ / Alt+↓ passent à la session d'au-dessus ou d'en dessous, dans
+// Alt+↑ / Alt+↓ passent, l'accueil en tête, à la session d'au-dessus ou d'en dessous, dans
 // l'ordre de la barre des sessions.
 Item {
     id: tab

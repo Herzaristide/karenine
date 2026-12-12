@@ -697,7 +697,7 @@
   "shortcuts.claude.dictate": "Dicter (maintenir, champ vide)",
   "shortcuts.claude.slash": "Commandes, compléter",
   "shortcuts.claude.stop": "Interrompre Claude",
-  "shortcuts.claude.sessions": "Session précédente, suivante",
+  "shortcuts.claude.sessions": "Session précédente, suivante (l'accueil, pour une nouvelle, au-dessus de la première)",
   "shortcuts.music.seek": "Reculer, avancer de 5 s (barre de lecture)",
   "shortcuts.music.start": "Revenir au début",
   "shortcuts.music.tempo": "Tempo du métronome ; La de référence de l'accordeur",
