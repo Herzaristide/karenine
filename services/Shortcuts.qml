@@ -102,6 +102,12 @@ Singleton {
         { title: I18n.tr("shortcuts.group.system"), items: [
             shortcuts.k([["ctrl", "E"]], I18n.tr("shortcuts.disks.eject"))
         ] },
+        { title: I18n.tr("shortcuts.group.agenda"), items: [
+            shortcuts.k([["left"], ["right"]], I18n.tr("shortcuts.agenda.day")),
+            shortcuts.k([["up"], ["down"]], I18n.tr("shortcuts.agenda.week")),
+            shortcuts.k([["enter"]], I18n.tr("shortcuts.agenda.open")),
+            shortcuts.k([["alt", "left"], ["alt", "right"]], I18n.tr("shortcuts.agenda.mode"))
+        ] },
         { title: I18n.tr("shortcuts.group.settings"), items: [
             shortcuts.k([["up"], ["down"]], I18n.tr("shortcuts.settings.move")),
             shortcuts.k([["left"], ["right"]], I18n.tr("shortcuts.settings.pick")),

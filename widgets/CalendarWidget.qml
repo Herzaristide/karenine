@@ -42,6 +42,11 @@ import "../services"
 //   │ 27   │ 28   │ 29   │ 30   │ 31   │  1   │  2   │  hors du mois : pâle
 //   │      │●9:00 │      │      │      │▇Congé│▇Congé│
 //
+// Au clavier : ← / → le jour d'avant, d'après ; ↑ / ↓ la semaine d'avant,
+// d'après (le jour choisi est cerclé d'accent, la vue le suit) ; Entrée,
+// en mode Mois, ouvre ce jour heure par heure. Alt+← / Alt+→ : le mode
+// d'avant, d'après (Jour, 3 jours, Semaine, Mois, Tâches).
+//
 // Sans compte connecté, l'onglet propose de le connecter (GoogleAccount).
 Item {
     id: root
@@ -116,6 +121,75 @@ Item {
     function goToday() {
         root.today = root.midnight(new Date());
         root.anchor = root.today;
+    }
+
+    // ── Le clavier ───────────────────────────────────────────────
+    // Les modes, dans l'ordre de leurs onglets.
+    readonly property var modes: ["day", "three", "week", "month", "tasks"]
+    // Le jour choisi au clavier ; cerclé tant que l'onglet a le clavier.
+    property date cursor: root.today
+    readonly property bool keyed: root.activeFocus
+
+    // Le panneau ouvert au clavier (SidePanel.focusView) : aujourd'hui s'il
+    // est montré, sinon le premier jour montré.
+    function takeKeyboard() {
+        root.cursor = root.firstShown();
+        root.forceActiveFocus();
+    }
+    function firstShown() {
+        return root.shown(root.today) ? root.today
+             : root.monthView ? new Date(root.anchor.getFullYear(), root.anchor.getMonth(), 1)
+             : root.rangeStart;
+    }
+    function shown(d) {
+        if (root.monthView)
+            return d.getFullYear() === root.anchor.getFullYear() && d.getMonth() === root.anchor.getMonth();
+        return d >= root.rangeStart && d < root.addDays(root.rangeStart, root.count);
+    }
+    // Déplacer le jour choisi ; la vue le suit s'il en sort. Laissé hors de
+    // la vue (‹ › à la souris), il repart d'un jour montré.
+    function moveCursor(days) {
+        if (!root.shown(root.cursor))
+            root.cursor = root.firstShown();
+        var c = root.addDays(root.cursor, days);
+        root.cursor = c;
+        if (root.shown(c))
+            return;
+        if (root.monthView)
+            root.anchor = new Date(c.getFullYear(), c.getMonth(), 1);
+        else if (root.view === "three")
+            root.anchor = days > 0 ? root.addDays(c, -(root.count - 1)) : c;
+        else
+            root.anchor = c;
+    }
+    function stepMode(d) {
+        var i = Math.max(0, root.modes.indexOf(root.view));
+        var next = root.modes[(i + d + root.modes.length) % root.modes.length];
+        // Le jour choisi devient celui qu'on regarde.
+        if (next !== "tasks" && root.view !== "tasks")
+            root.anchor = next === "month" ? new Date(root.cursor.getFullYear(), root.cursor.getMonth(), 1) : root.cursor;
+        Widgets.agendaView = next;
+        root.forceActiveFocus();
+    }
+
+    Keys.onPressed: (event) => {
+        var alt = (event.modifiers & Qt.AltModifier) !== 0;
+        if (event.modifiers & (Qt.ControlModifier | Qt.ShiftModifier | Qt.MetaModifier))
+            return;
+        if (alt && (event.key === Qt.Key_Left || event.key === Qt.Key_Right)) {
+            root.stepMode(event.key === Qt.Key_Left ? -1 : 1);
+        } else if (alt || root.tasksView) {
+            return;
+        } else if (event.key === Qt.Key_Left || event.key === Qt.Key_Right) {
+            root.moveCursor(event.key === Qt.Key_Left ? -1 : 1);
+        } else if (event.key === Qt.Key_Up || event.key === Qt.Key_Down) {
+            root.moveCursor(event.key === Qt.Key_Up ? -7 : 7);
+        } else if ((event.key === Qt.Key_Return || event.key === Qt.Key_Enter) && root.monthView) {
+            root.openDay(root.cursor);
+        } else {
+            return;
+        }
+        event.accepted = true;
     }
 
     onAnchorChanged: root.load()
@@ -432,6 +506,18 @@ Item {
                         height: 24
                         radius: 12
                         color: head.isToday ? Theme.glow(0) : "transparent"
+
+                        // Le jour choisi au clavier.
+                        Rectangle {
+                            anchors.centerIn: parent
+                            width: parent.width + 6
+                            height: parent.height + 6
+                            radius: width / 2
+                            color: "transparent"
+                            border.width: 2
+                            border.color: Theme.accentColor
+                            visible: root.keyed && root.sameDay(head.modelData, root.cursor)
+                        }
 
                         Text {
                             anchors.centerIn: parent
@@ -991,6 +1077,17 @@ Item {
                     // Les traits de la grille : en haut et à gauche.
                     Rectangle { width: parent.width; height: 1; color: Theme.dividerColor }
                     Rectangle { visible: cell.index % 7 !== 0; width: 1; height: parent.height; color: Theme.dividerColor }
+
+                    // Le jour choisi au clavier.
+                    Rectangle {
+                        anchors.fill: parent
+                        anchors.margins: 1
+                        radius: Theme.radiusSmall
+                        color: Qt.alpha(Theme.accentColor, 0.08)
+                        border.width: 2
+                        border.color: Theme.accentColor
+                        visible: root.keyed && root.sameDay(cell.modelData, root.cursor)
+                    }
 
                     // Un clic hors d'un élément : ce jour, heure par heure.
                     MouseArea {

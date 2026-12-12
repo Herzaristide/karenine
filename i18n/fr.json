@@ -707,5 +707,10 @@
   "shortcuts.group.settings": "karenine · Réglages",
   "shortcuts.settings.move": "Réglage précédent, suivant",
   "shortcuts.settings.pick": "Choix précédent, suivant ; éteindre, allumer un interrupteur",
-  "shortcuts.settings.press": "Actionner un bouton, un interrupteur"
+  "shortcuts.settings.press": "Actionner un bouton, un interrupteur",
+  "shortcuts.group.agenda": "karenine · Agenda",
+  "shortcuts.agenda.day": "Jour précédent, suivant",
+  "shortcuts.agenda.week": "Semaine précédente, suivante",
+  "shortcuts.agenda.open": "En mode Mois : ouvrir le jour choisi",
+  "shortcuts.agenda.mode": "Mode précédent, suivant (Jour, 3 jours, Semaine, Mois, Tâches)"
 }

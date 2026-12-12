@@ -707,5 +707,10 @@
   "shortcuts.group.settings": "karenine · Settings",
   "shortcuts.settings.move": "Previous, next setting",
   "shortcuts.settings.pick": "Previous, next choice; switch off, on",
-  "shortcuts.settings.press": "Press a button, flip a switch"
+  "shortcuts.settings.press": "Press a button, flip a switch",
+  "shortcuts.group.agenda": "karenine · Agenda",
+  "shortcuts.agenda.day": "Previous, next day",
+  "shortcuts.agenda.week": "Previous, next week",
+  "shortcuts.agenda.open": "In Month mode: open the chosen day",
+  "shortcuts.agenda.mode": "Previous, next mode (Day, 3 days, Week, Month, Tasks)"
 }
