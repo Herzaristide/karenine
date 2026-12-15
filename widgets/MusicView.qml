@@ -98,8 +98,8 @@ Flickable {
 
         // ── Le lecteur, et l'harmonie de ce qui joue ─────────────────
         // Pas de carte : à même le fond, aligné sur le contenu des cartes,
-        // centré dans la hauteur qui reste. Plus il y en a, plus la roue
-        // et le disque grandissent.
+        // centré dans la hauteur qui reste, à sa taille de base : la place
+        // va aux partitions.
         Item {
             id: middle
             Layout.fillWidth: true
@@ -114,7 +114,20 @@ Flickable {
                 anchors.leftMargin: root.pad
                 anchors.rightMargin: root.pad
                 height: implicitHeight
-                grow: Math.max(0, Math.min(64, middle.height - player.baseHeight - 2 * root.pad))
+                grow: 0
+            }
+        }
+
+        // ── Les partitions ───────────────────────────────────────────
+        // Toujours là, une ligne de tuiles qui défile.
+        Card {
+            Layout.fillWidth: true
+            Layout.preferredHeight: scoreList.implicitHeight + 2 * root.pad
+
+            ScoreList {
+                id: scoreList
+                anchors.fill: parent
+                anchors.margins: root.pad
             }
         }
 

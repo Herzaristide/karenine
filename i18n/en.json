@@ -503,6 +503,8 @@
   "settings.screen": "Screen",
   "settings.screen.auto": "Auto",
   "settings.screen.default": "default: {name}",
+  "scores.title": "Scores",
+  "scores.empty": "No scores yet: drop your PDFs in Documents/violon.",
   "settings.sound": "Sound",
   "settings.sound.input": "Input",
   "settings.sound.output": "Output",

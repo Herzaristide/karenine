@@ -52,6 +52,7 @@ ShortcutsSettings 1.0 ShortcutsSettings.qml
 SettingsRow 1.0 SettingsRow.qml
 SettingsSelect 1.0 SettingsSelect.qml
 SettingsSwitch 1.0 SettingsSwitch.qml
+ScoreList 1.0 ScoreList.qml
 Segmented 1.0 Segmented.qml
 DiskHealth 1.0 DiskHealth.qml
 DiskTiles 1.0 DiskTiles.qml

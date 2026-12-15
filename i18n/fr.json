@@ -503,6 +503,8 @@
   "settings.screen": "Écran",
   "settings.screen.auto": "Auto",
   "settings.screen.default": "défaut : {name}",
+  "scores.title": "Partitions",
+  "scores.empty": "Aucune partition : dépose tes PDF dans Documents/violon.",
   "settings.sound": "Son",
   "settings.sound.input": "Entrée",
   "settings.sound.output": "Sortie",
