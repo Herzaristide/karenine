@@ -33,6 +33,8 @@
 //!   anna notes …         the « Notes » tab, on its files (notes.rs)
 //!   anna google status|client|connect|cancel|disconnect
 //!                        the Google account (google/)
+//!   anna garmin status|login|disconnect|health <day>|health cached
+//!                        the Garmin account and the watch's figures (garmin/)
 //!   anna agenda <from> <to>
 //!                        its calendars' events (google/calendar.rs)
 //!   anna tasks [list] | done <list> <id> [no]
@@ -61,6 +63,7 @@ mod chroma;
 mod claude;
 mod client;
 mod color;
+mod garmin;
 mod gesture;
 mod google;
 mod hwstats;
@@ -143,6 +146,10 @@ async fn main() {
         Some("google") => {
             google::run(&args);
         }
+        // The Garmin account and the watch's figures (« Santé » tab).
+        Some("garmin") => {
+            garmin::run(&args);
+        }
         Some("agenda") => {
             google::calendar::run(&args);
         }
@@ -187,7 +194,7 @@ async fn main() {
         Some(other) => {
             eprintln!("anna: unknown command '{other}'");
             eprintln!(
-                "Usage: anna [daemon|init|set|mode|palette-color|reset|get|watch|gesture|record|askpass|share-picker|mcp|notes|google|agenda|tasks|world|msi-rgb-watch]"
+                "Usage: anna [daemon|init|set|mode|palette-color|reset|get|watch|gesture|record|askpass|share-picker|mcp|notes|google|garmin|agenda|tasks|world|msi-rgb-watch]"
             );
             std::process::exit(2);
         }

@@ -213,6 +213,18 @@ Item {
         function onAgendaRequestChanged() { root.takeRequest(); }
     }
 
+    // Un événement en lecture seule (le calendrier Garmin) ne s'édite pas :
+    // une activité s'ouvre dans l'onglet Santé, sur sa page de courbes ; une
+    // séance prévue, sur l'onglet.
+    function openReadOnly(e) {
+        var m = /^activity:(\d+)$/.exec(e.uid || "");
+        if (m)
+            Garmin.openActivity(m[1]);
+        else
+            Garmin.closeActivity();
+        Widgets.show("health");
+    }
+
     // + : une nouvelle tâche en mode Tâches ; sinon un événement d'une
     // heure, à l'heure pleine qui suit (aujourd'hui s'il est montré, sinon
     // à 9 h le premier jour montré).
@@ -619,6 +631,12 @@ Item {
                                     var days = Math.round(band.dx / weekPane.colW);
                                     band.dx = 0;
                                     var item = band.modelData;
+                                    if (!band.task && item.readOnly) {
+                                        if (!bandMa.moved)
+                                            root.openReadOnly(item);
+                                        bandMa.moved = false;
+                                        return;
+                                    }
                                     if (!bandMa.moved) {
                                         if (band.task)
                                             editor.openTask(item);
@@ -882,6 +900,12 @@ Item {
                                         var days = Math.round(block.dx / weekPane.colW);
                                         block.dx = 0;
                                         block.dy = 0;
+                                        if (block.e.readOnly) {
+                                            if (!moveMa.moved)
+                                                root.openReadOnly(block.e);
+                                            moveMa.moved = false;
+                                            return;
+                                        }
                                         if (!moveMa.moved) {
                                             editor.openEvent(block.e);
                                             return;
@@ -901,6 +925,8 @@ Item {
                                 MouseArea {
                                     id: resizeMa
                                     property real py: 0
+                                    // Une activité Garmin ne s'étire pas.
+                                    enabled: !block.e.readOnly
                                     anchors.left: parent.left
                                     anchors.right: parent.right
                                     anchors.bottom: parent.bottom
@@ -1144,6 +1170,8 @@ Item {
                                     onClicked: {
                                         if (entry.task)
                                             editor.openTask(entry.modelData);
+                                        else if (entry.modelData.readOnly)
+                                            root.openReadOnly(entry.modelData);
                                         else
                                             editor.openEvent(entry.modelData);
                                     }

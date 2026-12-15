@@ -23,7 +23,7 @@ import Quickshell
 Singleton {
     id: widgets
 
-    readonly property var names: ["explorer", "stats", "agenda", "lecteur", "musique", "claude", "reglages",
+    readonly property var names: ["explorer", "stats", "agenda", "sante", "lecteur", "musique", "claude", "reglages",
         "son", "micro", "wifi", "bluetooth", "telephone", "notifications", "energie", "alimentation", "taches",
         "applications", "arriereplan"]
 
@@ -31,7 +31,7 @@ Singleton {
     // (« metronome », « network »…) mènent à l'onglet qui les contient
     // aujourd'hui.
     readonly property var tabs: ({
-        explorer: "files", stats: "system", agenda: "agenda", lecteur: "music", musique: "music",
+        explorer: "files", stats: "system", agenda: "agenda", sante: "health", lecteur: "music", musique: "music",
         claude: "claude", reglages: "settings",
         metronome: "music", accordeur: "music", network: "system"
     })
@@ -52,8 +52,8 @@ Singleton {
     property bool panelKeyboard: false
     // L'ordre des onglets, celui de leurs boutons dans la barre des
     // sessions : Ctrl+Tab passe au suivant.
-    readonly property var tabOrder: ["music", "files", "system", "agenda", "settings", "claude"]
-    // Son onglet ("claude", "music", "files", "system", "agenda", et
+    readonly property var tabOrder: ["music", "files", "system", "agenda", "health", "settings", "claude"]
+    // Son onglet ("claude", "music", "files", "system", "agenda", "health", et
     // "settings" que la palette de la barre ouvre) et sa largeur, qu'on
     // règle en tirant son bord gauche.
     property string panelTab: "music"

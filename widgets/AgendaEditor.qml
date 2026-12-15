@@ -60,7 +60,7 @@ Item {
 
     // L'agenda principal (celui du compte), sinon le premier affiché.
     function defaultCalendar() {
-        var c = Agenda.calendars.find(c => c.id === Google.email) || Agenda.calendars[0];
+        var c = Agenda.writableCalendars.find(c => c.id === Google.email) || Agenda.writableCalendars[0];
         return c ? c.id : "";
     }
 
@@ -441,7 +441,7 @@ Item {
                             if (root.creating)
                                 root.list = root.cycle(Agenda.lists, root.list);
                         } else {
-                            root.calendar = root.cycle(Agenda.calendars, root.calendar);
+                            root.calendar = root.cycle(Agenda.writableCalendars, root.calendar);
                         }
                     }
                 }

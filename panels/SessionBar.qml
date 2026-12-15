@@ -62,6 +62,7 @@ PanelWindow { // qmllint disable uncreatable-type
         { key: "files", icon: "folder.svg" },
         { key: "system", icon: "monitor.svg" },
         { key: "agenda", icon: "calendar.svg" },
+        { key: "health", icon: "heartbeat.svg" },
         { key: "settings", icon: "settings.svg" }
     ]
     readonly property int tabGap: 8

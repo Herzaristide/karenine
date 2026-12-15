@@ -507,6 +507,7 @@ PanelWindow { // qmllint disable uncreatable-type
         { icon: "folder.svg", label: I18n.tr("widget.explorer"), tab: "files" },
         { icon: "monitor.svg", label: I18n.tr("widget.stats"), tab: "system" },
         { icon: "calendar.svg", label: I18n.tr("widget.agenda"), tab: "agenda" },
+        { icon: "heartbeat.svg", label: I18n.tr("widget.health"), tab: "health" },
         { icon: "tasks.svg", label: I18n.tr("apps.tasks"), tab: "" },
         { icon: "sparkles.svg", label: I18n.tr("widget.claude"), tab: "claude" },
         { icon: "settings.svg", label: I18n.tr("widget.settings"), tab: "settings" }

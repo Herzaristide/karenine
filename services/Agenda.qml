@@ -61,6 +61,9 @@ Singleton {
     // Les calendriers ({ id, name, color }) et les événements (avec
     // `startDate`, `endDate`) du dernier mois lu.
     property var calendars: []
+    // Ceux où l'on peut écrire : pas le calendrier Garmin (`readOnly`,
+    // anna/src/garmin/agenda.rs).
+    readonly property var writableCalendars: agenda.calendars.filter(c => !c.readOnly)
     property var events: []
     property bool loading: false
     property string error: ""
@@ -141,6 +144,15 @@ Singleton {
         function onConnectedChanged() {
             if (Google.connected)
                 agenda.loadTasks();
+        }
+    }
+
+    // Garmin connecté ou déconnecté : son calendrier entre ou sort.
+    Connections {
+        target: Garmin
+        function onConnectedChanged() {
+            if (Garmin.known)
+                agenda.reloadAll();
         }
     }
 

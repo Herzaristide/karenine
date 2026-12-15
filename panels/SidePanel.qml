@@ -316,7 +316,8 @@ PanelWindow { // qmllint disable uncreatable-type
     // L'ordre des onglets, celui de leurs boutons (SessionBar.tabs) : il
     // donne le sens dans lequel les vues se relaient.
     readonly property var tabs: [
-        { key: "music" }, { key: "files" }, { key: "system" }, { key: "agenda" }, { key: "settings" },
+        { key: "music" }, { key: "files" }, { key: "system" }, { key: "agenda" }, { key: "health" },
+        { key: "settings" },
         { key: "claude" }
     ]
 
@@ -409,7 +410,8 @@ PanelWindow { // qmllint disable uncreatable-type
                     active: panel.live && pane.key !== "" && (pane.front || pane.t > 0)
                     sourceComponent: ({
                         "music": musicView, "files": filesView, "system": systemView,
-                        "agenda": agendaView, "claude": claudeView, "settings": settingsView
+                        "agenda": agendaView, "health": healthView, "claude": claudeView,
+                        "settings": settingsView
                     })[pane.key] || musicView
 
                     // Les onglets sont empilés dans la barre des sessions : la vue
@@ -480,6 +482,8 @@ PanelWindow { // qmllint disable uncreatable-type
                 // réglages »).
                 Component { id: settingsView; Settings { showInternalHeader: false } }
                 Component { id: agendaView; CalendarWidget {} }
+                // La montre Garmin (services/Garmin.qml).
+                Component { id: healthView; HealthView {} }
                 Component { id: claudeView; ClaudeView {} }
             }
 

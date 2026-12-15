@@ -14,6 +14,7 @@ bluetooth     regular  bluetooth
 wifi          regular  wifi-high
 wifi-off      regular  wifi-slash
 calendar      regular  calendar-blank
+heartbeat     regular  heartbeat
 brightness    regular  sun
 code          regular  code
 copy          regular  copy

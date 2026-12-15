@@ -20,6 +20,7 @@ singleton Tuning 1.0 Tuning.qml
 singleton I18n 1.0 I18n.qml
 singleton Notifications 1.0 Notifications.qml
 singleton Recorder 1.0 Recorder.qml
+singleton Garmin 1.0 Garmin.qml
 singleton Google 1.0 Google.qml
 singleton Agenda 1.0 Agenda.qml
 singleton Tempo 1.0 Tempo.qml

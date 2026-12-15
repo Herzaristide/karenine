@@ -28,6 +28,11 @@ TaskCheck 1.0 TaskCheck.qml
 GoogleAccount 1.0 GoogleAccount.qml
 BluetoothMenu 1.0 BluetoothMenu.qml
 WifiSettings 1.0 WifiSettings.qml
+HealthView 1.0 HealthView.qml
+GarminAccount 1.0 GarminAccount.qml
+ActivityView 1.0 ActivityView.qml
+LineChart 1.0 LineChart.qml
+RouteMap 1.0 RouteMap.qml
 Waveform 1.0 Waveform.qml
 Lip 1.0 Lip.qml
 BarButton 1.0 BarButton.qml
@@ -47,12 +52,12 @@ FleetView 1.0 FleetView.qml
 AgendaEditor 1.0 AgendaEditor.qml
 AssistantSettings 1.0 AssistantSettings.qml
 SectionTitle 1.0 SectionTitle.qml
+ScoreList 1.0 ScoreList.qml
 SettingsSection 1.0 SettingsSection.qml
 ShortcutsSettings 1.0 ShortcutsSettings.qml
 SettingsRow 1.0 SettingsRow.qml
 SettingsSelect 1.0 SettingsSelect.qml
 SettingsSwitch 1.0 SettingsSwitch.qml
-ScoreList 1.0 ScoreList.qml
 Segmented 1.0 Segmented.qml
 DiskHealth 1.0 DiskHealth.qml
 DiskTiles 1.0 DiskTiles.qml

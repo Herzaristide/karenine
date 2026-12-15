@@ -36,6 +36,9 @@ pub struct Calendar {
     pub name: String,
     /// `#rrggbb`, "" when Google gives none.
     pub color: String,
+    /// Shown but not written: the Garmin calendar (garmin/agenda.rs).
+    #[serde(rename = "readOnly", skip_serializing_if = "std::ops::Not::not")]
+    pub read_only: bool,
 }
 
 #[derive(Serialize, Debug, Clone, PartialEq, Default)]
@@ -50,6 +53,11 @@ pub struct Event {
     pub end: String,
     #[serde(rename = "allDay")]
     pub all_day: bool,
+    /// An event the shell opens elsewhere instead of editing it: a Garmin
+    /// activity (`uid` = `activity:<id>`, shown in the « Santé » tab) or
+    /// workout.
+    #[serde(rename = "readOnly", skip_serializing_if = "std::ops::Not::not")]
+    pub read_only: bool,
 }
 
 // ── Dates ───────────────────────────────────────────────────────────────────
@@ -236,6 +244,7 @@ pub fn calendars(items: &[Value]) -> Vec<Calendar> {
                 .filter(|n| !n.is_empty())
                 .unwrap_or_else(|| s(c, "summary")),
             color: color(&s(c, "backgroundColor")),
+            read_only: false,
         })
         .collect()
 }
@@ -277,6 +286,7 @@ pub fn events(items: &[Value], calendar: &str) -> Vec<Event> {
                 start: start.iso(),
                 end: end.iso(),
                 all_day,
+                read_only: false,
             })
         })
         .collect()
@@ -294,19 +304,35 @@ pub fn agenda(from: &str, to: &str) -> Result<(Vec<Calendar>, Vec<Event>), Strin
         Stamp::day(from).ok_or_else(bad)?,
         Stamp::day(to).ok_or_else(bad)?,
     );
-    let mut account = Account::load()?;
-    let cals = calendars(&account.list(&format!("{API}/users/me/calendarList?maxResults=250"))?);
-
-    let (start, end) = (bound(&from.plus_days(-1)), bound(&to.plus_days(1)));
+    // Google, unless only Garmin is connected (then the agenda is Garmin's
+    // alone rather than an error).
+    let garmin = crate::garmin::Config::load().connected();
+    let mut cals = Vec::new();
     let mut events = Vec::new();
-    for cal in &cals {
-        let url = format!(
-            "{API}/calendars/{}/events?singleEvents=true&maxResults=2500&timeMin={}&timeMax={}",
-            encode(&cal.id),
-            encode(&start),
-            encode(&end)
-        );
-        events.extend(self::events(&account.list(&url)?, &cal.id));
+    if super::Config::load().connected() || !garmin {
+        let mut account = Account::load()?;
+        cals = calendars(&account.list(&format!("{API}/users/me/calendarList?maxResults=250"))?);
+        let (start, end) = (bound(&from.plus_days(-1)), bound(&to.plus_days(1)));
+        for cal in &cals {
+            let url = format!(
+                "{API}/calendars/{}/events?singleEvents=true&maxResults=2500&timeMin={}&timeMax={}",
+                encode(&cal.id),
+                encode(&start),
+                encode(&end)
+            );
+            events.extend(self::events(&account.list(&url)?, &cal.id));
+        }
+    }
+    // The watch's activities and planned workouts, read only. Garmin failing
+    // does not take Google's events down with it.
+    if garmin {
+        match crate::garmin::agenda::agenda(&from.plus_days(-1), &to.plus_days(1)) {
+            Ok((cal, list)) => {
+                cals.push(cal);
+                events.extend(list);
+            }
+            Err(e) => eprintln!("anna: agenda Garmin : {e}"),
+        }
     }
     events.sort_by(|a, b| a.start.cmp(&b.start).then(a.title.cmp(&b.title)));
     Ok((cals, events))
@@ -738,7 +764,8 @@ mod tests {
             Calendar {
                 id: "a@gmail.com".into(),
                 name: "Perso".into(),
-                color: "#9fe1e7".into()
+                color: "#9fe1e7".into(),
+                read_only: false,
             }
         );
         assert_eq!(cals[1].name, "Jours fériés");
