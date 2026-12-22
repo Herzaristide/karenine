@@ -212,7 +212,7 @@ pub fn tools() -> Value {
             "Ouvre, ferme ou bascule une partie de l'interface. Les onglets du panneau de droite : « explorer » (les \
              fichiers de ce PC ou d'un serveur du réseau Tailscale), « stats » (toute la flotte : processeur, mémoire, \
              carte graphique, disques et services ComfyUI et Ollama de chaque machine), « agenda » (le calendrier Google \
-             et les tâches), « sante » (la montre Garmin : Body Battery, sommeil, VFC, fréquence cardiaque, pas, \
+             et les tâches), « sante » (l'entraînement vu par la montre Garmin : statut, charge, volume, VO2 max, pas, \
              activités), « lecteur » et « musique » (le lecteur en cours, puis le métronome, l'accordeur et les \
              prises), « claude » (les sessions Claude Code), « reglages » (thème, accent, écran, langue, voix, modèle de \
              l'assistant, webcam). Les volets de la barre du bas : « son » (volume et sortie), « micro » (entrée), \
