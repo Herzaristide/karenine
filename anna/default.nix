@@ -20,7 +20,7 @@ let
   # one revision — never `main`: the upstream repository moves and its hashes
   # with it. A linkFarm of the four fetched files, so the ~650 MB encoder is
   # not copied once more into anna's own output.
-  parakeetRev = "8f23f0c03c8761650bdb5b40aaf3e40d2c15f1ce";
+  parakeetRev = "676e7dfc730a954fba4463b3c03611ab513fa273";
   parakeetFile = name: hash: {
     inherit name;
     path = pkgs.fetchurl {
