@@ -8,7 +8,7 @@ A complete [Quickshell](https://quickshell.org/) desktop for Hyprland: search,
 an AI pilot you can speak to, system stats, music tools, your phone, and its
 own lock and login screens. QML on the surface, one Rust daemon underneath.
 
-![karenine — the widgets opened above the conversation bar](docs/public/screenshots/stats.webp)
+![karenine — the System tab, beside the bar of sessions](docs/public/screenshots/stats.webp)
 
 </div>
 
@@ -22,7 +22,8 @@ one ranked list. Ask a question, and the **pilot** answers. Say “Karénine”,
 and it listens: your voice is transcribed on your own machine by
 Parakeet, no audio is sent anywhere.
 
-Click the snowflake and the bar grows into a capsule of widgets.
+The icons on the right edge open a panel, one tab at a time; below them, one
+icon per Claude Code session. Linger on an icon and it tells you its name.
 
 ## An AI that actually drives the desktop
 
@@ -36,16 +37,19 @@ It only acts: code stays with you.
 
 <table>
 <tr>
-<td width="50%"><img src="docs/public/screenshots/stats.webp" alt="System tab"><br><b>System</b> — CPU, memory and GPU with live sparklines and temperatures, and your phone (KDE Connect): screen mirroring, ring, shared clipboard.</td>
+<td width="50%"><img src="docs/public/screenshots/stats.webp" alt="System tab"><br><b>System</b> — every machine of your tailnet: CPU, memory, GPU, disks, containers and failed services.</td>
 <td width="50%"><img src="docs/public/screenshots/explorer.webp" alt="Explorer tab"><br><b>Explorer</b> — browse this machine or another one on your Tailscale network (mounted over sshfs), with disk usage at a glance.</td>
 </tr>
 <tr>
-<td><img src="docs/public/screenshots/player.webp" alt="Player tab"><br><b>Player</b> — any MPRIS player, with a live chromagram showing which notes are playing.</td>
-<td><img src="docs/public/screenshots/music.webp" alt="Music tab"><br><b>Music</b> — a metronome with tap tempo and a chromatic tuner, running natively in Rust at your device's real sample rate.</td>
+<td><img src="docs/public/screenshots/calendar.webp" alt="Calendar tab"><br><b>Calendar</b> — your Google events and tasks: by day, three days, week or month.</td>
+<td><img src="docs/public/screenshots/health.webp" alt="Health tab"><br><b>Health</b> — your Garmin watch, turned toward training: load, volume, balance, VO2 max.</td>
 </tr>
 <tr>
-<td><img src="docs/public/screenshots/settings.webp" alt="Settings tab"><br><b>Settings</b> — audio devices, webcam, Wi-Fi, which screen hosts the bar, and the accent color, applied live everywhere.</td>
-<td>
+<td><img src="docs/public/screenshots/music.webp" alt="Music tab"><br><b>Music</b> — any MPRIS player with the notes being played, a metronome with tap tempo, a chromatic tuner, your scores and a recorder.</td>
+<td><img src="docs/public/screenshots/settings.webp" alt="Settings tab"><br><b>Settings</b> — theme and accent color, applied live everywhere, voice, screen, language and the assistant.</td>
+</tr>
+<tr>
+<td colspan="2">
 
 Also in the box:
 
