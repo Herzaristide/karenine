@@ -93,7 +93,7 @@ Flickable {
         Text {
             text: heading.text
             font.family: "Inter"
-            font.pixelSize: 11
+            font.pixelSize: Theme.fontSmall
             font.weight: Font.DemiBold
             font.letterSpacing: 0.8
             font.capitalization: Font.AllUppercase
@@ -103,7 +103,7 @@ Flickable {
         Text {
             text: heading.count
             font.family: "Inter"
-            font.pixelSize: 11
+            font.pixelSize: Theme.fontSmall
             color: Theme.textDim
         }
     }
@@ -114,7 +114,7 @@ Flickable {
         horizontalAlignment: Text.AlignHCenter
         wrapMode: Text.Wrap
         font.family: "Inter"
-        font.pixelSize: 13
+        font.pixelSize: Theme.fontTitle
         color: Theme.textSecondary
     }
 
@@ -134,7 +134,7 @@ Flickable {
                     visible: hunk.index > 0
                     text: "…"
                     font.family: root.mono
-                    font.pixelSize: 11
+                    font.pixelSize: Theme.fontSmall
                     color: Theme.textDim
                 }
                 Repeater {
@@ -145,7 +145,7 @@ Flickable {
                         text: modelData
                         wrapMode: Text.WrapAnywhere
                         font.family: root.mono
-                        font.pixelSize: 11
+                        font.pixelSize: Theme.fontSmall
                         color: modelData.charAt(0) === "+" ? Theme.colorSuccess
                              : modelData.charAt(0) === "-" ? Theme.colorDanger : Theme.textDim
                     }
@@ -176,19 +176,19 @@ Flickable {
                     Layout.fillWidth: true
                     text: I18n.tr("claude.pane.filesChanged", { n: root.sum.changes.length })
                     font.family: "Inter"
-                    font.pixelSize: 12
+                    font.pixelSize: Theme.fontBody
                     color: Theme.textSecondary
                 }
                 Text {
                     text: "+" + root.sum.changes.reduce((a, c) => a + c.added, 0)
                     font.family: root.mono
-                    font.pixelSize: 11
+                    font.pixelSize: Theme.fontSmall
                     color: Theme.colorSuccess
                 }
                 Text {
                     text: "−" + root.sum.changes.reduce((a, c) => a + c.removed, 0)
                     font.family: root.mono
-                    font.pixelSize: 11
+                    font.pixelSize: Theme.fontSmall
                     color: Theme.colorDanger
                 }
             }
@@ -215,13 +215,13 @@ Flickable {
                             spacing: 6
                             Text {
                                 text: change.expanded ? "▾" : "▸"
-                                font.pixelSize: 10
+                                font.pixelSize: Theme.fontLabel
                                 color: Theme.textDim
                             }
                             Text {
                                 text: root.base(change.modelData.path)
                                 font.family: root.mono
-                                font.pixelSize: 11
+                                font.pixelSize: Theme.fontSmall
                                 font.weight: Font.DemiBold
                                 color: Theme.textPrimary
                             }
@@ -230,34 +230,34 @@ Flickable {
                                 text: root.folder(change.modelData.path)
                                 elide: Text.ElideLeft
                                 font.family: root.mono
-                                font.pixelSize: 10
+                                font.pixelSize: Theme.fontLabel
                                 color: Theme.textDim
                             }
                             Rectangle {
                                 visible: change.modelData.created
                                 implicitWidth: newText.implicitWidth + 10
                                 implicitHeight: 16
-                                radius: 4
+                                radius: Theme.radiusTiny
                                 color: Qt.alpha(Theme.colorSuccess, 0.16)
                                 Text {
                                     id: newText
                                     anchors.centerIn: parent
                                     text: I18n.tr("claude.pane.new")
                                     font.family: "Inter"
-                                    font.pixelSize: 9
+                                    font.pixelSize: Theme.fontLabel
                                     color: Theme.colorSuccess
                                 }
                             }
                             Text {
                                 text: "+" + change.modelData.added
                                 font.family: root.mono
-                                font.pixelSize: 11
+                                font.pixelSize: Theme.fontSmall
                                 color: Theme.colorSuccess
                             }
                             Text {
                                 text: "−" + change.modelData.removed
                                 font.family: root.mono
-                                font.pixelSize: 11
+                                font.pixelSize: Theme.fontSmall
                                 color: Theme.colorDanger
                             }
                         }
@@ -293,7 +293,7 @@ Flickable {
                             Text {
                                 text: I18n.tr("claude.pane.openFile")
                                 font.family: "Inter"
-                                font.pixelSize: 11
+                                font.pixelSize: Theme.fontSmall
                                 color: openMa.containsMouse ? Theme.accentColor : Theme.textSecondary
                                 MouseArea {
                                     id: openMa
@@ -347,7 +347,7 @@ Flickable {
                         FontMetrics {
                             id: nameMetrics
                             font.family: "Inter"
-                            font.pixelSize: 12
+                            font.pixelSize: Theme.fontBody
                         }
                         Column {
                             id: outCol
@@ -359,7 +359,7 @@ Flickable {
                             Rectangle {
                                 width: parent.width
                                 height: Math.round(width * 0.66)
-                                radius: 6
+                                radius: Theme.radiusSmall
                                 color: Theme.bgDeep
                                 clip: true
                                 Image {
@@ -391,7 +391,7 @@ Flickable {
                                 maximumLineCount: 2
                                 elide: Text.ElideRight
                                 font.family: "Inter"
-                                font.pixelSize: 12
+                                font.pixelSize: Theme.fontBody
                                 font.weight: Font.Medium
                                 color: Theme.textPrimary
                             }
@@ -406,7 +406,7 @@ Flickable {
                                         : out.modelData.exists ? root.size(out.modelData.size) : I18n.tr("claude.pane.gone")
                                     elide: Text.ElideRight
                                     font.family: "Inter"
-                                    font.pixelSize: 10
+                                    font.pixelSize: Theme.fontLabel
                                     color: Theme.textDim
                                 }
                                 // Son dossier.
@@ -477,7 +477,7 @@ Flickable {
                     spacing: 8
                     Text {
                         text: todo.modelData.status === "completed" ? "☑" : todo.modelData.status === "in_progress" ? "◐" : "☐"
-                        font.pixelSize: 13
+                        font.pixelSize: Theme.fontTitle
                         color: todo.modelData.status === "completed" ? Theme.colorSuccess
                              : todo.modelData.status === "in_progress" ? Theme.colorCyan : Theme.textDim
                     }
@@ -486,7 +486,7 @@ Flickable {
                         text: todo.modelData.subject
                         wrapMode: Text.Wrap
                         font.family: "Inter"
-                        font.pixelSize: 12
+                        font.pixelSize: Theme.fontBody
                         font.strikeout: todo.modelData.status === "completed"
                         color: todo.modelData.status === "completed" ? Theme.textDim : Theme.textPrimary
                     }
@@ -536,7 +536,7 @@ Flickable {
                             Rectangle {
                                 implicitWidth: 8
                                 implicitHeight: 8
-                                radius: 4
+                                radius: height / 2
                                 color: root.statusColor(job.modelData.status)
                                 SequentialAnimation on opacity {
                                     running: job.running && job.visible
@@ -548,7 +548,7 @@ Flickable {
                             Text {
                                 text: root.kindText(job.modelData.kind)
                                 font.family: "Inter"
-                                font.pixelSize: 11
+                                font.pixelSize: Theme.fontSmall
                                 font.weight: Font.Medium
                                 color: Theme.textSecondary
                             }
@@ -556,14 +556,14 @@ Flickable {
                                 visible: job.modelData.detail !== "" && job.modelData.kind === "agent"
                                 text: job.modelData.detail
                                 font.family: root.mono
-                                font.pixelSize: 10
+                                font.pixelSize: Theme.fontLabel
                                 color: Theme.textDim
                             }
                             Item { Layout.fillWidth: true }
                             Text {
                                 text: root.statusText(job.modelData.status)
                                 font.family: "Inter"
-                                font.pixelSize: 11
+                                font.pixelSize: Theme.fontSmall
                                 color: root.statusColor(job.modelData.status)
                             }
                         }
@@ -574,7 +574,7 @@ Flickable {
                             maximumLineCount: job.expanded ? 6 : 2
                             elide: Text.ElideRight
                             font.family: "Inter"
-                            font.pixelSize: 13
+                            font.pixelSize: Theme.fontTitle
                             color: Theme.textPrimary
                         }
                         // Ce que le sous-agent a fait.
@@ -585,7 +585,7 @@ Flickable {
                                    job.modelData.duration_ms > 0 ? root.duration(job.modelData.duration_ms) : ""]
                                   .filter(x => x !== "").join(" · ")
                             font.family: "Inter"
-                            font.pixelSize: 11
+                            font.pixelSize: Theme.fontSmall
                             color: Theme.textDim
                         }
 
@@ -596,7 +596,7 @@ Flickable {
                             text: "$ " + job.modelData.detail
                             wrapMode: Text.WrapAnywhere
                             font.family: root.mono
-                            font.pixelSize: 11
+                            font.pixelSize: Theme.fontSmall
                             color: Theme.colorCyan
                         }
                         Rectangle {
@@ -613,7 +613,7 @@ Flickable {
                                 links: job.output === ""
                                 markdown: job.output !== "" ? job.output.split("\n").slice(-200).join("\n") : job.modelData.report
                                 font.family: job.output !== "" ? root.mono : "Inter"
-                                font.pixelSize: job.output !== "" ? 11 : 12
+                                font.pixelSize: job.output !== "" ? Theme.fontSmall : Theme.fontBody
                                 color: Theme.textSecondary
                             }
                         }
@@ -625,7 +625,7 @@ Flickable {
                                 visible: job.modelData.agent !== ""
                                 text: I18n.tr("claude.pane.openAgent")
                                 font.family: "Inter"
-                                font.pixelSize: 12
+                                font.pixelSize: Theme.fontBody
                                 font.weight: Font.Medium
                                 color: agentMa.containsMouse ? Theme.accentColor : Theme.textSecondary
                                 MouseArea {
@@ -641,7 +641,7 @@ Flickable {
                                 visible: job.expanded && job.modelData.output_file !== ""
                                 text: I18n.tr("claude.pane.showOutput")
                                 font.family: "Inter"
-                                font.pixelSize: 12
+                                font.pixelSize: Theme.fontBody
                                 color: outputMa.containsMouse ? Theme.accentColor : Theme.textSecondary
                                 MouseArea {
                                     id: outputMa

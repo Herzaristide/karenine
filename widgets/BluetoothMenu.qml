@@ -226,7 +226,7 @@ Rectangle {
             Text {
                 text: I18n.tr("bluetooth.title")
                 font.family: menu.fontFamily
-                font.pixelSize: 13
+                font.pixelSize: Theme.fontTitle
                 font.weight: Font.DemiBold
                 color: Theme.textPrimary
             }
@@ -236,7 +236,7 @@ Rectangle {
                 visible: menu.powered && menu.adapter.discovering
                 text: I18n.tr("bluetooth.searching")
                 font.family: menu.fontFamily
-                font.pixelSize: 10
+                font.pixelSize: Theme.fontLabel
                 color: Theme.textDim
             }
             Item { Layout.fillWidth: true; visible: !(menu.powered && menu.adapter.discovering) }
@@ -267,7 +267,7 @@ Rectangle {
                     Behavior on x { NumberAnimation { duration: 200; easing.type: Easing.OutCubic } }
                     width: 14
                     height: 14
-                    radius: 7
+                    radius: height / 2
                     color: menu.powered ? Theme.bgDeep : Theme.textPrimary
                 }
                 MouseArea {
@@ -290,7 +290,7 @@ Rectangle {
                 : !menu.powered ? I18n.tr("bluetooth.off")
                 : I18n.tr("bluetooth.none")
             font.family: menu.fontFamily
-            font.pixelSize: 11
+            font.pixelSize: Theme.fontSmall
             color: Theme.textDim
             wrapMode: Text.Wrap
         }
@@ -356,7 +356,7 @@ Rectangle {
                         text: row.dev.name
                         elide: Text.ElideRight
                         font.family: menu.fontFamily
-                        font.pixelSize: 12
+                        font.pixelSize: Theme.fontBody
                         font.weight: Font.Medium
                         color: Theme.textPrimary
                     }
@@ -365,7 +365,7 @@ Rectangle {
                         text: menu.status(row.dev)
                         elide: Text.ElideRight
                         font.family: menu.fontFamily
-                        font.pixelSize: 10
+                        font.pixelSize: Theme.fontLabel
                         color: row.dev.connected ? Theme.accentMuted : Theme.textSecondary
                         opacity: row.busy ? 0.6 : 1
                         SequentialAnimation on opacity {
@@ -407,7 +407,7 @@ Rectangle {
 
                                 width: segLabel.implicitWidth + 18
                                 height: 22
-                                radius: 6
+                                radius: Theme.radiusTiny
                                 color: seg.active ? Qt.alpha(Theme.accentColor, 0.35)
                                                   : Qt.alpha(Theme.textPrimary, seg.hovered ? 0.08 : 0)
                                 Behavior on color { ColorAnimation { duration: 160 } }
@@ -426,7 +426,7 @@ Rectangle {
                                     text: seg.modelData === "music" ? I18n.tr("bluetooth.profile.music")
                                                                   : I18n.tr("bluetooth.profile.call")
                                     font.family: menu.fontFamily
-                                    font.pixelSize: 10
+                                    font.pixelSize: Theme.fontLabel
                                     font.weight: seg.active ? Font.DemiBold : Font.Normal
                                     color: seg.active ? Theme.textPrimary : Theme.textSecondary
                                 }

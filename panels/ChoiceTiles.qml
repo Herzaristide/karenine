@@ -70,7 +70,7 @@ ColumnLayout {
                 text: group.modelData
                 color: Theme.textDim
                 font.family: "Inter"
-                font.pixelSize: 11
+                font.pixelSize: Theme.fontSmall
                 font.weight: Font.Medium
             }
 
@@ -108,7 +108,7 @@ ColumnLayout {
                             anchors.right: parent.right
                             anchors.margins: 6
                             height: 100
-                            radius: 4
+                            radius: Theme.radiusTiny
                             color: Theme.bgDeep
                             clip: true
 
@@ -131,7 +131,7 @@ ColumnLayout {
                                 text: tile.modelData.label
                                 color: Theme.textPrimary
                                 font.family: "Inter"
-                                font.pixelSize: 12
+                                font.pixelSize: Theme.fontBody
                                 elide: Text.ElideRight
                             }
                             Text {
@@ -140,7 +140,7 @@ ColumnLayout {
                                 text: tile.modelData.sub || ""
                                 color: Theme.textDim
                                 font.family: "JetBrains Mono"
-                                font.pixelSize: 9
+                                font.pixelSize: Theme.fontLabel
                                 elide: Text.ElideRight
                             }
                         }
@@ -152,7 +152,7 @@ ColumnLayout {
                             text: tile.modelData.label
                             color: tile.picked ? Theme.bgDeep : Theme.textPrimary
                             font.family: "Inter"
-                            font.pixelSize: 12
+                            font.pixelSize: Theme.fontBody
                         }
 
                         MouseArea {

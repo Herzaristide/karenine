@@ -77,7 +77,7 @@ Item {
             Layout.fillWidth: true
             text: sel.title
             font.family: "Inter"
-            font.pixelSize: 13
+            font.pixelSize: Theme.fontTitle
             font.weight: Font.Medium
             color: Theme.textPrimary
             elide: Text.ElideRight
@@ -87,7 +87,7 @@ Item {
             Layout.maximumWidth: head.width * 0.5
             text: sel.subtitle
             font.family: "Inter"
-            font.pixelSize: 11
+            font.pixelSize: Theme.fontSmall
             color: Theme.textSecondary
             elide: Text.ElideRight
         }
@@ -132,7 +132,7 @@ Item {
                     readonly property bool chosen: pill.index === sel.index
                     width: pillLabel.implicitWidth + 22
                     height: 28
-                    radius: 14
+                    radius: height / 2
                     color: pill.chosen ? Theme.selectedFill
                                        : Qt.alpha(Theme.textPrimary, pillMa.containsMouse ? 0.09 : 0.04)
                     border.width: pill.chosen ? 0 : 1
@@ -144,7 +144,7 @@ Item {
                         anchors.centerIn: parent
                         text: pill.modelData.label
                         font.family: "Inter"
-                        font.pixelSize: 11
+                        font.pixelSize: Theme.fontSmall
                         font.weight: pill.chosen ? Font.DemiBold : Font.Medium
                         color: pill.chosen ? Theme.accentColor : Theme.textSecondary
                         Behavior on color { ColorAnimation { duration: 140 } }

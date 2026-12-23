@@ -182,7 +182,7 @@ ColumnLayout {
     component Heading: Text {
         Layout.bottomMargin: 4
         font.family: "Inter"
-        font.pixelSize: 12
+        font.pixelSize: Theme.fontBody
         font.weight: Font.Medium
         color: Theme.accentMuted
     }
@@ -235,7 +235,7 @@ ColumnLayout {
             Text {
                 text: I18n.tr("wifi.network")
                 font.family: "Inter"
-                font.pixelSize: 10
+                font.pixelSize: Theme.fontLabel
                 color: Theme.textSecondary
             }
             Text {
@@ -247,7 +247,7 @@ ColumnLayout {
                     return a ? a.ssid : root.joining !== "" ? I18n.tr("wifi.connecting", { ssid: root.joining }) : I18n.tr("wifi.disconnected");
                 }
                 font.family: "Inter"
-                font.pixelSize: 12
+                font.pixelSize: Theme.fontBody
                 font.weight: Font.Medium
                 color: root.radioOn ? Theme.textPrimary : Theme.textDim
                 elide: Text.ElideRight
@@ -260,7 +260,7 @@ ColumnLayout {
             anchors.rightMargin: 8
             anchors.verticalCenter: parent.verticalCenter
             implicitHeight: 26
-            fontSize: 11
+            fontSize: Theme.fontSmall
             text: root.radioOn ? I18n.tr("wifi.turnOff") : I18n.tr("wifi.turnOn")
             accent: !root.radioOn
             onClicked: root.toggleRadio()
@@ -289,7 +289,7 @@ ColumnLayout {
                     Layout.fillWidth: true
                     text: listProc.rescan ? I18n.tr("wifi.searching") : I18n.tr("wifi.networks")
                     font.family: "Inter"
-                    font.pixelSize: 10
+                    font.pixelSize: Theme.fontLabel
                     color: Theme.textSecondary
                 }
                 GlassButton {
@@ -311,7 +311,7 @@ ColumnLayout {
                 visible: root.networks.length === 0
                 text: I18n.tr("wifi.none")
                 font.family: "Inter"
-                font.pixelSize: 11
+                font.pixelSize: Theme.fontSmall
                 color: Theme.textDim
             }
 
@@ -356,7 +356,7 @@ ColumnLayout {
                                 Layout.fillWidth: true
                                 text: net.modelData.ssid
                                 font.family: "Inter"
-                                font.pixelSize: 12
+                                font.pixelSize: Theme.fontBody
                                 font.weight: net.modelData.active ? Font.DemiBold : Font.Normal
                                 color: Theme.textPrimary
                                 elide: Text.ElideRight
@@ -365,7 +365,7 @@ ColumnLayout {
                                 visible: root.joining === net.modelData.ssid
                                 text: "…"
                                 font.family: "Inter"
-                                font.pixelSize: 11
+                                font.pixelSize: Theme.fontSmall
                                 color: Theme.textDim
                             }
                             // Le réseau actif, coché ; un réseau protégé, cadenassé.
@@ -400,7 +400,7 @@ ColumnLayout {
                         Rectangle {
                             Layout.fillWidth: true
                             implicitHeight: 26
-                            radius: 8
+                            radius: Theme.radiusSmall
                             color: Qt.alpha(Theme.textPrimary, 0.06)
                             border.width: 1
                             border.color: Qt.alpha(Theme.textPrimary, pwInput.activeFocus ? 0.2 : 0.08)
@@ -413,7 +413,7 @@ ColumnLayout {
                                 verticalAlignment: TextInput.AlignVCenter
                                 echoMode: TextInput.Password
                                 font.family: "Inter"
-                                font.pixelSize: 12
+                                font.pixelSize: Theme.fontBody
                                 color: Theme.textPrimary
                                 selectByMouse: true
                                 activeFocusOnTab: true
@@ -437,7 +437,7 @@ ColumnLayout {
                         }
                         GlassButton {
                             implicitHeight: 26
-                            fontSize: 11
+                            fontSize: Theme.fontSmall
                             text: I18n.tr("wifi.join")
                             accent: true
                             onClicked: if (pwInput.text !== "") root.join(net.modelData.ssid, pwInput.text)
@@ -477,7 +477,7 @@ ColumnLayout {
                 width: parent.width
                 text: Tailscale.tailnet !== "" ? Tailscale.tailnet : I18n.tr("tailscale.node")
                 font.family: "Inter"
-                font.pixelSize: 10
+                font.pixelSize: Theme.fontLabel
                 color: Theme.textSecondary
                 elide: Text.ElideRight
             }
@@ -485,7 +485,7 @@ ColumnLayout {
                 width: parent.width
                 text: Tailscale.stateText
                 font.family: "Inter"
-                font.pixelSize: 12
+                font.pixelSize: Theme.fontBody
                 font.weight: Font.Medium
                 color: Tailscale.running ? Theme.textPrimary : Theme.textDim
                 elide: Text.ElideRight
@@ -498,7 +498,7 @@ ColumnLayout {
             anchors.rightMargin: 8
             anchors.verticalCenter: parent.verticalCenter
             implicitHeight: 26
-            fontSize: 11
+            fontSize: Theme.fontSmall
             enabled: Tailscale.busy === ""
             text: !Tailscale.loggedIn ? I18n.tr("tailscale.connect")
                 : Tailscale.running ? I18n.tr("wifi.turnOff") : I18n.tr("wifi.turnOn")
@@ -512,7 +512,7 @@ ColumnLayout {
         visible: Tailscale.error !== ""
         text: Tailscale.denied ? I18n.tr("tailscale.denied", { cmd: Tailscale.operatorCommand }) : Tailscale.error
         font.family: "Inter"
-        font.pixelSize: 10
+        font.pixelSize: Theme.fontLabel
         color: Theme.colorDanger
         wrapMode: Text.Wrap
     }
@@ -522,7 +522,7 @@ ColumnLayout {
         visible: root.error !== ""
         text: root.error
         font.family: "Inter"
-        font.pixelSize: 10
+        font.pixelSize: Theme.fontLabel
         color: Theme.colorDanger
         wrapMode: Text.Wrap
     }

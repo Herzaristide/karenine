@@ -67,3 +67,4 @@ BatteryGlyph 1.0 BatteryGlyph.qml
 ClaudeCommand 1.0 ClaudeCommand.qml
 ClaudeToolCard 1.0 ClaudeToolCard.qml
 PinBadge 1.0 PinBadge.qml
+BarTip 1.0 BarTip.qml

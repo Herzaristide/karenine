@@ -12,6 +12,7 @@ import "../services"
 //   VOIX         le mot d'éveil, la langue parlée
 //   ÉCRAN        celui qui porte l'interface
 //   LANGUE       celle de l'interface
+//   MUSIQUE      les notes en lettres ou en do ré mi (services/Notation.qml)
 //   VIDÉO        la webcam (DeviceSettings), s'il y en a une
 //   ASSISTANT    le modèle du pilote (AssistantSettings)
 //   TAILSCALE    le nœud allumé ou coupé, le compte (services/Tailscale.qml)
@@ -172,7 +173,7 @@ Item {
                                         readonly property bool active: Theme.accentHex.toLowerCase() === swatch.modelData.toLowerCase()
                                         width: 26
                                         height: 26
-                                        radius: 13
+                                        radius: height / 2
                                         color: swatch.modelData
                                         scale: swatchMa.pressed ? 0.88 : swatchMa.containsMouse ? 1.08 : 1
                                         Behavior on scale { SpringAnimation { spring: 5; damping: 0.35; epsilon: 0.002 } }
@@ -252,7 +253,7 @@ Item {
                                 x: hues.shown * (hues.width - width)
                                 width: 16
                                 height: 16
-                                radius: 8
+                                radius: height / 2
                                 color: root.accentAt(hues.shown)
                                 border.width: 3
                                 border.color: Theme.bgDeep
@@ -356,6 +357,21 @@ Item {
                 }
             }
 
+            // ── Musique ──────────────────────────────────────────
+            // L'écriture des notes, pour l'harmonie et l'accordeur.
+            SettingsSection {
+                Layout.fillWidth: true
+                title: I18n.tr("widget.music")
+
+                SettingsSelect {
+                    icon: "music.svg"
+                    title: I18n.tr("settings.notation")
+                    options: [{ label: "A B C", value: false }, { label: "Do Ré Mi", value: true }]
+                    current: Notation.solfege
+                    onPicked: (v) => Notation.setSolfege(v)
+                }
+            }
+
             // ── Vidéo ────────────────────────────────────────────
             DeviceSettings {
                 Layout.fillWidth: true
@@ -433,26 +449,26 @@ Item {
                         GlassButton {
                             visible: !Tailscale.loggedIn && !Tailscale.pendingLogin
                             accent: true
-                            fontSize: 11
+                            fontSize: Theme.fontSmall
                             text: I18n.tr("tailscale.connect")
                             onClicked: Tailscale.connect()
                         }
                         GlassButton {
                             visible: Tailscale.pendingLogin && Tailscale.authUrl !== ""
-                            fontSize: 11
+                            fontSize: Theme.fontSmall
                             text: I18n.tr("google.reopen")
                             onClicked: Tailscale.reopen()
                         }
                         GlassButton {
                             visible: Tailscale.pendingLogin
-                            fontSize: 11
+                            fontSize: Theme.fontSmall
                             text: I18n.tr("common.cancel")
                             onClicked: Tailscale.cancelLogin()
                         }
                         GlassButton {
                             visible: Tailscale.loggedIn && !Tailscale.pendingLogin
                             danger: true
-                            fontSize: 11
+                            fontSize: Theme.fontSmall
                             enabled: Tailscale.busy === ""
                             text: I18n.tr("google.disconnect")
                             onClicked: Tailscale.disconnect()
@@ -475,7 +491,7 @@ Item {
                         selectByMouse: true
                         text: Tailscale.denied ? I18n.tr("tailscale.denied", { cmd: Tailscale.operatorCommand }) : Tailscale.error
                         font.family: "Inter"
-                        font.pixelSize: 11
+                        font.pixelSize: Theme.fontSmall
                         color: Theme.colorDanger
                         wrapMode: Text.Wrap
                     }

@@ -74,7 +74,7 @@ Item {
             GlassButton {
                 implicitWidth: 24
                 implicitHeight: 24
-                fontSize: 14
+                fontSize: Theme.fontTitle
                 text: "−"
                 onClicked: Tempo.bpm = Tempo.clampBpm(Tempo.bpm - 1)
             }
@@ -148,7 +148,7 @@ Item {
             GlassButton {
                 implicitWidth: 24
                 implicitHeight: 24
-                fontSize: 14
+                fontSize: Theme.fontTitle
                 text: "+"
                 onClicked: Tempo.bpm = Tempo.clampBpm(Tempo.bpm + 1)
             }
@@ -163,14 +163,14 @@ Item {
             GlassButton {
                 Layout.fillWidth: true
                 implicitHeight: 24
-                fontSize: 11
+                fontSize: Theme.fontSmall
                 text: Tempo.beatsPerBar + "/4"
                 onClicked: Tempo.setBeats(Tempo.beatsPerBar >= 6 ? 2 : Tempo.beatsPerBar + 1)
             }
             GlassButton {
                 Layout.fillWidth: true
                 implicitHeight: 24
-                fontSize: 11
+                fontSize: Theme.fontSmall
                 text: I18n.tr("metronome.tapShort")
                 onClicked: metroPanel.tapTempo()
             }

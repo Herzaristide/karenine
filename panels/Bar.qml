@@ -909,13 +909,13 @@ PanelWindow { // qmllint disable uncreatable-type
                 anchors.verticalCenter: parent.verticalCenter
                 text: Theme.darkMode ? I18n.tr("theme.dark") : I18n.tr("theme.light")
                 font.family: bar.uiFont
-                font.pixelSize: 11
+                font.pixelSize: Theme.fontSmall
                 color: Theme.textSecondary
             }
             Rectangle {
                 width: 34
                 height: 18
-                radius: 9
+                radius: height / 2
                 color: Theme.darkMode ? Theme.accentColor : Qt.alpha(Theme.textPrimary, 0.22)
                 Behavior on color { ColorAnimation { duration: 160 } }
                 Rectangle {
@@ -923,7 +923,7 @@ PanelWindow { // qmllint disable uncreatable-type
                     x: Theme.darkMode ? parent.width - width - 2 : 2
                     width: 14
                     height: 14
-                    radius: 7
+                    radius: height / 2
                     color: Theme.darkMode ? Theme.bgDeep : "#ffffff"
                     Behavior on x { NumberAnimation { duration: 160; easing.type: Easing.OutCubic } }
                 }
@@ -954,7 +954,7 @@ PanelWindow { // qmllint disable uncreatable-type
                 text: Audio.muted ? I18n.tr("volume.muted") : I18n.tr("common.percent", { n: Audio.percent })
                 horizontalAlignment: Text.AlignRight
                 font.family: bar.uiFont
-                font.pixelSize: 11
+                font.pixelSize: Theme.fontSmall
                 color: Theme.textSecondary
             }
         }
@@ -1046,6 +1046,7 @@ PanelWindow { // qmllint disable uncreatable-type
 
                 BarButton {
                     id: powerBtn
+                    tip: I18n.tr("power.title")
                     icon: "power.svg"
                     on: bar.pop === "power"
                     onClicked: bar.togglePop("power", powerBtn)
@@ -1065,7 +1066,7 @@ PanelWindow { // qmllint disable uncreatable-type
                         anchors.centerIn: parent
                         text: Qt.formatTime(clock.date, "HH:mm")
                         font.family: bar.uiFont
-                        font.pixelSize: 14
+                        font.pixelSize: Theme.fontTitle
                         font.weight: Font.Medium
                         font.features: { "tnum": 1 }
                         color: Theme.textPrimary
@@ -1109,7 +1110,7 @@ PanelWindow { // qmllint disable uncreatable-type
                             visible: wsButton.icons.length === 0
                             text: wsButton.modelData
                             font.family: bar.uiFont
-                            font.pixelSize: 13
+                            font.pixelSize: Theme.fontTitle
                             font.weight: wsButton.focused ? Font.DemiBold : Font.Medium
                             font.features: { "tnum": 1 }
                             color: wsButton.focused ? Theme.accentColor : wsButton.hovered ? Theme.textSecondary : Theme.textDim
@@ -1311,7 +1312,7 @@ PanelWindow { // qmllint disable uncreatable-type
                         : I18n.tr("bar.placeholder")
                     font.family: bar.uiFont
                     font.pixelSize: 15
-                    color: Qt.alpha(Theme.textPrimary, 0.42)
+                    color: Theme.placeholderColor
                     elide: Text.ElideRight
                 }
 
@@ -1378,12 +1379,13 @@ PanelWindow { // qmllint disable uncreatable-type
                         width: visible ? implicitWidth : 0
                         text: I18n.tr("bar.orSay", { word: Pilot.voiceWakeWord })
                         font.family: bar.uiFont
-                        font.pixelSize: 12
+                        font.pixelSize: Theme.fontBody
                         color: Theme.textDim
                     }
                 }
 
-                // Le micro : parler au pilote, ou finir l'écoute en cours.
+                // Une onde, pas un micro (c'est l'entrée du son, plus à
+                // droite) : parler au pilote, ou finir l'écoute en cours.
                 Rectangle {
                     id: voiceBtn
                     anchors.right: sendBtn.left
@@ -1398,7 +1400,7 @@ PanelWindow { // qmllint disable uncreatable-type
                     NixIcon {
                         anchors.centerIn: parent
                         iconSize: 16
-                        source: "../assets/ui/mic.svg"
+                        source: "../assets/ui/voice.svg"
                         color: bar.voiceOn ? Theme.accentColor
                              : voiceMa.containsMouse ? Theme.textPrimary : Theme.iconColor
                     }
@@ -1407,6 +1409,13 @@ PanelWindow { // qmllint disable uncreatable-type
                         anchors.fill: parent
                         hoverEnabled: true
                         cursorShape: Qt.PointingHandCursor
+                        onPressed: Tips.dismiss()
+                        onContainsMouseChanged: {
+                            if (voiceMa.containsMouse)
+                                Tips.enter(voiceBtn, bar.voiceOn ? I18n.tr("tip.voiceStop") : I18n.tr("tip.voice"), "bar");
+                            else
+                                Tips.leave(voiceBtn);
+                        }
                         onClicked: Pilot.voiceToggle(true)
                     }
                 }
@@ -1465,6 +1474,7 @@ PanelWindow { // qmllint disable uncreatable-type
             // son volet.
             BarPill {
                 id: batteryBtn
+                tip: I18n.tr("tip.battery")
                 visible: Battery.present
                 anchors.right: parent.right
                 anchors.rightMargin: (bar.cornerW - 30) / 2
@@ -1480,7 +1490,7 @@ PanelWindow { // qmllint disable uncreatable-type
                     percent: Battery.percent
                     charging: Battery.status === "Charging"
                     low: Battery.percent <= Battery.lowAt
-                    color: batteryBtn.on || batteryBtn.hovered ? Theme.accentColor : Theme.iconColor
+                    color: batteryBtn.on ? Theme.accentColor : Theme.iconColor
                 }
             }
 
@@ -1498,6 +1508,7 @@ PanelWindow { // qmllint disable uncreatable-type
                 // du bouton (TrayStack). Rien s'il n'y en a aucune.
                 BarButton {
                     id: trayBtn
+                    tip: I18n.tr("tip.tray")
                     visible: SystemTray.items.values.length > 0
                     icon: "tray.svg"
                     // L'une d'elles demande l'attention : un point.
@@ -1512,15 +1523,20 @@ PanelWindow { // qmllint disable uncreatable-type
                 // Les connexions.
                 BarButton {
                     id: wifiBtn
+                    tip: I18n.tr("tip.wifi")
                     icon: "wifi.svg"
                     on: bar.pop === "wifi"
                     onClicked: bar.togglePop("wifi", wifiBtn)
                 }
                 BarButton {
                     id: btBtn
+                    tip: bar.btConnected ? I18n.tr("tip.bluetoothConnected") : I18n.tr("tip.bluetooth")
                     visible: Bluetooth.defaultAdapter !== null // qmllint disable unresolved-type
                     icon: "bluetooth.svg"
-                    tint: bar.btConnected ? Theme.accentColor : bar.btPowered ? Theme.iconColor : Theme.textDim
+                    // Un appareil relié : un point vert. L'accent reste à ce qui est choisi.
+                    tint: bar.btPowered ? Theme.iconColor : Theme.textDim
+                    dot: bar.btConnected
+                    dotColor: Theme.colorSuccess
                     on: bar.pop === "bluetooth"
                     onClicked: bar.togglePop("bluetooth", btBtn)
                 }
@@ -1532,6 +1548,7 @@ PanelWindow { // qmllint disable uncreatable-type
                 // L'audio.
                 BarButton {
                     id: soundBtn
+                    tip: I18n.tr("tip.sound")
                     icon: Audio.muted ? "volume-mute.svg" : "volume.svg"
                     on: bar.pop === "sound"
                     onClicked: (button) => button === Qt.RightButton ? Audio.toggleMute() : bar.togglePop("sound", soundBtn)
@@ -1539,6 +1556,7 @@ PanelWindow { // qmllint disable uncreatable-type
                 // Un clic droit coupe le micro, comme le son.
                 BarButton {
                     id: micBtn
+                    tip: I18n.tr("tip.mic")
                     icon: Audio.micMuted ? "mic-mute.svg" : "mic.svg"
                     on: bar.pop === "mic"
                     onClicked: (button) => button === Qt.RightButton ? Audio.toggleMicMute() : bar.togglePop("mic", micBtn)
@@ -1552,11 +1570,13 @@ PanelWindow { // qmllint disable uncreatable-type
                 // enregistrement, son étiquette prend la place du bouton.
                 BarButton {
                     icon: "screenshot.svg"
+                    tip: I18n.tr("tip.screenshot")
                     onClicked: (button) => bar.screenshot(button === Qt.RightButton ? "screen" : "area")
                 }
                 BarButton {
                     visible: Recorder.available && !Recorder.screenOn
                     icon: "screen-record.svg"
+                    tip: I18n.tr("tip.record")
                     onClicked: (button) => bar.screenRecord(button === Qt.RightButton ? "screen" : "area")
                 }
                 RecordingTag {
@@ -1577,6 +1597,7 @@ PanelWindow { // qmllint disable uncreatable-type
                 // Les tâches : celles qui restent à faire, en pastille.
                 BarButton {
                     id: tasksBtn
+                    tip: I18n.tr("tip.tasks")
                     icon: "tasks.svg"
                     badge: Agenda.pendingCount
                     on: bar.pop === "tasks"
@@ -1585,6 +1606,7 @@ PanelWindow { // qmllint disable uncreatable-type
                 // Les notifications. (Le thème et l'accent : onglet Réglages du panneau.)
                 BarButton {
                     id: notifBtn
+                    tip: I18n.tr("tip.notifications")
                     icon: "bell.svg"
                     badge: Notifications.all.length
                     on: bar.pop === "notifications"
@@ -1601,6 +1623,7 @@ PanelWindow { // qmllint disable uncreatable-type
                 // pourcentage s'ouvre et se referme avec la connexion.
                 BarPill {
                     id: phoneBtn
+                    tip: I18n.tr("tip.phone")
                     readonly property bool showLevel: Phone.battery >= 0
                     anchors.verticalCenter: parent.verticalCenter
                     width: 34 + (phoneBtn.showLevel ? phoneLevel.implicitWidth + 6 : 0)
@@ -1629,7 +1652,7 @@ PanelWindow { // qmllint disable uncreatable-type
                         anchors.verticalCenterOffset: phoneBtn.showLevel ? 0 : 4
                         text: I18n.tr("common.percent", { n: Math.max(0, Phone.battery) })
                         font.family: bar.uiFont
-                        font.pixelSize: 13
+                        font.pixelSize: Theme.fontTitle
                         font.features: { "tnum": 1 }
                         color: Theme.textSecondary
                         opacity: phoneBtn.showLevel ? 1 : 0
@@ -1653,7 +1676,7 @@ PanelWindow { // qmllint disable uncreatable-type
         anchors.verticalCenter: parent ? parent.verticalCenter : undefined
         width: tagRow.implicitWidth + 20
         height: 30
-        radius: 15
+        radius: height / 2
         color: Qt.alpha(Theme.colorDanger, tagMa.containsMouse ? 0.26 : 0.18)
 
         Row {
@@ -1665,7 +1688,7 @@ PanelWindow { // qmllint disable uncreatable-type
                 anchors.verticalCenter: parent.verticalCenter
                 width: 8
                 height: 8
-                radius: 4
+                radius: height / 2
                 color: Theme.colorDanger
                 SequentialAnimation on opacity {
                     running: tag.visible
@@ -1678,7 +1701,7 @@ PanelWindow { // qmllint disable uncreatable-type
                 anchors.verticalCenter: parent.verticalCenter
                 text: Recorder.elapsed(tag.track)
                 font.family: bar.uiFont
-                font.pixelSize: 12
+                font.pixelSize: Theme.fontBody
                 font.weight: Font.DemiBold
                 font.features: { "tnum": 1 }
                 color: Theme.textPrimary
@@ -1925,7 +1948,7 @@ PanelWindow { // qmllint disable uncreatable-type
                         text: answer.notice
                         wrapMode: Text.Wrap
                         font.family: bar.uiFont
-                        font.pixelSize: 14
+                        font.pixelSize: Theme.fontTitle
                         font.weight: Font.Medium
                         color: Theme.colorDanger
                     }
@@ -1980,7 +2003,7 @@ PanelWindow { // qmllint disable uncreatable-type
                                     text: msg.kind === "action" ? msg.text : ""
                                     elide: Text.ElideRight
                                     font.family: "JetBrains Mono"
-                                    font.pixelSize: 11
+                                    font.pixelSize: Theme.fontSmall
                                     color: Theme.textSecondary
                                 }
                             }
@@ -2098,7 +2121,7 @@ PanelWindow { // qmllint disable uncreatable-type
 
             component Heading: Text {
                 font.family: bar.uiFont
-                font.pixelSize: 10
+                font.pixelSize: Theme.fontLabel
                 font.weight: Font.DemiBold
                 font.letterSpacing: 0.8
                 font.capitalization: Font.AllUppercase
@@ -2148,7 +2171,7 @@ PanelWindow { // qmllint disable uncreatable-type
                                     anchors.verticalCenter: parent.verticalCenter
                                     text: tool.modelData.label
                                     font.family: bar.uiFont
-                                    font.pixelSize: 12
+                                    font.pixelSize: Theme.fontBody
                                     color: Theme.textPrimary
                                 }
                             }
@@ -2234,7 +2257,7 @@ PanelWindow { // qmllint disable uncreatable-type
                             // de assets/icons, ou à défaut l'initiale.
                             Rectangle {
                                 anchors.fill: parent
-                                radius: 7
+                                radius: Theme.radiusSmall
                                 visible: !rowImage.visible
                                 color: Qt.alpha(row.modelData.tone, 0.2)
 
@@ -2251,7 +2274,7 @@ PanelWindow { // qmllint disable uncreatable-type
                                     text: row.modelData.title.substring(0, 1).toUpperCase()
                                     color: row.modelData.tone
                                     font.family: bar.uiFont
-                                    font.pixelSize: 12
+                                    font.pixelSize: Theme.fontBody
                                     font.weight: Font.DemiBold
                                 }
                             }
@@ -2266,7 +2289,7 @@ PanelWindow { // qmllint disable uncreatable-type
                             anchors.verticalCenter: parent.verticalCenter
                             width: kindLabel.implicitWidth + 16
                             height: 22
-                            radius: 6
+                            radius: Theme.radiusTiny
                             color: row.current ? "transparent" : Theme.hoverOverlay
 
                             Text {
@@ -2275,7 +2298,7 @@ PanelWindow { // qmllint disable uncreatable-type
                                 text: row.current ? "↵ " + (row.modelData.type === "task" ? I18n.tr("common.add") : I18n.tr("common.open"))
                                                   : bar.typeLabels[row.modelData.type] || row.modelData.type
                                 font.family: bar.uiFont
-                                font.pixelSize: 10
+                                font.pixelSize: Theme.fontLabel
                                 font.weight: Font.Medium
                                 color: row.current ? Theme.textPrimary : Theme.textSecondary
                             }
@@ -2296,7 +2319,7 @@ PanelWindow { // qmllint disable uncreatable-type
                                 text: row.modelData.title
                                 elide: Text.ElideRight
                                 font.family: bar.uiFont
-                                font.pixelSize: 13
+                                font.pixelSize: Theme.fontTitle
                                 font.weight: Font.Medium
                                 color: Theme.textPrimary
                             }
@@ -2306,7 +2329,7 @@ PanelWindow { // qmllint disable uncreatable-type
                                 text: row.hasControl ? "" : row.modelData.subtitle || ""
                                 elide: Text.ElideMiddle
                                 font.family: bar.uiFont
-                                font.pixelSize: 11
+                                font.pixelSize: Theme.fontSmall
                                 color: Theme.textSecondary
                             }
                         }
@@ -2537,6 +2560,13 @@ PanelWindow { // qmllint disable uncreatable-type
                     })[popHost.shown] || null
                 }
             }
+        }
+
+        // ── Le nom de l'icône survolée ───────────────────────────
+        // Pas au-dessus d'un volet ouvert : il en prendrait la place.
+        BarTip {
+            zone: bar.pop === "" ? "bar" : ""
+            origin: Qt.point(0, over.height - bar.height)
         }
         }
     }

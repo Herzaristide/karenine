@@ -201,13 +201,13 @@ Flickable {
                 Rectangle {
                     implicitWidth: 8
                     implicitHeight: 8
-                    radius: 4
+                    radius: height / 2
                     color: card.up ? Theme.colorSuccess : card.m.online ? Theme.colorWarning : Theme.textDim
                 }
                 Text {
                     text: card.m.name
                     font.family: "Inter"
-                    font.pixelSize: 14
+                    font.pixelSize: Theme.fontTitle
                     font.weight: Font.DemiBold
                     color: Theme.textPrimary
                 }
@@ -219,7 +219,7 @@ Flickable {
                         : card.m.error ? card.m.error
                         : root.uptime(card.m.uptime)
                     font.family: "Inter"
-                    font.pixelSize: 12
+                    font.pixelSize: Theme.fontBody
                     color: card.m.error ? Theme.colorWarning : Theme.textSecondary
                 }
                 // Ses services systemd : une pastille verte à zéro, rouge
@@ -240,7 +240,7 @@ Flickable {
                         anchors.centerIn: parent
                         text: failedPill.n
                         font.family: "Inter"
-                        font.pixelSize: 11
+                        font.pixelSize: Theme.fontSmall
                         font.weight: Font.Bold
                         font.features: { "tnum": 1 }
                         color: failedPill.tone
@@ -293,7 +293,7 @@ Flickable {
                               ? [I18n.tr("fleet.nixpkgs", { rev: card.m.nixpkgsRev }), root.day(card.m.nixpkgsDate)]
                               : []).filter(x => x).join("  ·  ") || "—"
                     font.family: "Inter"
-                    font.pixelSize: 11
+                    font.pixelSize: Theme.fontSmall
                     color: Theme.textDim
                 }
                 Text {
@@ -301,7 +301,7 @@ Flickable {
                     text: I18n.tr(card.m.onBattery ? "fleet.wattsBattery" : "fleet.wattsCpu",
                                   { n: Math.round(card.m.watts) })
                     font.family: "Inter"
-                    font.pixelSize: 11
+                    font.pixelSize: Theme.fontSmall
                     font.features: { "tnum": 1 }
                     color: Theme.textSecondary
                 }
@@ -318,7 +318,7 @@ Flickable {
                 Text {
                     text: I18n.tr("fleet.failed")
                     font.family: "Inter"
-                    font.pixelSize: 10
+                    font.pixelSize: Theme.fontLabel
                     font.weight: Font.DemiBold
                     font.letterSpacing: 0.8
                     font.capitalization: Font.AllUppercase
@@ -355,7 +355,7 @@ Flickable {
                             elide: Text.ElideRight
                             text: unit.modelData
                             font.family: "Inter"
-                            font.pixelSize: 12
+                            font.pixelSize: Theme.fontBody
                             color: unitHover.hovered ? Theme.accentColor : Theme.textPrimary
                         }
                     }
@@ -383,7 +383,7 @@ Flickable {
                             anchors.centerIn: parent
                             text: I18n.tr(pw.modelData.k)
                             font.family: "Inter"
-                            font.pixelSize: 12
+                            font.pixelSize: Theme.fontBody
                             font.weight: Font.Medium
                             color: Theme.colorDanger
                         }
@@ -475,7 +475,7 @@ Flickable {
                     text: Disks.error
                     wrapMode: Text.Wrap
                     font.family: "Inter"
-                    font.pixelSize: 11
+                    font.pixelSize: Theme.fontSmall
                     color: Theme.colorDanger
                     TapHandler { onTapped: Disks.error = "" }
                 }
@@ -493,7 +493,7 @@ Flickable {
                 Text {
                     text: I18n.tr("fleet.containers")
                     font.family: "Inter"
-                    font.pixelSize: 10
+                    font.pixelSize: Theme.fontLabel
                     font.weight: Font.DemiBold
                     font.letterSpacing: 0.8
                     font.capitalization: Font.AllUppercase
@@ -521,14 +521,14 @@ Flickable {
                             text: root.escapeHtml(ctr.modelData.name) + "  <font color='" + Theme.textDim + "'>"
                                   + root.escapeHtml(ctr.modelData.image) + "</font>"
                             font.family: "Inter"
-                            font.pixelSize: 12
+                            font.pixelSize: Theme.fontBody
                             color: Theme.textPrimary
                         }
                         Text {
                             text: (ctr.modelData.cpu >= 0 ? I18n.tr("common.percent", { n: ctr.modelData.cpu }) + "  " : "")
                                   + root.mem(ctr.modelData.mem)
                             font.family: "Inter"
-                            font.pixelSize: 11
+                            font.pixelSize: Theme.fontSmall
                             font.features: { "tnum": 1 }
                             color: Theme.textDim
                         }
@@ -556,7 +556,7 @@ Flickable {
         Text {
             text: metric.label
             font.family: "Inter"
-            font.pixelSize: 10
+            font.pixelSize: Theme.fontLabel
             font.weight: Font.DemiBold
             font.letterSpacing: 0.8
             color: Theme.textDim
@@ -623,7 +623,7 @@ Flickable {
             text: metric.detail
             elide: Text.ElideRight
             font.family: "Inter"
-            font.pixelSize: 11
+            font.pixelSize: Theme.fontSmall
             font.features: { "tnum": 1 }
             color: Theme.textDim
         }
@@ -642,7 +642,7 @@ Flickable {
             Text {
                 text: I18n.tr("fleet.title")
                 font.family: "Inter"
-                font.pixelSize: 11
+                font.pixelSize: Theme.fontSmall
                 font.weight: Font.DemiBold
                 font.letterSpacing: 0.8
                 font.capitalization: Font.AllUppercase
@@ -656,7 +656,7 @@ Flickable {
                     up: root.servers.filter(s => s.online).length
                 })
                 font.family: "Inter"
-                font.pixelSize: 11
+                font.pixelSize: Theme.fontSmall
                 color: Theme.textDim
             }
         }

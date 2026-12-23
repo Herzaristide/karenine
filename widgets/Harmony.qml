@@ -49,10 +49,15 @@ Item {
 
     readonly property bool listening: chromaSock.connected
 
-    readonly property var sharpNames: ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"]
-    readonly property var flatNames:  ["C", "Db", "D", "Eb", "E", "F", "Gb", "G", "Ab", "A", "Bb", "B"]
-    // Écrites comme la tonalité les écrit (B♭ en fa majeur, pas A#).
-    readonly property var noteNames: key && key.flats ? flatNames : sharpNames
+    // Écrites comme la tonalité les écrit (B♭ en fa majeur, pas A#), à
+    // l'anglo-saxonne ou en do ré mi (Notation).
+    readonly property var noteNames: {
+        var flats = !!key && key.flats;
+        var out = [];
+        for (var pc = 0; pc < 12; pc++)
+            out.push(Notation.pitch(pc, flats));
+        return out;
+    }
 
     function inChord(pc) { return !!chord && chord.tones.indexOf(pc) >= 0; }
     function inScale(pc) { return !!key && key.scale.indexOf(pc) >= 0; }
@@ -149,8 +154,11 @@ Item {
     // La roue au plus (le lecteur l'agrandit quand la place le permet) ;
     // la hauteur suit la roue, au moins celle qu'il faut à l'accord.
     property real maxWheel: 136
-    readonly property real baseHeight: Math.max(120, Math.min(136, width * 0.48))
-    implicitHeight: Math.max(120, wheel.size)
+    // Resserrée (le lecteur) : la roue plus petite, l'accord aussi.
+    property bool compact: false
+    readonly property int minHeight: root.compact ? 104 : 120
+    readonly property real baseHeight: Math.max(root.minHeight, Math.min(root.compact ? 116 : 136, width * 0.48))
+    implicitHeight: Math.max(root.minHeight, wheel.size)
 
     RowLayout {
         anchors.top: parent.top
@@ -174,8 +182,18 @@ Item {
                 Layout.fillWidth: true
                 implicitHeight: chordRow.implicitHeight
 
+                // Le nom d'anna (Am, Bb/D) : sa fondamentale en tête, en
+                // lettres ; la qualité et la basse après.
                 readonly property string rootName: root.chord ? root.noteNames[root.chord.root] : ""
-                readonly property var rest: root.chord ? root.chord.name.slice(rootName.length).split("/") : ["", ""]
+                readonly property var rest: {
+                    if (!root.chord)
+                        return ["", ""];
+                    var m = root.chord.name.match(/^[A-G][#b]?(.*)$/);
+                    var parts = (m ? m[1] : "").split("/");
+                    if (parts.length > 1)
+                        parts[1] = Notation.note(parts[1]);
+                    return parts;
+                }
 
                 Row {
                     id: chordRow
@@ -188,7 +206,7 @@ Item {
                         id: rootText
                         text: chordBox.rootName
                         font.family: "Inter"
-                        font.pixelSize: 38
+                        font.pixelSize: root.compact ? 30 : 38
                         font.weight: root.chord ? Font.DemiBold : Font.Light
                         font.letterSpacing: -0.5
                         color: root.chord ? Theme.textPrimary : Theme.textDim
@@ -232,7 +250,7 @@ Item {
                       ? root.chord.tones.map(function (pc) { return root.noteNames[pc]; }).join("  ·  ")
                       : root.listening ? I18n.tr("harmony.listening") : I18n.tr("harmony.idle")
                 font.family: "Inter"
-                font.pixelSize: root.chord ? 11 : 13
+                font.pixelSize: root.chord ? Theme.fontSmall : Theme.fontTitle
                 font.weight: Font.Medium
                 font.letterSpacing: root.chord ? 0.4 : 0
                 lineHeight: 1.15
@@ -245,6 +263,7 @@ Item {
             Row {
                 Layout.fillWidth: true
                 Layout.preferredHeight: 22
+                Layout.minimumWidth: 0
                 spacing: 6
                 clip: true
 
@@ -264,9 +283,9 @@ Item {
                         Text {
                             id: pillText
                             anchors.centerIn: parent
-                            text: pill.modelData
+                            text: Notation.chord(pill.modelData)
                             font.family: "Inter"
-                            font.pixelSize: 11
+                            font.pixelSize: Theme.fontSmall
                             font.weight: Font.Medium
                             color: Theme.textSecondary
                         }
@@ -386,7 +405,7 @@ Item {
                         y: wheel.c - wheel.rMid * Math.cos(seg.rad) - height / 2
                         text: root.noteNames[seg.pc]
                         font.family: "Inter"
-                        font.pixelSize: 9
+                        font.pixelSize: Theme.fontLabel
                         font.weight: seg.chordTone || seg.tonic ? Font.Bold : Font.Medium
                         color: seg.chordTone ? Theme.selectedTextColor
                              : seg.scaleTone ? Theme.textPrimary
@@ -426,7 +445,7 @@ Item {
                     visible: !!root.key
                     text: root.key ? I18n.tr(root.key.minor ? "harmony.minor" : "harmony.major") : ""
                     font.family: "Inter"
-                    font.pixelSize: 8
+                    font.pixelSize: Theme.fontLabel
                     font.weight: Font.DemiBold
                     font.letterSpacing: 1.0
                     font.capitalization: Font.AllUppercase

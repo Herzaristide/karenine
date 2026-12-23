@@ -54,7 +54,7 @@ Rectangle {
                     anchors.centerIn: parent
                     text: opt.modelData.label
                     font.family: "Inter"
-                    font.pixelSize: 12
+                    font.pixelSize: Theme.fontBody
                     font.weight: Font.Medium
                     color: opt.active ? Theme.textPrimary : optMa.containsMouse ? Theme.textPrimary : Theme.textSecondary
                     Behavior on color { ColorAnimation { duration: 200 } }

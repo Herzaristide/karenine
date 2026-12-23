@@ -107,9 +107,21 @@ QtObject {
     }
 
     // ── La géométrie, commune à tout le shell ──────────────────────────────
-    // Celle d'Ajar : des cartes à 14 px, des lignes et boutons à 8 px.
+    // Celle d'Ajar : des cartes à 14 px, des lignes et boutons à 8 px. Les
+    // petites pièces (étiquette, case, touche) à 4 px ; un rond ou une pilule
+    // s'écrit `height / 2`.
     readonly property int radius: 14
     readonly property int radiusSmall: 8
+    readonly property int radiusTiny: 4
+
+    // ── Les tailles du texte ───────────────────────────────────────────────
+    // Rien sous 11 px, et 11 pour les seules étiquettes (intitulés en
+    // capitales, axes, pastilles). Au-delà de fontTitle, les grands chiffres
+    // et les titres d'écran gardent leur taille à eux.
+    readonly property int fontLabel: 11
+    readonly property int fontSmall: 12
+    readonly property int fontBody: 13
+    readonly property int fontTitle: 14
 
     // ── Les neutres : fond et texte ────────────────────────────────────────
     // Lus dans la palette d'anna (réglables), ceux d'Ajar par défaut :
@@ -142,15 +154,19 @@ QtObject {
 
     // ── Text hierarchy (base05 / base04 / base03) ──────────────────────────
     readonly property color textPrimary:   _neutral("base05")
-    readonly property color textSecondary: _neutral("base04")
-    readonly property color textDim:       _neutral("base03")
-    readonly property color textInactive:  Qt.alpha(textPrimary, 0.32)
+    // Les deux gris de la palette, éclaircis s'il le faut pour rester lisibles
+    // sur les cartes (Contrast) : 6,5 pour 1, puis 4,6.
+    readonly property color _base04: _neutral("base04")
+    readonly property color _base03: _neutral("base03")
+    readonly property color textSecondary: Contrast.readable(_base04, textPrimary, bgElevated, 6.5)
+    readonly property color textDim:       Contrast.readable(_base03, textPrimary, bgElevated, 4.6)
+    readonly property color textInactive:  textDim
     readonly property color textSubtle:    Qt.alpha(textPrimary, 0.2)
     readonly property color textBody:      textPrimary
 
     // ── Icons & interactive elements ───────────────────────────────────────
     readonly property color iconColor:         textPrimary
-    readonly property color placeholderColor:  Qt.alpha(textPrimary, 0.32)
+    readonly property color placeholderColor:  textDim
     // Sur un aplat d'accent (bouton d'envoi, interrupteur) : la couleur du fond.
     readonly property color selectedTextColor: bgDeep
 

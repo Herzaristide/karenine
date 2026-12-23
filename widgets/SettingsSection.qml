@@ -23,7 +23,7 @@ ColumnLayout {
         Layout.leftMargin: 4
         text: section.title
         font.family: "Inter"
-        font.pixelSize: 11
+        font.pixelSize: Theme.fontSmall
         font.weight: Font.DemiBold
         font.letterSpacing: 0.8
         font.capitalization: Font.AllUppercase

@@ -225,7 +225,7 @@ Item {
                 anchors.verticalCenter: parent.verticalCenter
                 text: recPanel.when(row.modelData.at)
                 font.family: "Inter"
-                font.pixelSize: 11
+                font.pixelSize: Theme.fontSmall
                 font.weight: row.current ? Font.DemiBold : Font.Medium
                 font.features: { "tnum": 1 }
                 color: row.current ? Theme.textPrimary : Theme.textSecondary
@@ -236,7 +236,7 @@ Item {
                 anchors.verticalCenter: parent.verticalCenter
                 text: Recorder.clock(row.modelData.duration)
                 font.family: "Inter"
-                font.pixelSize: 11
+                font.pixelSize: Theme.fontSmall
                 font.features: { "tnum": 1 }
                 color: row.current ? Theme.textPrimary : Theme.textDim
             }
@@ -258,7 +258,7 @@ Item {
             text: I18n.tr("record.empty")
             wrapMode: Text.WordWrap
             font.family: "Inter"
-            font.pixelSize: 11
+            font.pixelSize: Theme.fontSmall
             color: Theme.textDim
         }
     }

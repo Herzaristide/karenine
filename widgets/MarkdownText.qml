@@ -111,7 +111,7 @@ TextEdit {
         y: root._linkRect.y
         width: root._linkRect.width > 0 ? root._linkRect.width + 6 : 0
         height: root._linkRect.height
-        radius: 4
+        radius: Theme.radiusTiny
         color: Qt.alpha(Theme.accentColor, 0.22)
     }
 }

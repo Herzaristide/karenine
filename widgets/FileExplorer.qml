@@ -2299,7 +2299,7 @@ Item {
                     text: placeRow.modelData.label
                     elide: root.compact ? Text.ElideNone : Text.ElideRight
                     font.family: "Inter"
-                    font.pixelSize: 12
+                    font.pixelSize: Theme.fontBody
                     font.weight: placeRow.here ? Font.DemiBold : Font.Medium
                     color: placeRow.here ? Theme.textPrimary : Theme.textSecondary
                 }
@@ -2460,7 +2460,7 @@ Item {
                                 anchors.verticalCenter: parent.verticalCenter
                                 width: crumbLabel.implicitWidth + 12
                                 height: 22
-                                radius: 5
+                                radius: Theme.radiusTiny
                                 color: Qt.alpha(Theme.textPrimary, crumbMa.containsMouse && !crumb.last ? 0.1 : 0)
                                 Behavior on color { ColorAnimation { duration: 120 } }
 
@@ -2469,7 +2469,7 @@ Item {
                                     anchors.centerIn: parent
                                     text: crumb.modelData.label
                                     font.family: "Inter"
-                                    font.pixelSize: 12
+                                    font.pixelSize: Theme.fontBody
                                     font.weight: crumb.last ? Font.DemiBold : Font.Medium
                                     color: crumb.last ? Theme.textPrimary : Theme.textSecondary
                                 }
@@ -2512,7 +2512,7 @@ Item {
                 anchors.verticalCenter: parent.verticalCenter
                 verticalAlignment: TextInput.AlignVCenter
                 font.family: "Inter"
-                font.pixelSize: 12
+                font.pixelSize: Theme.fontBody
                 font.weight: Font.Medium
                 color: Theme.textPrimary
                 selectionColor: Qt.alpha(Theme.accentColor, 0.45)
@@ -2563,7 +2563,7 @@ Item {
                 anchors.verticalCenter: parent.verticalCenter
                 verticalAlignment: TextInput.AlignVCenter
                 font.family: "Inter"
-                font.pixelSize: 12
+                font.pixelSize: Theme.fontBody
                 font.weight: Font.Medium
                 color: Theme.textPrimary
                 selectionColor: Qt.alpha(Theme.accentColor, 0.45)
@@ -2607,7 +2607,7 @@ Item {
                 anchors.verticalCenter: parent.verticalCenter
                 width: 20
                 height: 20
-                radius: 10
+                radius: height / 2
                 color: Qt.alpha(Theme.textPrimary, filterClearMa.containsMouse ? 0.12 : 0)
                 NixIcon {
                     anchors.centerIn: parent
@@ -2657,7 +2657,7 @@ Item {
                 anchors.verticalCenter: parent.verticalCenter
                 text: sortLabel.label
                 font.family: "Inter"
-                font.pixelSize: 10
+                font.pixelSize: Theme.fontLabel
                 font.weight: sortLabel.on ? Font.DemiBold : Font.Medium
                 font.letterSpacing: 0.3
                 color: sortLabel.on ? Theme.textSecondary
@@ -2775,7 +2775,7 @@ Item {
                     : root.filter !== "" ? I18n.tr("explorer.noMatch", { q: root.filter })
                     : I18n.tr("explorer.emptyFolder")
                 font.family: "Inter"
-                font.pixelSize: 12
+                font.pixelSize: Theme.fontBody
                 color: Theme.textSecondary
             }
         }
@@ -3034,7 +3034,7 @@ Item {
                         anchors.margins: -1
                         visible: tile.thumb || (tile.previewImage
                                                 && (tile.previewKind === "video" || tile.previewKind === "audio"))
-                        radius: 4
+                        radius: Theme.radiusTiny
                         color: Qt.alpha(Theme.textPrimary, 0.06)
                     }
                     Image {
@@ -3079,7 +3079,7 @@ Item {
                     maximumLineCount: root.listView ? 1 : 2
                     elide: Text.ElideMiddle
                     font.family: "Inter"
-                    font.pixelSize: root.treeView ? 12 : root.listView ? 13 : 11
+                    font.pixelSize: root.treeView ? Theme.fontBody : root.listView ? Theme.fontTitle : Theme.fontSmall
                     font.weight: tile.fileIsDir ? Font.DemiBold : Font.Medium
                     lineHeight: 0.95
                     color: tile.hidden ? Theme.textSecondary : Theme.textPrimary
@@ -3094,9 +3094,9 @@ Item {
                     horizontalAlignment: Text.AlignRight
                     text: tile.fileIsDir ? "—" : root.humanSize(tile.modelData.size)
                     font.family: "Inter"
-                    font.pixelSize: 11
+                    font.pixelSize: Theme.fontSmall
                     font.features: { "tnum": 1 }
-                    color: tile.fileIsDir ? Theme.textSubtle : Theme.textDim
+                    color: Theme.textDim
                 }
                 Text {
                     visible: root.listView && root.details
@@ -3107,7 +3107,7 @@ Item {
                     text: root.shortDate(tile.modelData.modified)
                     elide: Text.ElideLeft
                     font.family: "Inter"
-                    font.pixelSize: 11
+                    font.pixelSize: Theme.fontSmall
                     font.features: { "tnum": 1 }
                     color: Theme.textDim
                 }
@@ -3120,7 +3120,7 @@ Item {
                     visible: tileMa.pressed && tile.carried.length > 1
                     width: Math.max(20, badgeLabel.implicitWidth + 10)
                     height: 20
-                    radius: 10
+                    radius: height / 2
                     color: Theme.glow(0)
 
                     Text {
@@ -3128,7 +3128,7 @@ Item {
                         anchors.centerIn: parent
                         text: tile.carried.length
                         font.family: "Inter"
-                        font.pixelSize: 11
+                        font.pixelSize: Theme.fontSmall
                         font.weight: Font.DemiBold
                         color: Theme.selectedTextColor
                     }
@@ -3292,7 +3292,7 @@ Item {
                       : root.filter !== "" ? I18n.trn("explorer.matches", root.entries.length)
                       : I18n.trn("explorer.items", root.entries.length)
                 font.family: "Inter"
-                font.pixelSize: 11
+                font.pixelSize: Theme.fontSmall
                 font.weight: root.selectedCount > 0 ? Font.DemiBold : Font.Medium
                 font.features: { "tnum": 1 }
                 color: root.selectedCount > 0 ? Theme.textPrimary : Theme.textDim
@@ -3303,7 +3303,7 @@ Item {
                 visible: root.selectedCount > 0
                 width: 20
                 height: 20
-                radius: 10
+                radius: height / 2
                 color: Qt.alpha(Theme.textPrimary, clearMa.containsMouse ? 0.12 : 0.05)
                 NixIcon {
                     anchors.centerIn: parent
@@ -3365,14 +3365,14 @@ Item {
             GlassButton {
                 implicitHeight: 24
                 text: I18n.tr("explorer.pickCancel")
-                fontSize: 11
+                fontSize: Theme.fontSmall
                 onClicked: Widgets.explorerPickFinish([])
             }
             GlassButton {
                 implicitHeight: 24
                 accent: true
                 danger: root.pickReplaces
-                fontSize: 11
+                fontSize: Theme.fontSmall
                 enabled: root.pickPaths.length > 0
                 opacity: enabled ? 1 : 0.4
                 text: !root.picking ? ""
@@ -3394,7 +3394,7 @@ Item {
                   : root.pick.multiple ? I18n.tr("explorer.pickFiles")
                   : I18n.tr("explorer.pickFile")
             font.family: "Inter"
-            font.pixelSize: 11
+            font.pixelSize: Theme.fontSmall
             font.weight: Font.DemiBold
             color: Theme.accentColor
         }
@@ -3410,7 +3410,7 @@ Item {
             elide: Text.ElideMiddle
             text: root.pickPaths.map(p => p.substring(p.lastIndexOf("/") + 1) || "/").join(", ")
             font.family: "Inter"
-            font.pixelSize: 11
+            font.pixelSize: Theme.fontSmall
             color: Theme.textSecondary
         }
         Rectangle {
@@ -3421,7 +3421,7 @@ Item {
             anchors.verticalCenter: parent.verticalCenter
             height: 24
             visible: root.picking && root.pick.mode === "save"
-            radius: 12
+            radius: height / 2
             color: Qt.alpha(Theme.textPrimary, 0.05)
             border.width: 1
             border.color: pickName.activeFocus ? Qt.alpha(Theme.accentColor, 0.6) : Theme.dividerColor
@@ -3435,7 +3435,7 @@ Item {
                 clip: true
                 selectByMouse: true
                 font.family: "Inter"
-                font.pixelSize: 11
+                font.pixelSize: Theme.fontSmall
                 color: Theme.textPrimary
                 selectionColor: Qt.alpha(Theme.accentColor, 0.45)
                 selectedTextColor: Theme.textPrimary
@@ -3483,7 +3483,7 @@ Item {
                     readonly property bool on: root.suggestIndex === sugg.index
                     width: suggestCol.width
                     height: 28
-                    radius: 6
+                    radius: Theme.radiusSmall
                     color: sugg.on ? Theme.selectedFill
                                    : Qt.alpha(Theme.textPrimary, suggMa.containsMouse ? 0.06 : 0)
 
@@ -3509,7 +3509,7 @@ Item {
                               + (sugg.modelData.isDir ? "/" : "")
                         elide: Text.ElideMiddle
                         font.family: "Inter"
-                        font.pixelSize: 12
+                        font.pixelSize: Theme.fontBody
                         color: sugg.on ? Theme.textPrimary : Theme.textSecondary
                     }
                     MouseArea {
@@ -3544,7 +3544,7 @@ Item {
                 text: I18n.tr("explorer.pathHint")
                 elide: Text.ElideRight
                 font.family: "Inter"
-                font.pixelSize: 10
+                font.pixelSize: Theme.fontLabel
                 color: Theme.textDim
             }
         }
@@ -3583,7 +3583,7 @@ Item {
                     : root.notice
                 elide: Text.ElideMiddle
                 font.family: "Inter"
-                font.pixelSize: 12
+                font.pixelSize: Theme.fontBody
                 font.weight: Font.Medium
                 color: root.error !== "" ? Theme.colorDanger : Theme.textPrimary
             }
@@ -3741,7 +3741,7 @@ Item {
                         text: menuItem.armed ? menuItem.modelData.confirm : (menuItem.modelData.label || "")
                         elide: Text.ElideRight
                         font.family: "Inter"
-                        font.pixelSize: 12
+                        font.pixelSize: Theme.fontBody
                         font.weight: menuItem.armed ? Font.DemiBold : Font.Medium
                         color: menuItem.danger ? Theme.colorDanger : Theme.textPrimary
                     }
@@ -3790,7 +3790,7 @@ Item {
                         text: propRow.modelData.label
                         elide: Text.ElideRight
                         font.family: "Inter"
-                        font.pixelSize: 10
+                        font.pixelSize: Theme.fontLabel
                         color: Theme.textDim
                     }
                     Text {
@@ -3803,7 +3803,7 @@ Item {
                         // Un chemin garde son début et son nom.
                         elide: propRow.copies ? Text.ElideMiddle : Text.ElideRight
                         font.family: "Inter"
-                        font.pixelSize: 11
+                        font.pixelSize: Theme.fontSmall
                         color: propRow.copies && propMa.containsMouse ? Theme.accentColor : Theme.textSecondary
                     }
                     Accessible.role: propRow.copies ? Accessible.Button : Accessible.StaticText
@@ -3856,7 +3856,7 @@ Item {
             clip: true
             selectByMouse: true
             font.family: "Inter"
-            font.pixelSize: 12
+            font.pixelSize: Theme.fontBody
             color: Theme.textPrimary
             selectionColor: Qt.alpha(Theme.accentColor, 0.45)
             selectedTextColor: Theme.textPrimary

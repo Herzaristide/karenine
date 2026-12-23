@@ -20,7 +20,7 @@ Rectangle {
         x: sw.checked ? sw.width - width - 3 : 3
         width: 16
         height: 16
-        radius: 8
+        radius: height / 2
         color: sw.checked ? Theme.bgDeep : Theme.textPrimary
         Behavior on x { SpringAnimation { spring: 6; damping: 0.4; epsilon: 0.2 } }
         Behavior on color { ColorAnimation { duration: 200 } }

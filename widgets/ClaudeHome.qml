@@ -104,7 +104,7 @@ Item {
                 Layout.topMargin: 12
                 text: I18n.tr("claude.home.in")
                 font.family: "Inter"
-                font.pixelSize: 10
+                font.pixelSize: Theme.fontLabel
                 font.weight: Font.DemiBold
                 font.letterSpacing: 0.8
                 font.capitalization: Font.AllUppercase
@@ -138,7 +138,7 @@ Item {
                 visible: home.cwd !== ""
                 text: I18n.tr("claude.home.terminal") + "  ›_"
                 font.family: "Inter"
-                font.pixelSize: 12
+                font.pixelSize: Theme.fontBody
                 color: termMa.containsMouse ? Theme.accentColor : Theme.textSecondary
                 MouseArea {
                     id: termMa
@@ -160,7 +160,7 @@ Item {
                 visible: home.recent.length > 0
                 text: I18n.tr("claude.home.recent")
                 font.family: "Inter"
-                font.pixelSize: 10
+                font.pixelSize: Theme.fontLabel
                 font.weight: Font.DemiBold
                 font.letterSpacing: 0.8
                 font.capitalization: Font.AllUppercase
@@ -204,7 +204,7 @@ Item {
                                 text: recentRow.modelData.title || recentRow.modelData.project || "—"
                                 elide: Text.ElideRight
                                 font.family: "Inter"
-                                font.pixelSize: 12
+                                font.pixelSize: Theme.fontBody
                                 color: Theme.textPrimary
                             }
                             Text {
@@ -214,7 +214,7 @@ Item {
                                       .filter(x => x !== "").join(" · ")
                                 elide: Text.ElideRight
                                 font.family: "Inter"
-                                font.pixelSize: 10
+                                font.pixelSize: Theme.fontLabel
                                 color: Theme.textDim
                             }
                         }
@@ -260,7 +260,7 @@ Item {
 
         implicitWidth: chipText.implicitWidth + 22
         implicitHeight: 28
-        radius: 14
+        radius: height / 2
         color: chip.active ? Theme.selectedFill : chipMa.containsMouse ? Theme.hoverOverlay : Theme.bgElevated
         border.width: chip.active ? 1 : 0
         border.color: Qt.alpha(Theme.accentColor, 0.6)
@@ -271,7 +271,7 @@ Item {
             anchors.centerIn: parent
             text: chip.label
             font.family: "Inter"
-            font.pixelSize: 12
+            font.pixelSize: Theme.fontBody
             font.weight: chip.active ? Font.DemiBold : Font.Normal
             color: chip.active ? Theme.accentColor : chip.dim ? Theme.textSecondary : Theme.textPrimary
         }

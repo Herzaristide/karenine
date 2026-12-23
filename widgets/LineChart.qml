@@ -59,7 +59,7 @@ Item {
         visible: chart.finite.length > 1
         text: chart.format(chart.hi)
         font.family: "Inter"
-        font.pixelSize: 10
+        font.pixelSize: Theme.fontLabel
         color: Theme.textDim
     }
     Text {
@@ -70,7 +70,7 @@ Item {
         visible: chart.finite.length > 1
         text: chart.format(chart.lo)
         font.family: "Inter"
-        font.pixelSize: 10
+        font.pixelSize: Theme.fontLabel
         color: Theme.textDim
     }
 
@@ -170,7 +170,7 @@ Item {
         visible: chart.axisH > 0
         text: chart.leftLabel
         font.family: "Inter"
-        font.pixelSize: 10
+        font.pixelSize: Theme.fontLabel
         color: Theme.textDim
     }
     Text {
@@ -179,7 +179,7 @@ Item {
         visible: chart.axisH > 0
         text: chart.rightLabel
         font.family: "Inter"
-        font.pixelSize: 10
+        font.pixelSize: Theme.fontLabel
         color: Theme.textDim
     }
 }

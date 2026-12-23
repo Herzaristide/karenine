@@ -55,7 +55,7 @@ Item {
                       : view.recorder.take === null ? ""
                       : Recorder.clock(view.recorder.position)
                 font.family: "Inter"
-                font.pixelSize: 11
+                font.pixelSize: Theme.fontSmall
                 font.weight: Font.DemiBold
                 font.features: { "tnum": 1 }
                 color: view.on ? Theme.colorDanger : view.recorder.playing ? Theme.textPrimary : Theme.textSecondary
@@ -66,7 +66,7 @@ Item {
                       ? (Recorder.audio && Recorder.audio.mode === "mix" ? I18n.tr("record.mix") : I18n.tr("record.mic"))
                       : view.recorder.take === null ? "" : Recorder.clock(view.recorder.duration)
                 font.family: "Inter"
-                font.pixelSize: 11
+                font.pixelSize: Theme.fontSmall
                 font.features: { "tnum": 1 }
                 color: view.on ? Theme.colorDanger : Theme.textDim
             }

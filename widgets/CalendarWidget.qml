@@ -304,7 +304,7 @@ Item {
             horizontalAlignment: Text.AlignHCenter
             text: I18n.tr("agenda.connectTitle")
             font.family: "Inter"
-            font.pixelSize: 14
+            font.pixelSize: Theme.fontTitle
             font.weight: Font.DemiBold
             color: Theme.textPrimary
             wrapMode: Text.Wrap
@@ -342,15 +342,15 @@ Item {
             }
             elide: Text.ElideRight
             font.family: "Inter"
-            font.pixelSize: 14
+            font.pixelSize: Theme.fontTitle
             font.weight: Font.DemiBold
             color: Theme.textPrimary
         }
 
         GlassButton { implicitWidth: 26; implicitHeight: 26; fontSize: 15; text: "+"; onClicked: root.create() }
-        GlassButton { visible: !root.tasksView; implicitWidth: 26; implicitHeight: 26; fontSize: 13; text: "‹"; onClicked: root.step(-1) }
-        GlassButton { visible: !root.tasksView; implicitWidth: 26; implicitHeight: 26; fontSize: 13; text: "›"; onClicked: root.step(1) }
-        GlassButton { visible: !root.tasksView; implicitHeight: 26; fontSize: 11; text: I18n.tr("agenda.today"); onClicked: root.goToday() }
+        GlassButton { visible: !root.tasksView; implicitWidth: 26; implicitHeight: 26; fontSize: Theme.fontTitle; text: "‹"; onClicked: root.step(-1) }
+        GlassButton { visible: !root.tasksView; implicitWidth: 26; implicitHeight: 26; fontSize: Theme.fontTitle; text: "›"; onClicked: root.step(1) }
+        GlassButton { visible: !root.tasksView; implicitHeight: 26; fontSize: Theme.fontSmall; text: I18n.tr("agenda.today"); onClicked: root.goToday() }
     }
 
     // Les modes, puis ce qui se passe : la lecture, ou ce qui a échoué.
@@ -383,7 +383,7 @@ Item {
                         id: mode
                         required property var modelData
                         readonly property bool active: root.view === mode.modelData.v
-                        width: modeText.implicitWidth + 22
+                        width: modeText.implicitWidth + 16
                         height: 24
                         radius: Theme.radiusSmall
                         color: mode.active ? Theme.bgDeep : modeMa.containsMouse ? Theme.hoverOverlay : "transparent"
@@ -393,7 +393,7 @@ Item {
                             anchors.centerIn: parent
                             text: I18n.tr(mode.modelData.k)
                             font.family: "Inter"
-                            font.pixelSize: 12
+                            font.pixelSize: Theme.fontBody
                             font.weight: Font.Medium
                             color: mode.active ? Theme.textPrimary : Theme.textSecondary
                         }
@@ -416,7 +416,7 @@ Item {
                 : Agenda.loading ? I18n.tr("common.loading")
                 : ""
             font.family: "Inter"
-            font.pixelSize: 10
+            font.pixelSize: Theme.fontLabel
             color: Agenda.error !== "" || Agenda.tasksError !== "" ? Theme.colorDanger : Theme.textDim
             elide: Text.ElideRight
         }
@@ -432,7 +432,7 @@ Item {
         anchors.right: parent.right
         anchors.bottom: parent.bottom
 
-        readonly property int gutter: 44
+        readonly property int gutter: 50
         readonly property real colW: (weekPane.width - weekPane.gutter) / root.count
         // Douze heures (8 h – 20 h à l'ouverture) remplissent la hauteur ;
         // sur un panneau très bas, une heure garde 28 px et la vue en montre
@@ -507,7 +507,7 @@ Item {
                         anchors.horizontalCenter: parent.horizontalCenter
                         text: I18n.locale.toString(head.modelData, "ddd")
                         font.family: "Inter"
-                        font.pixelSize: 10
+                        font.pixelSize: Theme.fontLabel
                         color: head.isToday ? Theme.glow(0) : Theme.textDim
                     }
                     Rectangle {
@@ -516,7 +516,7 @@ Item {
                         anchors.bottomMargin: 2
                         width: 24
                         height: 24
-                        radius: 12
+                        radius: height / 2
                         color: head.isToday ? Theme.glow(0) : "transparent"
 
                         // Le jour choisi au clavier.
@@ -535,7 +535,7 @@ Item {
                             anchors.centerIn: parent
                             text: head.modelData.getDate()
                             font.family: "Inter"
-                            font.pixelSize: 13
+                            font.pixelSize: Theme.fontTitle
                             font.weight: head.isToday ? Font.DemiBold : Font.Normal
                             color: head.isToday ? Theme.bgDeep : Theme.textPrimary
                         }
@@ -558,7 +558,7 @@ Item {
                 horizontalAlignment: Text.AlignRight
                 text: I18n.tr("agenda.allDay")
                 font.family: "Inter"
-                font.pixelSize: 9
+                font.pixelSize: Theme.fontLabel
                 color: Theme.textDim
                 elide: Text.ElideRight
             }
@@ -669,7 +669,7 @@ Item {
                                 anchors.verticalCenter: parent.verticalCenter
                                 text: band.modelData.title || I18n.tr("agenda.untitled")
                                 font.family: "Inter"
-                                font.pixelSize: 10
+                                font.pixelSize: Theme.fontLabel
                                 font.weight: band.task ? Font.Normal : Font.Medium
                                 font.strikeout: band.task && band.modelData.done
                                 color: !band.task ? "white"
@@ -686,7 +686,7 @@ Item {
                         verticalAlignment: Text.AlignVCenter
                         text: I18n.tr("agenda.more", { n: bandCol.items.length - bandCol.shown })
                         font.family: "Inter"
-                        font.pixelSize: 10
+                        font.pixelSize: Theme.fontLabel
                         font.weight: Font.Medium
                         color: Theme.textSecondary
                     }
@@ -758,7 +758,7 @@ Item {
                             horizontalAlignment: Text.AlignRight
                             text: I18n.locale.toString(new Date(2000, 0, 1, hourLine.index), "HH:mm")
                             font.family: "Inter"
-                            font.pixelSize: 9
+                            font.pixelSize: Theme.fontLabel
                             font.features: { "tnum": 1 }
                             color: Theme.textDim
                         }
@@ -826,7 +826,7 @@ Item {
                                 z: block.dx !== 0 || block.dy !== 0 || block.dh !== 0 ? 10 : 0
                                 opacity: block.dx !== 0 || block.dy !== 0 ? 0.85 : 1
                                 transform: Translate { x: block.dx; y: block.dy }
-                                radius: 4
+                                radius: Theme.radiusTiny
                                 clip: true
                                 color: Qt.alpha(block.tint, 0.85)
                                 border.color: Qt.alpha(Theme.bgDeep, 0.6)
@@ -841,7 +841,7 @@ Item {
                                         width: parent.width
                                         text: block.e.title || I18n.tr("agenda.untitled")
                                         font.family: "Inter"
-                                        font.pixelSize: 10
+                                        font.pixelSize: Theme.fontLabel
                                         font.weight: Font.Medium
                                         color: "white"
                                         elide: Text.ElideRight
@@ -855,7 +855,7 @@ Item {
                                                  : s + " – " + root.time(block.e.endDate);
                                         }
                                         font.family: "Inter"
-                                        font.pixelSize: 9
+                                        font.pixelSize: Theme.fontLabel
                                         font.features: { "tnum": 1 }
                                         color: Qt.alpha("white", 0.85)
                                         elide: Text.ElideRight
@@ -865,7 +865,7 @@ Item {
                                         visible: block.height >= 42 && block.e.location !== ""
                                         text: block.e.location.replace(/\n/g, ", ")
                                         font.family: "Inter"
-                                        font.pixelSize: 9
+                                        font.pixelSize: Theme.fontLabel
                                         color: Qt.alpha("white", 0.75)
                                         elide: Text.ElideRight
                                     }
@@ -963,7 +963,7 @@ Item {
                                 anchors.verticalCenter: parent.verticalCenter
                                 width: 8
                                 height: 8
-                                radius: 4
+                                radius: height / 2
                                 color: Theme.colorDanger
                             }
                         }
@@ -1001,7 +1001,7 @@ Item {
                         y: edgeChip.up ? 4 : edge.height - height - 4
                         width: edgeChipText.implicitWidth + 14
                         height: 18
-                        radius: 9
+                        radius: height / 2
                         color: edgeChipMa.containsMouse ? Theme.bgElevated : Qt.alpha(Theme.bgElevated, 0.92)
                         border.width: 1
                         border.color: Theme.dividerColor
@@ -1011,7 +1011,7 @@ Item {
                             anchors.centerIn: parent
                             text: (edgeChip.up ? "▴ " : "▾ ") + edgeChip.hidden.length
                             font.family: "Inter"
-                            font.pixelSize: 10
+                            font.pixelSize: Theme.fontLabel
                             font.weight: Font.Medium
                             font.features: { "tnum": 1 }
                             color: Theme.textSecondary
@@ -1068,7 +1068,7 @@ Item {
                     horizontalAlignment: Text.AlignHCenter
                     text: I18n.locale.toString(monthPane.days[index], "ddd")
                     font.family: "Inter"
-                    font.pixelSize: 10
+                    font.pixelSize: Theme.fontLabel
                     color: Theme.textDim
                 }
             }
@@ -1129,13 +1129,13 @@ Item {
                         y: 3
                         width: 20
                         height: 20
-                        radius: 10
+                        radius: height / 2
                         color: cell.isToday ? Theme.glow(0) : "transparent"
                         Text {
                             anchors.centerIn: parent
                             text: cell.modelData.getDate()
                             font.family: "Inter"
-                            font.pixelSize: 11
+                            font.pixelSize: Theme.fontSmall
                             font.weight: cell.isToday ? Font.DemiBold : Font.Normal
                             color: cell.isToday ? Theme.bgDeep : cell.inMonth ? Theme.textPrimary : Theme.textInactive
                         }
@@ -1201,7 +1201,7 @@ Item {
                                     text: (!entry.task && !entry.band ? root.time(entry.modelData.startDate) + " " : "")
                                           + (entry.modelData.title || I18n.tr("agenda.untitled"))
                                     font.family: "Inter"
-                                    font.pixelSize: 10
+                                    font.pixelSize: Theme.fontLabel
                                     font.weight: entry.band ? Font.Medium : Font.Normal
                                     font.strikeout: entry.task && entry.modelData.done === true
                                     color: entry.band ? "white"
@@ -1218,7 +1218,7 @@ Item {
                             verticalAlignment: Text.AlignVCenter
                             text: I18n.tr("agenda.more", { n: cell.items.length - cell.shown })
                             font.family: "Inter"
-                            font.pixelSize: 10
+                            font.pixelSize: Theme.fontLabel
                             font.weight: Font.Medium
                             color: Theme.textSecondary
                         }

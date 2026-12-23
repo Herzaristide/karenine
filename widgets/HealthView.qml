@@ -168,7 +168,7 @@ Flickable {
                     visible: tile.unit !== "" && tile.value !== "—"
                     text: tile.unit
                     font.family: "Inter"
-                    font.pixelSize: 12
+                    font.pixelSize: Theme.fontBody
                     color: Theme.textSecondary
                 }
             }
@@ -177,7 +177,7 @@ Flickable {
                 visible: text !== ""
                 text: tile.detail
                 font.family: "Inter"
-                font.pixelSize: 11
+                font.pixelSize: Theme.fontSmall
                 color: Theme.textDim
                 elide: Text.ElideRight
             }
@@ -234,7 +234,7 @@ Flickable {
                         Layout.fillWidth: true
                         text: line.what
                         font.family: "Inter"
-                        font.pixelSize: 12
+                        font.pixelSize: Theme.fontBody
                         font.weight: Font.Medium
                         color: Theme.textPrimary
                         elide: Text.ElideRight
@@ -243,7 +243,7 @@ Flickable {
                         visible: line.tag !== ""
                         text: line.tag
                         font.family: "Inter"
-                        font.pixelSize: 11
+                        font.pixelSize: Theme.fontSmall
                         color: Theme.accentColor
                     }
                 }
@@ -251,7 +251,7 @@ Flickable {
                     Layout.fillWidth: true
                     text: [line.when, line.extra].filter(t => t !== "").join(" · ")
                     font.family: "Inter"
-                    font.pixelSize: 11
+                    font.pixelSize: Theme.fontSmall
                     color: Theme.textSecondary
                     elide: Text.ElideRight
                 }
@@ -260,7 +260,7 @@ Flickable {
                 visible: line.clickable
                 text: "›"
                 font.family: "Inter"
-                font.pixelSize: 13
+                font.pixelSize: Theme.fontTitle
                 color: Theme.textDim
             }
         }
@@ -275,7 +275,7 @@ Flickable {
                 Layout.preferredWidth: 96
                 text: line.when
                 font.family: "Inter"
-                font.pixelSize: 11
+                font.pixelSize: Theme.fontSmall
                 color: Theme.textDim
                 elide: Text.ElideRight
             }
@@ -283,7 +283,7 @@ Flickable {
                 Layout.fillWidth: true
                 text: line.what
                 font.family: "Inter"
-                font.pixelSize: 12
+                font.pixelSize: Theme.fontBody
                 font.weight: Font.Medium
                 color: Theme.textPrimary
                 elide: Text.ElideRight
@@ -291,14 +291,14 @@ Flickable {
             Text {
                 text: line.extra
                 font.family: "Inter"
-                font.pixelSize: 11
+                font.pixelSize: Theme.fontSmall
                 color: Theme.textSecondary
             }
             Text {
                 visible: line.clickable
                 text: "›"
                 font.family: "Inter"
-                font.pixelSize: 13
+                font.pixelSize: Theme.fontTitle
                 color: Theme.textDim
             }
         }
@@ -330,7 +330,7 @@ Flickable {
             Layout.preferredWidth: 104
             text: part.label
             font.family: "Inter"
-            font.pixelSize: 11
+            font.pixelSize: Theme.fontSmall
             color: Theme.textSecondary
             elide: Text.ElideRight
         }
@@ -364,7 +364,7 @@ Flickable {
             horizontalAlignment: Text.AlignRight
             text: root.num(part.value)
             font.family: "Inter"
-            font.pixelSize: 11
+            font.pixelSize: Theme.fontSmall
             font.weight: part.inTarget ? Font.Normal : Font.DemiBold
             color: part.inTarget ? Theme.textSecondary : Theme.textPrimary
         }
@@ -405,7 +405,7 @@ Flickable {
                 Text {
                     text: Garmin.loading ? I18n.tr("health.loading") : root.ago()
                     font.family: "Inter"
-                    font.pixelSize: 11
+                    font.pixelSize: Theme.fontSmall
                     color: Theme.textDim
                 }
                 GlassButton {
@@ -420,7 +420,7 @@ Flickable {
                 visible: Garmin.connected && Garmin.error !== ""
                 text: Garmin.error
                 font.family: "Inter"
-                font.pixelSize: 11
+                font.pixelSize: Theme.fontSmall
                 color: Theme.colorDanger
                 wrapMode: Text.Wrap
             }
@@ -542,7 +542,7 @@ Flickable {
                                 visible: wbar.amount > 0
                                 text: root.num(wbar.amount, wbar.amount < 10 ? 1 : 0)
                                 font.family: "Inter"
-                                font.pixelSize: 10
+                                font.pixelSize: Theme.fontLabel
                                 color: wbar.current ? Theme.textPrimary : Theme.textSecondary
                             }
                             Rectangle {
@@ -565,7 +565,7 @@ Flickable {
                                     return p.length === 3 ? +p[2] + "/" + +p[1] : "";
                                 }
                                 font.family: "Inter"
-                                font.pixelSize: 10
+                                font.pixelSize: Theme.fontLabel
                                 color: Theme.textDim
                             }
                         }
@@ -614,7 +614,7 @@ Flickable {
                     visible: balanceBox.b && balanceBox.b.feedback
                     text: balanceBox.b ? root.word("health.feedback", balanceBox.b.feedback) : ""
                     font.family: "Inter"
-                    font.pixelSize: 11
+                    font.pixelSize: Theme.fontSmall
                     color: Theme.textDim
                     wrapMode: Text.Wrap
                 }
@@ -708,7 +708,7 @@ Flickable {
                                     return p.length === 3 ? String(+p[2]) : "";
                                 }
                                 font.family: "Inter"
-                                font.pixelSize: 10
+                                font.pixelSize: Theme.fontLabel
                                 color: Theme.textDim
                             }
                         }
@@ -725,7 +725,7 @@ Flickable {
                 visible: errs.length > 0
                 text: I18n.tr("health.partial", { list: errs.map(k => root.word("health.section", k)).join(", ") })
                 font.family: "Inter"
-                font.pixelSize: 10
+                font.pixelSize: Theme.fontLabel
                 color: Theme.textDim
                 wrapMode: Text.Wrap
             }

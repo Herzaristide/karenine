@@ -212,7 +212,7 @@ I18n.tr("stats.load", { n: s.load1.toLocaleString(I18n.locale, "f", 2) })].filte
         property string confirm
         property bool armed: false
         implicitHeight: hwPanel.pickerH
-        fontSize: 11
+        fontSize: Theme.fontSmall
         text: pa.armed ? pa.confirm : ""
         danger: pa.armed
         onActiveFocusChanged: if (!activeFocus) pa.armed = false
@@ -374,7 +374,7 @@ I18n.tr("stats.load", { n: s.load1.toLocaleString(I18n.locale, "f", 2) })].filte
         text: hwPanel.machineStatus
         elide: Text.ElideRight
         font.family: "Inter"
-        font.pixelSize: 11
+        font.pixelSize: Theme.fontSmall
         font.weight: Font.Medium
         font.features: { "tnum": 1 }
         color: hwPanel.notice === "" && hwPanel.server && hwPanel.server.error ? Theme.colorDanger : Theme.textDim
@@ -391,7 +391,7 @@ I18n.tr("stats.load", { n: s.load1.toLocaleString(I18n.locale, "f", 2) })].filte
 
         GlassButton {
             implicitHeight: hwPanel.pickerH
-            fontSize: 11
+            fontSize: Theme.fontSmall
             icon: Qt.resolvedUrl("../assets/icons/terminal.svg")
             // Aussi quand ssh échoue : on y tape la phrase de passe.
             visible: hwPanel.server !== null && hwPanel.server.online === true
@@ -411,7 +411,7 @@ I18n.tr("stats.load", { n: s.load1.toLocaleString(I18n.locale, "f", 2) })].filte
         }
         GlassButton {
             implicitHeight: hwPanel.pickerH
-            fontSize: 11
+            fontSize: Theme.fontSmall
             icon: Qt.resolvedUrl("../assets/icons/power.svg")
             accent: true
             visible: hwPanel.server !== null && hwPanel.server.online === false

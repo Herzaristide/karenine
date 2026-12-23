@@ -113,14 +113,14 @@ Rectangle {
             Text {
                 text: card.glyph
                 font.family: card.mono
-                font.pixelSize: 12
+                font.pixelSize: Theme.fontBody
                 font.weight: Font.Bold
                 color: Theme.accentColor
             }
             Text {
                 text: card.tool
                 font.family: card.mono
-                font.pixelSize: 11
+                font.pixelSize: Theme.fontSmall
                 font.weight: Font.DemiBold
                 font.features: { "liga": 0, "calt": 0 }
                 color: card.failed ? Theme.colorDanger : Theme.textPrimary
@@ -130,7 +130,7 @@ Rectangle {
                 text: card.it.summary || ""
                 elide: Text.ElideMiddle
                 font.family: card.mono
-                font.pixelSize: 11
+                font.pixelSize: Theme.fontSmall
                 font.features: { "liga": 0, "calt": 0 }
                 color: Theme.textSecondary
             }
@@ -138,7 +138,7 @@ Rectangle {
                 visible: card.isEdit
                 text: "+" + card.added + " −" + card.removed
                 font.family: card.mono
-                font.pixelSize: 10
+                font.pixelSize: Theme.fontLabel
                 color: Theme.textDim
             }
             Row {
@@ -163,7 +163,7 @@ Rectangle {
                         : card.failed ? I18n.tr("claude.cmd.failed")
                         : "✓ " + I18n.tr("claude.cmd.done")
                     font.family: card.mono
-                    font.pixelSize: 10
+                    font.pixelSize: Theme.fontLabel
                     font.weight: Font.DemiBold
                     color: card.running ? Theme.colorCyan : card.failed ? Theme.colorDanger : Theme.colorSuccess
                 }
@@ -206,7 +206,7 @@ Rectangle {
                 anchors.verticalCenter: parent.verticalCenter
                 text: I18n.tr("claude.pane.openAgent") + "  →"
                 font.family: "Inter"
-                font.pixelSize: 12
+                font.pixelSize: Theme.fontBody
                 font.weight: Font.Medium
                 color: agentMa.containsMouse ? Theme.accentColor : Theme.textSecondary
                 MouseArea {
@@ -293,7 +293,7 @@ Rectangle {
                         text: (modelData.sign === "@" ? "" : modelData.sign + " ") + modelData.text
                         wrapMode: Text.WrapAnywhere
                         font.family: card.mono
-                        font.pixelSize: 11
+                        font.pixelSize: Theme.fontSmall
                         font.features: { "liga": 0, "calt": 0 }
                         color: modelData.sign === "+" ? Theme.colorSuccess
                              : modelData.sign === "-" ? Theme.colorDanger : Theme.textDim
@@ -309,7 +309,7 @@ Rectangle {
                 text: visible ? sec.lines.slice(0, sec.shownCount).map(l => l.text).join("\n") : ""
                 wrapMode: TextEdit.WrapAnywhere
                 font.family: card.mono
-                font.pixelSize: 11
+                font.pixelSize: Theme.fontSmall
                 font.features: { "liga": 0, "calt": 0 }
                 color: sec.tone
                 selectionColor: Qt.alpha(Theme.accentColor, 0.45)
@@ -324,7 +324,7 @@ Rectangle {
                     text: sec.expanded ? I18n.tr("claude.cmd.less")
                                        : I18n.tr("claude.cmd.more", { n: sec.lines.length })
                     font.family: "Inter"
-                    font.pixelSize: 11
+                    font.pixelSize: Theme.fontSmall
                     font.weight: Font.Medium
                     color: secMoreMa.containsMouse ? Theme.accentColor : Theme.textSecondary
                     MouseArea {
@@ -344,7 +344,7 @@ Rectangle {
                              || (sec.expanded && !sec.showAll && sec.lines.length > sec.maxLines)
                     text: I18n.tr("claude.chat.fullOutput")
                     font.family: "Inter"
-                    font.pixelSize: 11
+                    font.pixelSize: Theme.fontSmall
                     font.weight: Font.Medium
                     color: secFullMa.containsMouse ? Theme.accentColor : Theme.textSecondary
                     MouseArea {

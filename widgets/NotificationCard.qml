@@ -94,7 +94,7 @@ Rectangle {
                     text: card.header
                     elide: Text.ElideRight
                     font.family: "Inter"
-                    font.pixelSize: 10
+                    font.pixelSize: Theme.fontLabel
                     color: Theme.textDim
                 }
 
@@ -122,7 +122,7 @@ Rectangle {
                 maximumLineCount: 2
                 elide: Text.ElideRight
                 font.family: "Inter"
-                font.pixelSize: 12
+                font.pixelSize: Theme.fontBody
                 font.weight: Font.DemiBold
                 color: Theme.textPrimary
             }
@@ -138,7 +138,7 @@ Rectangle {
                 maximumLineCount: 6
                 elide: Text.ElideRight
                 font.family: "Inter"
-                font.pixelSize: 11
+                font.pixelSize: Theme.fontSmall
                 color: Theme.textSecondary
                 linkColor: Theme.glow(0.05)
                 onLinkActivated: (link) => Qt.openUrlExternally(link)
@@ -157,7 +157,7 @@ Rectangle {
                     GlassButton {
                         required property var modelData
                         implicitHeight: 24
-                        fontSize: 10
+                        fontSize: Theme.fontLabel
                         text: modelData.text
                         onClicked: Notifications.invoke(card.notification, modelData)
                     }
@@ -184,7 +184,7 @@ Rectangle {
                     anchors.rightMargin: 12
                     clip: true
                     font.family: "Inter"
-                    font.pixelSize: 11
+                    font.pixelSize: Theme.fontSmall
                     color: Theme.textPrimary
                     selectByMouse: true
                     onAccepted: {

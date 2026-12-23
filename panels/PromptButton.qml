@@ -35,7 +35,7 @@ Rectangle {
         anchors.centerIn: parent
         text: btn.label
         font.family: "Inter"
-        font.pixelSize: 12
+        font.pixelSize: Theme.fontBody
         font.weight: Font.Medium
         color: btn.primary || btn.danger ? Theme.bgDeep : Theme.textPrimary
     }

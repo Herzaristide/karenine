@@ -39,7 +39,7 @@ ColumnLayout {
             anchors.rightMargin: 10
             verticalAlignment: TextInput.AlignVCenter
             font.family: "Inter"
-            font.pixelSize: 12
+            font.pixelSize: Theme.fontBody
             color: Theme.textPrimary
             echoMode: field.secret ? TextInput.Password : TextInput.Normal
             selectByMouse: true
@@ -54,7 +54,7 @@ ColumnLayout {
             visible: input.text === ""
             text: field.placeholder
             font.family: "Inter"
-            font.pixelSize: 12
+            font.pixelSize: Theme.fontBody
             color: Theme.placeholderColor
             elide: Text.ElideRight
         }
@@ -91,7 +91,7 @@ ColumnLayout {
         visible: account.asking
         text: I18n.tr("garmin.hint")
         font.family: "Inter"
-        font.pixelSize: 11
+        font.pixelSize: Theme.fontSmall
         color: Theme.textSecondary
         wrapMode: Text.Wrap
     }
@@ -132,7 +132,7 @@ ColumnLayout {
             Layout.fillWidth: true
             text: I18n.tr("garmin.busy")
             font.family: "Inter"
-            font.pixelSize: 12
+            font.pixelSize: Theme.fontBody
             color: Theme.textPrimary
         }
         GlassButton {
@@ -147,7 +147,7 @@ ColumnLayout {
         visible: Garmin.loginState === "mfa"
         text: I18n.tr("garmin.mfaHint")
         font.family: "Inter"
-        font.pixelSize: 11
+        font.pixelSize: Theme.fontSmall
         color: Theme.textSecondary
         wrapMode: Text.Wrap
     }
@@ -181,7 +181,7 @@ ColumnLayout {
             : Garmin.loginState === "error" ? Garmin.loginError
             : ""
         font.family: "Inter"
-        font.pixelSize: 11
+        font.pixelSize: Theme.fontSmall
         color: Theme.colorDanger
         wrapMode: Text.Wrap
     }

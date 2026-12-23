@@ -75,7 +75,7 @@ ColumnLayout {
                 text: root.doing
                 wrapMode: Text.Wrap
                 font.family: "Inter"
-                font.pixelSize: 12
+                font.pixelSize: Theme.fontBody
                 color: Theme.textSecondary
             }
         }
@@ -86,7 +86,7 @@ ColumnLayout {
         Layout.topMargin: Battery.present ? 6 : 0
         text: I18n.tr("settings.screen")
         font.family: "Inter"
-        font.pixelSize: 11
+        font.pixelSize: Theme.fontSmall
         font.weight: Font.DemiBold
         font.letterSpacing: 0.8
         font.capitalization: Font.AllUppercase

@@ -59,7 +59,7 @@ Rectangle {
             Rectangle {
                 implicitWidth: 8
                 implicitHeight: 8
-                radius: 4
+                radius: height / 2
                 color: Theme.accentColor
             }
             Text {
@@ -67,7 +67,7 @@ Rectangle {
                 text: ask.request.title
                 wrapMode: Text.Wrap
                 font.family: "Inter"
-                font.pixelSize: 13
+                font.pixelSize: Theme.fontTitle
                 font.weight: Font.DemiBold
                 color: Theme.textPrimary
             }
@@ -75,7 +75,7 @@ Rectangle {
                 visible: ask.count > 1
                 text: "1 / " + ask.count
                 font.family: "Inter"
-                font.pixelSize: 11
+                font.pixelSize: Theme.fontSmall
                 color: Theme.textDim
             }
         }
@@ -85,7 +85,7 @@ Rectangle {
             text: ask.request.text
             wrapMode: Text.Wrap
             font.family: "Inter"
-            font.pixelSize: 12
+            font.pixelSize: Theme.fontBody
             color: Theme.textSecondary
         }
         // La commande, le fichier et ce qui y change.
@@ -107,7 +107,7 @@ Rectangle {
                     text: ask.request.detail
                     wrapMode: Text.WrapAnywhere
                     font.family: "JetBrains Mono"
-                    font.pixelSize: 11
+                    font.pixelSize: Theme.fontSmall
                     color: Theme.colorCyan
                 }
             }
@@ -125,7 +125,7 @@ Rectangle {
                     text: question.modelData.label
                     wrapMode: Text.Wrap
                     font.family: "Inter"
-                    font.pixelSize: 12
+                    font.pixelSize: Theme.fontBody
                     font.weight: Font.Medium
                     color: Theme.textPrimary
                 }
@@ -151,7 +151,7 @@ Rectangle {
                                 text: option.modelData.label
                                 wrapMode: Text.Wrap
                                 font.family: "Inter"
-                                font.pixelSize: 12
+                                font.pixelSize: Theme.fontBody
                                 color: Theme.textPrimary
                             }
                             Text {
@@ -160,7 +160,7 @@ Rectangle {
                                 text: option.modelData.sub || ""
                                 wrapMode: Text.Wrap
                                 font.family: "Inter"
-                                font.pixelSize: 11
+                                font.pixelSize: Theme.fontSmall
                                 color: Theme.textDim
                             }
                         }
@@ -201,7 +201,7 @@ Rectangle {
                         anchors.centerIn: parent
                         text: askBtn.modelData.label
                         font.family: "Inter"
-                        font.pixelSize: 12
+                        font.pixelSize: Theme.fontBody
                         font.weight: Font.Medium
                         color: askBtn.modelData.primary ? Theme.selectedTextColor
                              : askBtn.modelData.danger ? Theme.colorDanger : Theme.textPrimary

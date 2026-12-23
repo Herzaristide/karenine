@@ -270,7 +270,7 @@ Item {
                 horizontalAlignment: Text.AlignHCenter
                 verticalAlignment: Text.AlignVCenter
                 font.family: "Inter"
-                font.pixelSize: 11
+                font.pixelSize: Theme.fontSmall
                 color: root.messageColor
                 Behavior on color { ColorAnimation { duration: 200 } }
             }

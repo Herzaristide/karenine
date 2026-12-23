@@ -50,7 +50,7 @@ ColumnLayout {
             anchors.rightMargin: 10
             verticalAlignment: TextInput.AlignVCenter
             font.family: "Inter"
-            font.pixelSize: 12
+            font.pixelSize: Theme.fontBody
             color: Theme.textPrimary
             echoMode: field.secret ? TextInput.Password : TextInput.Normal
             selectByMouse: true
@@ -65,7 +65,7 @@ ColumnLayout {
             visible: input.text === ""
             text: field.placeholder
             font.family: "Inter"
-            font.pixelSize: 12
+            font.pixelSize: Theme.fontBody
             color: Theme.placeholderColor
             elide: Text.ElideRight
         }
@@ -85,7 +85,7 @@ ColumnLayout {
         linkColor: Theme.glow(0)
         onLinkActivated: (link) => Qt.openUrlExternally(link)
         font.family: "Inter"
-        font.pixelSize: 11
+        font.pixelSize: Theme.fontSmall
         color: Theme.textSecondary
         wrapMode: Text.Wrap
     }
@@ -149,7 +149,7 @@ ColumnLayout {
             Layout.fillWidth: true
             text: I18n.tr("google.pending")
             font.family: "Inter"
-            font.pixelSize: 12
+            font.pixelSize: Theme.fontBody
             color: Theme.textPrimary
             wrapMode: Text.Wrap
         }
@@ -174,7 +174,7 @@ ColumnLayout {
             Layout.fillWidth: true
             text: Google.email
             font.family: "Inter"
-            font.pixelSize: 12
+            font.pixelSize: Theme.fontBody
             font.weight: Font.Medium
             color: Theme.textPrimary
             elide: Text.ElideRight
@@ -198,7 +198,7 @@ ColumnLayout {
             : Google.known && Google.configured && !Google.pending && !account.editing ? I18n.tr("google.hint")
             : ""
         font.family: "Inter"
-        font.pixelSize: 11
+        font.pixelSize: Theme.fontSmall
         color: Google.problem !== "" || Google.loginState === "error" || (Google.clientError !== "" && account.askClient)
                ? Theme.colorDanger : Theme.textDim
         wrapMode: Text.Wrap

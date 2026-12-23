@@ -1,5 +1,7 @@
 singleton Anna 1.0 Anna.qml
 singleton Theme 1.0 Theme.qml
+singleton Contrast 1.0 Contrast.qml
+singleton Tips 1.0 Tips.qml
 singleton Battery 1.0 Battery.qml
 singleton Fuzzy 1.0 Fuzzy.qml
 singleton Audio 1.0 Audio.qml
@@ -34,3 +36,4 @@ singleton World 1.0 World.qml
 singleton Tailscale 1.0 Tailscale.qml
 singleton Disks 1.0 Disks.qml
 singleton Shortcuts 1.0 Shortcuts.qml
+singleton Notation 1.0 Notation.qml

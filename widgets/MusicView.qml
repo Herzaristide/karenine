@@ -17,7 +17,7 @@ import "../services"
 //     A · C · E                      Bb   C     D       l'harmonie de ce qui
 //     (Dm)(G7)(C)                     ╰ C# F# B ╯       joue, la progression
 //     ━━━━━━━●────────────────────────────────          et les commandes ;
-//             ⟲    ⏮    ⏯    ⏭    ≡                     centré dans le reste
+//     1:12    ⟲    ⏮    ⏯    ⏭    ≡    3:40             centré dans le reste
 //
 //   ╭ ENREGISTRER ● ─────────────────── (●)(▶)(🎤) ╮
 //   │ ▂▅▇█▇▅▃▂▁▂▃▆█▇▆|▅▃▂    16:59           2:13 │   les commandes à

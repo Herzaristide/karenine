@@ -326,7 +326,7 @@ Item {
                 text: head.modelData.label.toUpperCase()
                 elide: Text.ElideRight
                 font.family: "Inter"
-                font.pixelSize: 10
+                font.pixelSize: Theme.fontLabel
                 font.weight: Font.DemiBold
                 font.letterSpacing: 1.4
                 color: Theme.textSecondary
@@ -483,7 +483,7 @@ Item {
                     text: disk.modelData.label.toUpperCase()
                     elide: Text.ElideRight
                     font.family: "Inter"
-                    font.pixelSize: 9
+                    font.pixelSize: Theme.fontLabel
                     font.weight: Font.DemiBold
                     font.letterSpacing: 1.1
                     color: Theme.textPrimary
@@ -502,7 +502,7 @@ Item {
                 text: disk.bottomText
                 elide: Text.ElideRight
                 font.family: "Inter"
-                font.pixelSize: 10
+                font.pixelSize: Theme.fontLabel
                 font.features: { "tnum": 1 }
                 color: disk.hovered && disk.failing ? Theme.colorDanger : Theme.textSecondary
             }
@@ -530,7 +530,7 @@ Item {
                     leftPadding: 2
                     text: "%"
                     font.family: "Inter Display"
-                    font.pixelSize: 11
+                    font.pixelSize: Theme.fontSmall
                     color: disk.tone
                 }
             }
@@ -612,7 +612,7 @@ Item {
                                 anchors.verticalCenter: parent.verticalCenter
                                 text: homeBtn.modelData.user.charAt(0).toUpperCase()
                                 font.family: "Inter"
-                                font.pixelSize: 10
+                                font.pixelSize: Theme.fontLabel
                                 font.weight: Font.DemiBold
                                 color: homeBtn.ink
                             }

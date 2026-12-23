@@ -331,7 +331,7 @@ Item {
                               + "<font color=\"" + Theme.textDim + "\">  ·  " + I18n.tr("lock.subtitle") + "</font>"
                         color: Theme.textPrimary
                         font.family: "Inter"
-                        font.pixelSize: 13
+                        font.pixelSize: Theme.fontTitle
                     }
 
                     PasswordField {
@@ -354,7 +354,7 @@ Item {
                         elide: Text.ElideRight
                         color: surface.messageIsError ? Theme.colorDanger : Theme.textDim
                         font.family: "Inter"
-                        font.pixelSize: 12
+                        font.pixelSize: Theme.fontBody
                         font.weight: surface.messageIsError ? Font.Medium : Font.Normal
                     }
                 }
@@ -382,7 +382,7 @@ Item {
                 Rectangle {
                     Layout.preferredWidth: 46
                     Layout.preferredHeight: 46
-                    radius: 10
+                    radius: Theme.radiusSmall
                     color: Theme.bgDeep
                     clip: true
 
@@ -414,7 +414,7 @@ Item {
                         text: surface.hasPlayer ? (surface.player.trackTitle || "—") : I18n.tr("player.nothingPlaying")
                         color: surface.hasPlayer ? Theme.textPrimary : Theme.textDim
                         font.family: "Inter"
-                        font.pixelSize: 14
+                        font.pixelSize: Theme.fontTitle
                         font.weight: Font.DemiBold
                         elide: Text.ElideRight
                     }
@@ -425,7 +425,7 @@ Item {
                         text: surface.hasPlayer ? (surface.player.trackArtist || "") : ""
                         color: Theme.textSecondary
                         font.family: "Inter"
-                        font.pixelSize: 12
+                        font.pixelSize: Theme.fontBody
                         elide: Text.ElideRight
                     }
                 }
@@ -605,7 +605,7 @@ Item {
     // (widgets/SectionTitle).
     component Caps: Text {
         font.family: "Inter"
-        font.pixelSize: 10
+        font.pixelSize: Theme.fontLabel
         font.weight: Font.DemiBold
         font.letterSpacing: 1.3
         font.capitalization: Font.AllUppercase
@@ -617,7 +617,7 @@ Item {
 
     component Small: Text {
         font.family: "Inter"
-        font.pixelSize: 11
+        font.pixelSize: Theme.fontSmall
         font.features: { "tnum": 1 }
         color: Theme.textDim
     }
@@ -676,7 +676,7 @@ Item {
             Small {
                 visible: text.length > 0
                 text: readout.note
-                font.pixelSize: 10
+                font.pixelSize: Theme.fontLabel
             }
         }
 
@@ -697,7 +697,7 @@ Item {
                 text: readout.unit
                 color: readout.tone
                 font.family: "Inter"
-                font.pixelSize: 12
+                font.pixelSize: Theme.fontBody
                 font.weight: Font.Medium
                 font.features: { "tnum": 1 }
             }

@@ -76,7 +76,7 @@ Rectangle {
                 visible: text !== ""
                 text: card.source
                 font.family: "JetBrains Mono"
-                font.pixelSize: 10
+                font.pixelSize: Theme.fontLabel
                 color: Theme.textDim
                 Layout.maximumWidth: 180
                 elide: Text.ElideLeft
@@ -89,7 +89,7 @@ Rectangle {
             visible: text !== ""
             text: card.text
             font.family: "Inter"
-            font.pixelSize: 12
+            font.pixelSize: Theme.fontBody
             color: Theme.textSecondary
             wrapMode: Text.Wrap
         }
@@ -99,7 +99,7 @@ Rectangle {
             visible: text !== ""
             text: card.detail
             font.family: "JetBrains Mono"
-            font.pixelSize: 10
+            font.pixelSize: Theme.fontLabel
             color: Theme.textDim
             wrapMode: Text.WrapAnywhere
             maximumLineCount: 4
@@ -119,7 +119,7 @@ Rectangle {
             text: card.message
             color: card.messageIsError ? Theme.colorDanger : Theme.textDim
             font.family: "Inter"
-            font.pixelSize: 11
+            font.pixelSize: Theme.fontSmall
             wrapMode: Text.Wrap
         }
 

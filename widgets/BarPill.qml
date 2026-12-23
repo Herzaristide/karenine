@@ -11,7 +11,7 @@ import "../services"
 //  - le clic laisse un éclat bref, qui s'élargit et s'efface.
 //
 // `rest` garde l'aplat de survol au repos (un workspace occupé). Le contenu
-// se met dedans, centré par qui le pose.
+// se met dedans, centré par qui le pose. `tip` : son nom, en infobulle (Tips).
 Item {
     id: pill
 
@@ -20,6 +20,7 @@ Item {
     property real radius: Theme.radiusSmall
     property int acceptedButtons: Qt.LeftButton
     property bool interactive: true
+    property string tip: ""
     readonly property bool hovered: ma.containsMouse
     readonly property bool pressed: ma.pressed
     default property alias content: holder.data
@@ -80,7 +81,16 @@ Item {
         hoverEnabled: true
         acceptedButtons: pill.acceptedButtons
         cursorShape: Qt.PointingHandCursor
-        onPressed: rippleAnim.restart()
+        onPressed: {
+            Tips.dismiss();
+            rippleAnim.restart();
+        }
+        onContainsMouseChanged: {
+            if (ma.containsMouse && !pill.on)
+                Tips.enter(pill, pill.tip, "bar");
+            else
+                Tips.leave(pill);
+        }
         onClicked: (mouse) => pill.clicked(mouse.button)
     }
 }

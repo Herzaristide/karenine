@@ -206,7 +206,7 @@ Item {
     component Label: Text {
         Layout.preferredWidth: 70
         font.family: "Inter"
-        font.pixelSize: 12
+        font.pixelSize: Theme.fontBody
         color: Theme.textSecondary
     }
 
@@ -236,7 +236,7 @@ Item {
             verticalAlignment: TextInput.AlignVCenter
             clip: true
             font.family: "Inter"
-            font.pixelSize: 13
+            font.pixelSize: Theme.fontTitle
             color: Theme.textPrimary
             selectionColor: Qt.alpha(Theme.accentColor, 0.45)
             Component.onCompleted: input.text = field.text
@@ -274,7 +274,7 @@ Item {
             anchors.centerIn: parent
             text: btn.label
             font.family: "Inter"
-            font.pixelSize: 12
+            font.pixelSize: Theme.fontBody
             font.weight: Font.Medium
             color: btn.primary ? Theme.bgDeep : btn.danger ? Theme.colorDanger : Theme.textPrimary
         }
@@ -360,7 +360,7 @@ Item {
                         anchors.verticalCenter: parent.verticalCenter
                         width: 16
                         height: 16
-                        radius: 4
+                        radius: Theme.radiusTiny
                         color: root.allDay ? Theme.accentColor : "transparent"
                         border.width: root.allDay ? 0 : 1.5
                         border.color: Theme.textDim
@@ -368,7 +368,7 @@ Item {
                             anchors.centerIn: parent
                             visible: root.allDay
                             text: "✓"
-                            font.pixelSize: 11
+                            font.pixelSize: Theme.fontSmall
                             font.weight: Font.Bold
                             color: Theme.bgDeep
                         }
@@ -383,7 +383,7 @@ Item {
                         anchors.verticalCenter: parent.verticalCenter
                         text: I18n.tr("agenda.field.allDay")
                         font.family: "Inter"
-                        font.pixelSize: 12
+                        font.pixelSize: Theme.fontBody
                         color: Theme.textSecondary
                     }
                 }
@@ -405,7 +405,7 @@ Item {
                     Layout.leftMargin: 10
                     text: I18n.tr("agenda.field.end")
                     font.family: "Inter"
-                    font.pixelSize: 12
+                    font.pixelSize: Theme.fontBody
                     color: Theme.textSecondary
                 }
                 Field {
@@ -463,7 +463,7 @@ Item {
                 text: root.error
                 wrapMode: Text.Wrap
                 font.family: "Inter"
-                font.pixelSize: 12
+                font.pixelSize: Theme.fontBody
                 color: Theme.colorDanger
             }
 

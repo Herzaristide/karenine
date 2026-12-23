@@ -63,7 +63,7 @@ SettingsSection {
                 anchors.rightMargin: 10
                 verticalAlignment: TextInput.AlignVCenter
                 font.family: "Inter"
-                font.pixelSize: 12
+                font.pixelSize: Theme.fontBody
                 color: Theme.textPrimary
                 selectByMouse: true
                 activeFocusOnTab: true
@@ -137,7 +137,7 @@ SettingsSection {
                             text: line.modelData.desc || ""
                             wrapMode: Text.Wrap
                             font.family: "Inter"
-                            font.pixelSize: 12
+                            font.pixelSize: Theme.fontBody
                             color: Theme.textPrimary
                         }
                         Text {
@@ -146,7 +146,7 @@ SettingsSection {
                             text: line.modelData.where || ""
                             elide: Text.ElideRight
                             font.family: "Inter"
-                            font.pixelSize: 10
+                            font.pixelSize: Theme.fontLabel
                             color: Theme.textDim
                         }
                     }
@@ -175,7 +175,7 @@ SettingsSection {
                                     anchors.verticalCenter: parent.verticalCenter
                                     text: I18n.tr("shortcuts.or")
                                     font.family: "Inter"
-                                    font.pixelSize: 10
+                                    font.pixelSize: Theme.fontLabel
                                     color: Theme.textDim
                                     rightPadding: 1
                                 }
@@ -188,7 +188,7 @@ SettingsSection {
                                         readonly property bool word: cap.modelData === "then"
                                         width: cap.word ? capText.implicitWidth : Math.max(22, capText.implicitWidth + 12)
                                         height: 22
-                                        radius: 5
+                                        radius: Theme.radiusTiny
                                         color: cap.word ? "transparent" : Qt.alpha(Theme.textPrimary, 0.07)
                                         border.width: cap.word ? 0 : 1
                                         border.color: Theme.dividerColor
@@ -198,7 +198,7 @@ SettingsSection {
                                             anchors.centerIn: parent
                                             text: Shortcuts.label(cap.modelData)
                                             font.family: "Inter"
-                                            font.pixelSize: cap.word ? 10 : 11
+                                            font.pixelSize: cap.word ? Theme.fontLabel : Theme.fontSmall
                                             font.weight: cap.word ? Font.Normal : Font.Medium
                                             color: cap.word ? Theme.textDim : Theme.textPrimary
                                         }
@@ -220,7 +220,7 @@ SettingsSection {
         text: I18n.tr("shortcuts.none")
         horizontalAlignment: Text.AlignHCenter
         font.family: "Inter"
-        font.pixelSize: 12
+        font.pixelSize: Theme.fontBody
         color: Theme.textDim
     }
 }

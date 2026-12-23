@@ -13,6 +13,7 @@ BarPill {
     property color tint: Theme.iconColor
     property int badge: 0
     property bool dot: false
+    property color dotColor: Theme.accentColor
     property int size: 34
 
     implicitWidth: btn.size
@@ -59,7 +60,7 @@ BarPill {
             property int last: 0
             text: last > 99 ? "99+" : last
             font.family: "Inter"
-            font.pixelSize: 9
+            font.pixelSize: Theme.fontLabel
             font.weight: Font.Bold
             font.features: { "tnum": 1 }
             color: Theme.bgDeep
@@ -80,8 +81,8 @@ BarPill {
         y: 4
         width: 8
         height: 8
-        radius: 4
-        color: Theme.accentColor
+        radius: height / 2
+        color: btn.dotColor
         border.width: 2
         border.color: Theme.bgDeep
         opacity: shown ? 1 : 0

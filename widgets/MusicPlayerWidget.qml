@@ -151,6 +151,16 @@ Item {
     }
 
     // ── Helpers ──────────────────────────────────────────────────────────
+    // Un direct n'a pas de durée : le lecteur annonce le plus grand
+    // entier 64 bits (des milliards d'heures). Au-delà de quatre jours, ce
+    // n'est plus un morceau.
+    readonly property bool isLive: {
+        if (!root.hasPlayer || !root.player)
+            return false;
+        var length = root.player.length;
+        return !isFinite(length) || length > 4 * 86400;
+    }
+
     function fmtTime(seconds) {
         if (!seconds || seconds < 0 || !isFinite(seconds)) return "0:00";
         var s = Math.floor(seconds);
@@ -178,8 +188,7 @@ Item {
     //   A · C · E                      Bb   C     D       l'harmonie
     //   (Dm) (G7) (C)                   ╰ C# F# B ╯
     //   ━━━━━━━●──────────────
-    //   1:12                3:40
-    //      ⟲   ⏮   ⏯   ⏭   ≡
+    //   1:12  ⟲  ⏮  ⏯  ⏭  ≡  3:40
     //
     // Le petit disque tourne avec la lecture ; un clic le met en pause, un
     // glisser change de morceau. Les paroles (≡) prennent tout le haut — le
@@ -189,15 +198,15 @@ Item {
     // La place en plus que la vue lui donne (0 à 64 px) : la roue de
     // l'harmonie grandit d'autant, le disque d'un quart.
     property real grow: 0
-    readonly property int discSize: Math.round(56 + root.grow / 4)
-    readonly property int gap: 14
+    readonly property int discSize: Math.round(44 + root.grow / 4)
+    readonly property int gap: 10
 
     implicitHeight: content.implicitHeight
     // Sa hauteur sans cette place en plus : la vue s'en sert pour la
     // calculer, sans boucle.
-    readonly property real baseHeight: Math.max(56, trackCol.implicitHeight) + upperCol.spacing
-                                       + harmony.baseHeight + 2 * root.gap
-                                       + progressCol.implicitHeight + controls.implicitHeight
+    readonly property real baseHeight: Math.max(44, trackCol.implicitHeight) + upperCol.spacing
+                                       + harmony.baseHeight + root.gap
+                                       + progressCol.implicitHeight
 
     ColumnLayout {
         id: content
@@ -215,7 +224,7 @@ Item {
             ColumnLayout {
                 id: upperCol
                 anchors.fill: parent
-                spacing: 12
+                spacing: 8
                 opacity: root.showLyrics ? 0 : 1
                 visible: opacity > 0.001
                 Behavior on opacity { NumberAnimation { duration: 320; easing.type: Easing.OutCubic } }
@@ -572,7 +581,7 @@ Item {
                                 return parts.length > 0 ? parts.join("  ·  ") : "—";
                             }
                             font.family: "Inter"
-                            font.pixelSize: 12
+                            font.pixelSize: Theme.fontBody
                             color: Theme.textSecondary
                         }
                     }
@@ -583,7 +592,8 @@ Item {
                     id: harmony
                     Layout.fillWidth: true
                     Layout.preferredHeight: harmony.implicitHeight
-                    maxWheel: 136 + root.grow
+                    compact: true
+                    maxWheel: 116 + root.grow
                     active: root.isPlaying
                 }
             }
@@ -594,11 +604,13 @@ Item {
             id: progressCol
             Layout.fillWidth: true
             spacing: 5
-            opacity: root.hasPlayer ? 1.0 : 0.4
-            Behavior on opacity { NumberAnimation { duration: 320; easing.type: Easing.OutCubic } }
+            // Sans lecteur, la barre et les temps s'effacent ; les boutons ont
+            // déjà leur état désactivé.
+            readonly property real dim: root.hasPlayer ? 1.0 : 0.4
 
             Rectangle {
                 id: progressTrack
+                opacity: progressCol.dim
                 Layout.fillWidth: true
                 Layout.preferredHeight: 4
                 radius: height / 2
@@ -606,7 +618,7 @@ Item {
 
                 // Au clavier : ← → reculent ou avancent de 5 s, Début revient
                 // au début du morceau.
-                readonly property bool seekable: root.hasPlayer && root.player && root.player.canSeek
+                readonly property bool seekable: root.hasPlayer && root.player && root.player.canSeek && !root.isLive
                 activeFocusOnTab: progressTrack.seekable
                 function seekBy(dt) {
                     root.player.position = Math.max(0, Math.min(root.player.length, root.player.position + dt));
@@ -631,7 +643,7 @@ Item {
                 }
 
                 readonly property real ratio: {
-                    if (!root.hasPlayer || !root.player.length || root.player.length <= 0) return 0;
+                    if (!root.hasPlayer || root.isLive || !root.player.length || root.player.length <= 0) return 0;
                     return Math.max(0, Math.min(1, root.player.position / root.player.length));
                 }
 
@@ -644,7 +656,7 @@ Item {
                 }
 
                 Rectangle {
-                    width: 10; height: 10; radius: 5
+                    width: 10; height: 10; radius: height / 2
                     color: Theme.accentColor
                     border.width: 2
                     border.color: Theme.bgDeep
@@ -671,73 +683,78 @@ Item {
 
             RowLayout {
                 Layout.fillWidth: true
+                // Les deux temps de même largeur : les commandes au milieu.
                 Text {
+                    Layout.preferredWidth: 52
+                    opacity: progressCol.dim
                     text: root.hasPlayer ? root.fmtTime(root.player.position) : "0:00"
                     font.family: "Inter"
-                    font.pixelSize: 10
+                    font.pixelSize: Theme.fontLabel
                     font.features: { "tnum": 1 }
                     color: Theme.textDim
+                }
+                // Les commandes, entre les deux temps. Le disque se glisse
+                // aussi (gauche : suivant, droite : précédent) ; ces boutons
+                // rendent la chose visible. L'écart suit la largeur.
+                Item { Layout.fillWidth: true }
+                RowLayout {
+                    id: controls
+                    spacing: Math.max(4, Math.min(16, (content.width - 270) / 4))
+
+                    // La boucle : MPRIS tient ses trois états, le bouton les fait
+                    // tourner.
+                    TransportButton {
+                        icon: root.loopState === MprisLoopState.Track
+                              ? Qt.resolvedUrl("../assets/icons/loop-one.svg")
+                              : Qt.resolvedUrl("../assets/icons/loop.svg")
+                        size: 26
+                        accent: root.loopState !== MprisLoopState.None
+                        enabled: root.hasPlayer && root.player.loopSupported
+                        onActivated: root.cycleLoop()
+                    }
+
+                    TransportButton {
+                        icon: Qt.resolvedUrl("../assets/icons/prev.svg")
+                        size: 30
+                        enabled: root.hasPlayer && root.player.canGoPrevious
+                        onActivated: root.player.previous()
+                    }
+
+                    TransportButton {
+                        icon: root.isPlaying ? Qt.resolvedUrl("../assets/icons/pause.svg")
+                                             : Qt.resolvedUrl("../assets/icons/play.svg")
+                        size: 36
+                        accent: true
+                        enabled: root.hasPlayer && root.player.canTogglePlaying
+                        onActivated: root.player.togglePlaying()
+                    }
+
+                    TransportButton {
+                        icon: Qt.resolvedUrl("../assets/icons/next.svg")
+                        size: 30
+                        enabled: root.hasPlayer && root.player.canGoNext
+                        onActivated: root.player.next()
+                    }
+
+                    TransportButton {
+                        icon: Qt.resolvedUrl("../assets/icons/lyrics.svg")
+                        size: 26
+                        accent: root.showLyrics
+                        enabled: root.hasPlayer
+                        onActivated: root.showLyrics = !root.showLyrics
+                    }
                 }
                 Item { Layout.fillWidth: true }
                 Text {
-                    text: root.hasPlayer ? root.fmtTime(root.player.length) : "0:00"
+                    Layout.preferredWidth: 52
+                    opacity: progressCol.dim
+                    horizontalAlignment: Text.AlignRight
+                    text: root.isLive ? I18n.tr("player.live") : root.hasPlayer ? root.fmtTime(root.player.length) : "0:00"
                     font.family: "Inter"
-                    font.pixelSize: 10
+                    font.pixelSize: Theme.fontLabel
                     font.features: { "tnum": 1 }
                     color: Theme.textDim
                 }
-            }
-        }
-
-        // ── Les commandes ────────────────────────────────────────────
-        // Le disque se glisse aussi (gauche : suivant, droite : précédent) ;
-        // ces boutons rendent la chose visible. L'écart suit la largeur.
-        RowLayout {
-            id: controls
-            Layout.alignment: Qt.AlignHCenter
-            spacing: Math.max(6, Math.min(18, (content.width - 170) / 4))
-
-            // La boucle : MPRIS tient ses trois états, le bouton les fait
-            // tourner.
-            TransportButton {
-                icon: root.loopState === MprisLoopState.Track
-                      ? Qt.resolvedUrl("../assets/icons/loop-one.svg")
-                      : Qt.resolvedUrl("../assets/icons/loop.svg")
-                size: 28
-                accent: root.loopState !== MprisLoopState.None
-                enabled: root.hasPlayer && root.player.loopSupported
-                onActivated: root.cycleLoop()
-            }
-
-            TransportButton {
-                icon: Qt.resolvedUrl("../assets/icons/prev.svg")
-                size: 34
-                enabled: root.hasPlayer && root.player.canGoPrevious
-                onActivated: root.player.previous()
-            }
-
-            TransportButton {
-                icon: root.isPlaying ? Qt.resolvedUrl("../assets/icons/pause.svg")
-                                     : Qt.resolvedUrl("../assets/icons/play.svg")
-                size: 46
-                accent: true
-                enabled: root.hasPlayer && root.player.canTogglePlaying
-                onActivated: root.player.togglePlaying()
-            }
-
-            TransportButton {
-                icon: Qt.resolvedUrl("../assets/icons/next.svg")
-                size: 34
-                enabled: root.hasPlayer && root.player.canGoNext
-                onActivated: root.player.next()
-            }
-
-            TransportButton {
-                icon: Qt.resolvedUrl("../assets/icons/lyrics.svg")
-                size: 28
-                accent: root.showLyrics
-                enabled: root.hasPlayer
-                onActivated: root.showLyrics = !root.showLyrics
             }
         }
     }
@@ -767,7 +784,7 @@ Item {
             visible: root.lyricsLoading
             text: I18n.tr("lyrics.fetching")
             font.family: "Inter"
-            font.pixelSize: 11
+            font.pixelSize: Theme.fontSmall
             color: Theme.textDim
             SequentialAnimation on opacity {
                 running: root.lyricsLoading && root.showLyrics
@@ -788,7 +805,7 @@ Item {
             width: parent.width - 16
             wrapMode: Text.WordWrap
             font.family: "Inter"
-            font.pixelSize: 11
+            font.pixelSize: Theme.fontSmall
             color: Theme.textDim
         }
 
@@ -820,7 +837,7 @@ Item {
                              ? "·" : root.lyricLines[targetIdx].text)
                           : ""
                     font.family: "Inter"
-                    font.pixelSize: isCurrent ? 17 : 13
+                    font.pixelSize: isCurrent ? 17 : Theme.fontTitle
                     font.weight: isCurrent ? Font.DemiBold : Font.Normal
                     color: isCurrent ? Theme.accentColor : Theme.textSecondary
                     opacity: !inRange ? 0

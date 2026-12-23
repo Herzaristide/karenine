@@ -49,7 +49,7 @@ ColumnLayout {
     Text {
         text: root.input ? I18n.tr("settings.sound.input") : I18n.tr("settings.sound.output")
         font.family: "Inter"
-        font.pixelSize: 11
+        font.pixelSize: Theme.fontSmall
         font.weight: Font.DemiBold
         font.letterSpacing: 0.8
         font.capitalization: Font.AllUppercase
@@ -91,7 +91,7 @@ ColumnLayout {
                 text: root.label(row.modelData)
                 elide: Text.ElideRight
                 font.family: "Inter"
-                font.pixelSize: 13
+                font.pixelSize: Theme.fontTitle
                 font.weight: row.active ? Font.Medium : Font.Normal
                 color: Theme.textPrimary
             }

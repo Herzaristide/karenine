@@ -173,7 +173,7 @@ ColumnLayout {
                     maximumLineCount: 2
                     elide: Text.ElideRight
                     font.family: "Inter"
-                    font.pixelSize: 12
+                    font.pixelSize: Theme.fontBody
                     font.weight: Font.Medium
                     color: Theme.textPrimary
                 }
@@ -183,7 +183,7 @@ ColumnLayout {
                     text: row.modelData.sub
                     elide: Text.ElideLeft
                     font.family: "Inter"
-                    font.pixelSize: 10
+                    font.pixelSize: Theme.fontLabel
                     color: Theme.textDim
                 }
             }
@@ -207,7 +207,7 @@ ColumnLayout {
             wrapMode: Text.WordWrap
             text: I18n.tr("scores.empty")
             font.family: "Inter"
-            font.pixelSize: 11
+            font.pixelSize: Theme.fontSmall
             color: Theme.textDim
         }
     }

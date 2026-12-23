@@ -95,7 +95,7 @@ ColumnLayout {
                 text: [page.startLabel(), page.a ? page.typeLabel(page.a.type) : "", page.a ? page.a.location : ""]
                       .filter(x => x).join(" · ")
                 font.family: "Inter"
-                font.pixelSize: 11
+                font.pixelSize: Theme.fontSmall
                 color: Theme.textDim
                 elide: Text.ElideRight
             }
@@ -107,7 +107,7 @@ ColumnLayout {
         visible: Garmin.activityError !== ""
         text: Garmin.activityError
         font.family: "Inter"
-        font.pixelSize: 11
+        font.pixelSize: Theme.fontSmall
         color: Theme.colorDanger
         wrapMode: Text.Wrap
     }
@@ -159,7 +159,7 @@ ColumnLayout {
                 visible: (page.curves.speed || []).length > 0
                 text: I18n.tr("activity.routeLegend")
                 font.family: "Inter"
-                font.pixelSize: 10
+                font.pixelSize: Theme.fontLabel
                 color: Theme.textDim
             }
         }
@@ -248,7 +248,7 @@ ColumnLayout {
                 Layout.preferredWidth: 72
                 text: "Z" + zoneRow.modelData.zone + (page.has(zoneRow.modelData.low) ? "  ≥" + zoneRow.modelData.low : "")
                 font.family: "Inter"
-                font.pixelSize: 11
+                font.pixelSize: Theme.fontSmall
                 color: Theme.textSecondary
             }
             Item {
@@ -266,7 +266,7 @@ ColumnLayout {
                 horizontalAlignment: Text.AlignRight
                 text: page.clock(zoneRow.modelData.seconds)
                 font.family: "Inter"
-                font.pixelSize: 11
+                font.pixelSize: Theme.fontSmall
                 color: Theme.textDim
             }
         }
@@ -290,26 +290,26 @@ ColumnLayout {
             Text {
                 Layout.preferredWidth: 22
                 text: lapRow.index + 1
-                font.family: "Inter"; font.pixelSize: 11; color: Theme.textDim
+                font.family: "Inter"; font.pixelSize: Theme.fontSmall; color: Theme.textDim
             }
             Text {
                 Layout.preferredWidth: 64
                 text: page.has(lapRow.modelData.distance) ? page.num(lapRow.modelData.distance / 1000, 2) + " km" : ""
-                font.family: "Inter"; font.pixelSize: 12; color: Theme.textPrimary
+                font.family: "Inter"; font.pixelSize: Theme.fontBody; color: Theme.textPrimary
             }
             Text {
                 Layout.preferredWidth: 56
                 text: page.clock(lapRow.modelData.duration)
-                font.family: "Inter"; font.pixelSize: 12; color: Theme.textPrimary
+                font.family: "Inter"; font.pixelSize: Theme.fontBody; color: Theme.textPrimary
             }
             Text {
                 Layout.fillWidth: true
                 text: page.speedText(lapRow.modelData.speed)
-                font.family: "Inter"; font.pixelSize: 12; color: Theme.textSecondary
+                font.family: "Inter"; font.pixelSize: Theme.fontBody; color: Theme.textSecondary
             }
             Text {
                 text: page.has(lapRow.modelData.hr) ? page.num(lapRow.modelData.hr) + " bpm" : ""
-                font.family: "Inter"; font.pixelSize: 11; color: Theme.textDim
+                font.family: "Inter"; font.pixelSize: Theme.fontSmall; color: Theme.textDim
             }
         }
     }
@@ -319,7 +319,7 @@ ColumnLayout {
         visible: Garmin.activityLoading && page.a === null
         text: I18n.tr("health.loading")
         font.family: "Inter"
-        font.pixelSize: 12
+        font.pixelSize: Theme.fontBody
         color: Theme.textDim
     }
 }

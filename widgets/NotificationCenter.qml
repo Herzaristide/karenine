@@ -33,14 +33,14 @@ Item {
                 text: root.count > 0 ? I18n.trn("notifications.count", root.count) : ""
                 elide: Text.ElideRight
                 font.family: "Inter"
-                font.pixelSize: 12
+                font.pixelSize: Theme.fontBody
                 font.weight: Font.DemiBold
                 color: Theme.textSecondary
             }
 
             GlassButton {
                 implicitHeight: 28
-                fontSize: 11
+                fontSize: Theme.fontSmall
                 visible: root.count > 0
                 text: I18n.tr("notifications.clear")
                 onClicked: Notifications.clear()
@@ -67,7 +67,7 @@ Item {
                 visible: list.count === 0
                 text: I18n.tr("notifications.none")
                 font.family: "Inter"
-                font.pixelSize: 12
+                font.pixelSize: Theme.fontBody
                 color: Theme.textSecondary
             }
         }

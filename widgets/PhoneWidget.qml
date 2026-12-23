@@ -70,7 +70,7 @@ Item {
                 Rectangle {
                     implicitWidth: 8
                     implicitHeight: 8
-                    radius: 4
+                    radius: height / 2
                     color: !root.phone ? "transparent"
                          : !root.phone.paired ? Theme.colorWarning
                          : root.phone.reachable ? Theme.colorSuccess : Theme.colorDanger
@@ -80,7 +80,7 @@ Item {
                     Layout.maximumWidth: 220
                     text: root.phone ? root.phone.name + (root.phones.length > 1 ? "  ›" : "") : ""
                     font.family: "Inter"
-                    font.pixelSize: 14
+                    font.pixelSize: Theme.fontTitle
                     font.weight: Font.DemiBold
                     color: Theme.textPrimary
                     elide: Text.ElideRight
@@ -94,14 +94,14 @@ Item {
                 Text {
                     text: root.phone ? Phone.stateText(root.phone) : ""
                     font.family: "Inter"
-                    font.pixelSize: 11
+                    font.pixelSize: Theme.fontSmall
                     color: Theme.textDim
                 }
                 Text {
                     visible: root.connected && root.phone.network !== ""
                     text: root.connected ? "·  " + root.phone.network : ""
                     font.family: "Inter"
-                    font.pixelSize: 11
+                    font.pixelSize: Theme.fontSmall
                     color: Theme.textDim
                 }
                 SignalBars {
@@ -114,7 +114,7 @@ Item {
                 GlassButton {
                     visible: root.phone !== null && !root.phone.paired
                     implicitHeight: 28
-                    fontSize: 11
+                    fontSize: Theme.fontSmall
                     accent: true
                     text: I18n.tr("phone.accept")
                     onClicked: Phone.act("accept", "", I18n.tr("phone.paired"))
@@ -122,7 +122,7 @@ Item {
                 GlassButton {
                     visible: root.phone !== null && !root.phone.paired
                     implicitHeight: 28
-                    fontSize: 11
+                    fontSize: Theme.fontSmall
                     text: I18n.tr("phone.reject")
                     onClicked: Phone.act("reject", "", "")
                 }
@@ -130,7 +130,7 @@ Item {
                 GlassButton {
                     visible: root.connected
                     implicitHeight: 28
-                    fontSize: 11
+                    fontSize: Theme.fontSmall
                     accent: true
                     text: I18n.tr("phone.screen")
                     onClicked: Phone.act("screen", "", I18n.tr("phone.openingScreen"))
@@ -138,14 +138,14 @@ Item {
                 GlassButton {
                     visible: root.connected
                     implicitHeight: 28
-                    fontSize: 11
+                    fontSize: Theme.fontSmall
                     text: I18n.tr("phone.ring")
                     onClicked: Phone.act("ring", "", I18n.tr("phone.ringing"))
                 }
                 GlassButton {
                     visible: root.connected
                     implicitHeight: 28
-                    fontSize: 11
+                    fontSize: Theme.fontSmall
                     text: I18n.tr("phone.clipboard")
                     onClicked: Phone.act("clipboard", "", I18n.tr("phone.clipboardSent"))
                 }
@@ -167,7 +167,7 @@ Item {
                         : root.phone && root.phone.paired ? I18n.tr("phone.reachHint")
                         : ""
                     font.family: "Inter"
-                    font.pixelSize: 10
+                    font.pixelSize: Theme.fontLabel
                     color: Phone.feedback !== "" ? Theme.textSecondary : Theme.textDim
                     elide: Text.ElideRight
                 }
@@ -192,7 +192,7 @@ Item {
                     visible: root.connected && root.phone.battery >= 0
                     text: root.connected ? I18n.tr("common.percent", { n: root.phone.battery }) : ""
                     font.family: "Inter"
-                    font.pixelSize: 12
+                    font.pixelSize: Theme.fontBody
                     font.weight: Font.Medium
                     font.features: { "tnum": 1 }
                     color: root.connected && root.phone.battery <= 15 && !root.phone.charging
@@ -221,7 +221,7 @@ Item {
               ? I18n.tr("phone.noDaemon")
               : I18n.tr("phone.nonePaired")
         font.family: "Inter"
-        font.pixelSize: 12
+        font.pixelSize: Theme.fontBody
         color: Theme.textSecondary
     }
 }

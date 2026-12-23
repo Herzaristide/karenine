@@ -58,12 +58,12 @@ PanelWindow { // qmllint disable uncreatable-type
     // d'onglets à lui. Leur place est connue (tabTop), pour que le génie du
     // panneau entre dans le bouton de son onglet (SidePanel.buttonTop).
     readonly property var tabs: [
-        { key: "music", icon: "music.svg" },
-        { key: "files", icon: "folder.svg" },
-        { key: "system", icon: "monitor.svg" },
-        { key: "agenda", icon: "calendar.svg" },
-        { key: "health", icon: "heartbeat.svg" },
-        { key: "settings", icon: "settings.svg" }
+        { key: "music", icon: "music.svg", name: "widget.music" },
+        { key: "files", icon: "folder.svg", name: "widget.explorer" },
+        { key: "system", icon: "monitor.svg", name: "widget.stats" },
+        { key: "agenda", icon: "calendar.svg", name: "widget.agenda" },
+        { key: "health", icon: "heartbeat.svg", name: "widget.health" },
+        { key: "settings", icon: "settings.svg", name: "widget.settings" }
     ]
     readonly property int tabGap: 8
     function tabTop(key) {
@@ -105,6 +105,29 @@ PanelWindow { // qmllint disable uncreatable-type
         var out = parts.length > 1 ? parts[0][0] + parts[1][0] : name.substring(0, 2);
         return out.toUpperCase() || "?";
     }
+    // Ce que porte l'icône : ces initiales, ou « N1 », « N2 » quand plusieurs
+    // sessions de la bande auraient les mêmes. Rangées par identifiant, et non
+    // par urgence, pour qu'un numéro ne change pas avec l'état.
+    readonly property var labels: {
+        var groups = {};
+        var seen = {};
+        sidebar.stripSections.forEach(g => g.items.forEach(s => {
+            if (seen[s.id])
+                return;
+            seen[s.id] = true;
+            var key = sidebar.initials(s);
+            groups[key] = (groups[key] || []).concat(s.id);
+        }));
+        var out = {};
+        Object.keys(groups).forEach(key => {
+            var ids = groups[key].sort();
+            ids.forEach((id, i) => out[id] = ids.length > 1 ? key[0] + (i + 1) : key);
+        });
+        return out;
+    }
+    function label(s) {
+        return sidebar.labels[s.id] || sidebar.initials(s);
+    }
 
     // ── La bande ─────────────────────────────────────────────────
     Rectangle {
@@ -140,7 +163,7 @@ PanelWindow { // qmllint disable uncreatable-type
                         anchors.centerIn: parent
                         iconSize: 16
                         source: "../assets/ui/" + tabBtn.modelData.icon
-                        color: tabBtn.active || tabMa.containsMouse ? Theme.accentColor : Theme.iconColor
+                        color: tabBtn.active ? Theme.accentColor : tabMa.containsMouse ? Theme.textPrimary : Theme.iconColor
                         Behavior on color { ColorAnimation { duration: 200 } }
                     }
                     MouseArea {
@@ -148,6 +171,13 @@ PanelWindow { // qmllint disable uncreatable-type
                         anchors.fill: parent
                         hoverEnabled: true
                         cursorShape: Qt.PointingHandCursor
+                        onPressed: Tips.dismiss()
+                        onContainsMouseChanged: {
+                            if (tabMa.containsMouse)
+                                Tips.enter(tabBtn, I18n.tr(tabBtn.modelData.name), "rail");
+                            else
+                                Tips.leave(tabBtn);
+                        }
                         onClicked: {
                             if (tabBtn.active)
                                 Widgets.panelOpen = false;
@@ -182,7 +212,7 @@ PanelWindow { // qmllint disable uncreatable-type
                     anchors.centerIn: parent
                     iconSize: 16
                     source: "../assets/ui/sparkles.svg"
-                    color: claudeBtn.active || claudeMa.containsMouse ? Theme.accentColor : Theme.iconColor
+                    color: claudeBtn.active ? Theme.accentColor : claudeMa.containsMouse ? Theme.textPrimary : Theme.iconColor
                     Behavior on color { ColorAnimation { duration: 200 } }
                 }
                 // Le nombre de sessions qui attendent.
@@ -192,14 +222,14 @@ PanelWindow { // qmllint disable uncreatable-type
                     y: -3
                     width: Math.max(14, waitText.implicitWidth + 6)
                     height: 14
-                    radius: 7
+                    radius: height / 2
                     color: Theme.accentColor
                     Text {
                         id: waitText
                         anchors.centerIn: parent
                         text: ClaudeSessions.waiting
                         font.family: sidebar.uiFont
-                        font.pixelSize: 9
+                        font.pixelSize: Theme.fontLabel
                         font.weight: Font.Bold
                         color: Theme.bgDeep
                     }
@@ -209,6 +239,13 @@ PanelWindow { // qmllint disable uncreatable-type
                     anchors.fill: parent
                     hoverEnabled: true
                     cursorShape: Qt.PointingHandCursor
+                    onPressed: Tips.dismiss()
+                    onContainsMouseChanged: {
+                        if (claudeMa.containsMouse)
+                            Tips.enter(claudeBtn, I18n.tr("widget.claude"), "rail");
+                        else
+                            Tips.leave(claudeBtn);
+                    }
                     onClicked: {
                         if (claudeBtn.active) {
                             Widgets.panelOpen = false;
@@ -300,9 +337,9 @@ PanelWindow { // qmllint disable uncreatable-type
 
             Text {
                 anchors.centerIn: parent
-                text: sidebar.initials(icon.modelData)
+                text: sidebar.label(icon.modelData)
                 font.family: sidebar.uiFont
-                font.pixelSize: 10
+                font.pixelSize: Theme.fontLabel
                 font.weight: Font.DemiBold
                 color: icon.current ? Theme.accentColor : Theme.textSecondary
             }
@@ -311,7 +348,7 @@ PanelWindow { // qmllint disable uncreatable-type
                 y: -2
                 width: 8
                 height: 8
-                radius: 4
+                radius: height / 2
                 visible: icon.isLive
                 border.width: 1.5
                 border.color: Theme.bgDeep
@@ -438,8 +475,15 @@ PanelWindow { // qmllint disable uncreatable-type
         exclusiveZone: 0
         implicitWidth: sidebar.barW + sidebar.pillMaxW
         color: "transparent"
-        visible: pill.t > 0
-        mask: Region { item: pill } // qmllint disable unqualified
+        visible: pill.t > 0 || (Tips.shown && Tips.zone === "rail") || railTip.visible
+        mask: Region { item: pill.visible ? pill : null } // qmllint disable unqualified
+
+        // Le nom de l'onglet survolé.
+        BarTip {
+            id: railTip
+            zone: "rail"
+            origin: Qt.point(pillWin.width - sidebar.barW, 0)
+        }
 
         Rectangle {
             id: pill
@@ -486,7 +530,7 @@ PanelWindow { // qmllint disable uncreatable-type
                     text: pill.s.title || pill.s.project || "—"
                     elide: Text.ElideRight
                     font.family: sidebar.uiFont
-                    font.pixelSize: 11
+                    font.pixelSize: Theme.fontSmall
                     font.weight: Font.DemiBold
                     color: Theme.textPrimary
                 }
@@ -496,7 +540,7 @@ PanelWindow { // qmllint disable uncreatable-type
                     text: pill.doing !== "" ? pill.meta + " — " + pill.doing : pill.meta
                     elide: Text.ElideRight
                     font.family: sidebar.uiFont
-                    font.pixelSize: 9
+                    font.pixelSize: Theme.fontLabel
                     color: pill.isWaiting ? Theme.accentColor : pill.isBusy ? Theme.colorCyan : Theme.textSecondary
                 }
             }
@@ -508,9 +552,9 @@ PanelWindow { // qmllint disable uncreatable-type
                 height: 30
                 horizontalAlignment: Text.AlignHCenter
                 verticalAlignment: Text.AlignVCenter
-                text: sidebar.initials(pill.s.project ? pill.s : ({ project: "?" }))
+                text: pill.s.project ? sidebar.label(pill.s) : "?"
                 font.family: sidebar.uiFont
-                font.pixelSize: 10
+                font.pixelSize: Theme.fontLabel
                 font.weight: Font.DemiBold
                 color: pill.current ? Theme.accentColor : Theme.textSecondary
             }
@@ -520,7 +564,7 @@ PanelWindow { // qmllint disable uncreatable-type
                 y: -2
                 width: 8
                 height: 8
-                radius: 4
+                radius: height / 2
                 visible: pill.isLive
                 border.width: 1.5
                 border.color: Theme.bgDeep

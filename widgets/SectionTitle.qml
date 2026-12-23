@@ -5,7 +5,7 @@ import "../services"
 // discret ; il s'abrège s'il ne tient pas.
 Text {
     font.family: "Inter"
-    font.pixelSize: 10
+    font.pixelSize: Theme.fontLabel
     font.weight: Font.DemiBold
     font.letterSpacing: 1.2
     font.capitalization: Font.AllUppercase

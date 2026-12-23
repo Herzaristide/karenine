@@ -438,7 +438,7 @@ Item {
     component Heading: Text {
         color: Theme.textSecondary
         font.family: "Inter"
-        font.pixelSize: 11
+        font.pixelSize: Theme.fontSmall
         font.weight: Font.Medium
         font.letterSpacing: 1.5
         font.capitalization: Font.AllUppercase
@@ -448,7 +448,7 @@ Item {
         width: card.width
         color: Theme.textDim
         font.family: "Inter"
-        font.pixelSize: 12
+        font.pixelSize: Theme.fontBody
         wrapMode: Text.WordWrap
     }
 
@@ -583,7 +583,7 @@ Item {
                                             text: entry.item.title || ""
                                             color: tileMouse.containsMouse || entry.current ? Theme.accentColor : Theme.textPrimary
                                             font.family: "Inter"
-                                            font.pixelSize: 12
+                                            font.pixelSize: Theme.fontBody
                                             elide: Text.ElideRight
                                         }
                                         Text {
@@ -591,7 +591,7 @@ Item {
                                             text: entry.item.artist || ""
                                             color: Theme.textDim
                                             font.family: "Inter"
-                                            font.pixelSize: 11
+                                            font.pixelSize: Theme.fontSmall
                                             elide: Text.ElideRight
                                         }
                                     }
@@ -674,7 +674,7 @@ Item {
                       : sheet.entry.data.error
                 color: Theme.textDim
                 font.family: "Inter"
-                font.pixelSize: 14
+                font.pixelSize: Theme.fontTitle
             }
 
             Image {
@@ -722,7 +722,7 @@ Item {
                     width: parent.width
                     color: Theme.textSecondary
                     font.family: "Inter"
-                    font.pixelSize: 13
+                    font.pixelSize: Theme.fontTitle
                     wrapMode: Text.WordWrap
                     text: [sheet.it.price || "",
                            sheet.it.ratings > 0
@@ -768,7 +768,7 @@ Item {
                         text: I18n.tr("globe.openStore") + "  ↗"
                         color: storeMouse.containsMouse ? Theme.accentColor : Theme.textSecondary
                         font.family: "Inter"
-                        font.pixelSize: 13
+                        font.pixelSize: Theme.fontTitle
                         MouseArea {
                             id: storeMouse
                             anchors.fill: parent

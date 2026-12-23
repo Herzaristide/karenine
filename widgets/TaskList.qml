@@ -179,7 +179,7 @@ Item {
         signal clicked()
         implicitWidth: chipText.implicitWidth + 18
         implicitHeight: 24
-        radius: 12
+        radius: height / 2
         color: chip.active ? Qt.alpha(Theme.accentColor, 0.18)
              : chipMa.containsMouse ? Theme.hoverOverlay : Qt.alpha(Theme.textPrimary, 0.06)
         Text {
@@ -187,7 +187,7 @@ Item {
             anchors.centerIn: parent
             text: chip.label
             font.family: "Inter"
-            font.pixelSize: 11
+            font.pixelSize: Theme.fontSmall
             font.weight: Font.Medium
             color: chip.active ? Theme.accentColor : Theme.textSecondary
         }
@@ -212,13 +212,13 @@ Item {
             text: I18n.tr("agenda.connectTitle")
             wrapMode: Text.Wrap
             font.family: "Inter"
-            font.pixelSize: 12
+            font.pixelSize: Theme.fontBody
             color: Theme.textSecondary
         }
         GlassButton {
             visible: root.compact
             implicitHeight: 28
-            fontSize: 11
+            fontSize: Theme.fontSmall
             text: I18n.tr("tasks.openAgenda")
             onClicked: root.openAll()
         }
@@ -280,7 +280,7 @@ Item {
                 anchors.verticalCenter: parent.verticalCenter
                 clip: true
                 font.family: "Inter"
-                font.pixelSize: 13
+                font.pixelSize: Theme.fontTitle
                 color: Theme.textPrimary
                 selectionColor: Qt.alpha(Theme.accentColor, 0.45)
                 Keys.onReturnPressed: root.add()
@@ -330,7 +330,7 @@ Item {
             GlassButton {
                 visible: root.filter === "" && Agenda.lists.length > 1
                 implicitHeight: 28
-                fontSize: 11
+                fontSize: Theme.fontSmall
                 text: Agenda.listTitle(root.listForNew) + "  ▸"
                 onClicked: {
                     var ls = Agenda.lists;
@@ -346,7 +346,7 @@ Item {
             text: Agenda.tasksError
             wrapMode: Text.Wrap
             font.family: "Inter"
-            font.pixelSize: 11
+            font.pixelSize: Theme.fontSmall
             color: Theme.colorDanger
         }
     }
@@ -382,13 +382,13 @@ Item {
                 Text {
                     visible: row.modelData.fold === true
                     text: root.showDone ? "▾" : "▸"
-                    font.pixelSize: 10
+                    font.pixelSize: Theme.fontLabel
                     color: Theme.textDim
                 }
                 Text {
                     text: (row.modelData.label || "").toUpperCase()
                     font.family: "Inter"
-                    font.pixelSize: 10
+                    font.pixelSize: Theme.fontLabel
                     font.weight: Font.DemiBold
                     font.letterSpacing: 0.6
                     color: row.modelData.danger ? Theme.colorDanger : Theme.textDim
@@ -396,7 +396,7 @@ Item {
                 Text {
                     text: row.modelData.n || ""
                     font.family: "Inter"
-                    font.pixelSize: 10
+                    font.pixelSize: Theme.fontLabel
                     font.features: { "tnum": 1 }
                     color: Theme.textInactive
                 }
@@ -443,7 +443,7 @@ Item {
                     text: row.task.title || I18n.tr("agenda.untitled")
                     elide: Text.ElideRight
                     font.family: "Inter"
-                    font.pixelSize: 13
+                    font.pixelSize: Theme.fontTitle
                     font.strikeout: row.task.done === true
                     color: row.task.done ? Theme.textInactive : Theme.textPrimary
                 }
@@ -516,7 +516,7 @@ Item {
                                                     ? Agenda.listTitle(row.task.list) : ""
                     text: [meta.when, meta.where].filter(s => s !== "").join("  ·  ")
                     font.family: "Inter"
-                    font.pixelSize: 11
+                    font.pixelSize: Theme.fontSmall
                     font.features: { "tnum": 1 }
                     color: !row.task.done && row.task.due !== "" && row.task.due < Agenda.todayKey
                            ? Theme.colorDanger : Theme.textDim
@@ -531,7 +531,7 @@ Item {
             visible: root.todoCount === 0
             text: I18n.tr("tasks.none")
             font.family: "Inter"
-            font.pixelSize: 12
+            font.pixelSize: Theme.fontBody
             color: Theme.textSecondary
         }
     }

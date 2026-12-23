@@ -241,7 +241,7 @@ Rectangle {
             text: pane.shownPath
             elide: Text.ElideMiddle
             font.family: "Inter"
-            font.pixelSize: 12
+            font.pixelSize: Theme.fontBody
             font.weight: Font.DemiBold
             color: Theme.textPrimary
         }
@@ -253,7 +253,7 @@ Rectangle {
             text: pane.selectedPaths.length > 0 ? I18n.trn("explorer.selected", pane.selectedPaths.length)
                                                 : I18n.trn("explorer.items", model.count)
             font.family: "Inter"
-            font.pixelSize: 11
+            font.pixelSize: Theme.fontSmall
             font.features: { "tnum": 1 }
             color: Theme.textDim
         }
@@ -419,7 +419,7 @@ Rectangle {
                 text: row.fileName
                 elide: Text.ElideMiddle
                 font.family: "Inter"
-                font.pixelSize: 12
+                font.pixelSize: Theme.fontBody
                 font.weight: row.selected ? Font.DemiBold : Font.Normal
                 color: row.fileName.charAt(0) === "." ? Theme.textDim : Theme.textPrimary
             }
@@ -430,7 +430,7 @@ Rectangle {
                 anchors.verticalCenter: parent.verticalCenter
                 text: row.fileIsDir ? "" : pane.explorer.humanSize(row.fileSize)
                 font.family: "Inter"
-                font.pixelSize: 11
+                font.pixelSize: Theme.fontSmall
                 font.features: { "tnum": 1 }
                 color: Theme.textDim
             }
@@ -522,7 +522,7 @@ Rectangle {
         visible: model.status === FolderListModel.Ready && model.count === 0
         text: I18n.tr("explorer.emptyFolder")
         font.family: "Inter"
-        font.pixelSize: 12
+        font.pixelSize: Theme.fontBody
         color: Theme.textDim
     }
 }

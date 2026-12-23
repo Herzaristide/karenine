@@ -9,7 +9,7 @@ Rectangle {
     y: 30 - 12 - 1
     width: 12
     height: 12
-    radius: 6
+    radius: height / 2
     color: Theme.accentColor
     border.width: 1.5
     border.color: Theme.bgDeep

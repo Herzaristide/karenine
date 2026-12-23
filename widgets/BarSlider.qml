@@ -59,7 +59,7 @@ Item {
         x: slider.shown * (slider.width - width)
         width: 14
         height: 14
-        radius: 7
+        radius: height / 2
         color: slider.knobColor
         border.width: 2
         border.color: Theme.bgDeep

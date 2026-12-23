@@ -81,7 +81,7 @@ Item {
             width: parent.width
             text: row.title
             font.family: "Inter"
-            font.pixelSize: 13
+            font.pixelSize: Theme.fontTitle
             font.weight: Font.Medium
             color: Theme.textPrimary
             elide: Text.ElideRight
@@ -91,7 +91,7 @@ Item {
             visible: row.subtitle !== ""
             text: row.subtitle
             font.family: "Inter"
-            font.pixelSize: 11
+            font.pixelSize: Theme.fontSmall
             color: Theme.textSecondary
             wrapMode: Text.Wrap
             maximumLineCount: 2

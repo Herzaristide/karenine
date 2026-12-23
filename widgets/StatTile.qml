@@ -6,7 +6,7 @@ import "../services"
 
 // Une tuile de mesure, celle des stats de la machine (HardwareStats) et du
 // lockscreen : la pastille et l'intitulé, le pourcentage en grand, un détail
-// dessous, et la courbe qui remplit le fond, coupée aux coins arrondis.
+// dessous, et la courbe au bas du fond, coupée aux coins arrondis.
 //
 //   ╭ ● PROCESSEUR   45°C ╮
 //   │ 8%                  │
@@ -34,8 +34,8 @@ Rectangle {
     radius: Theme.radius
     color: Qt.alpha(Theme.textPrimary, 0.05)
 
-    // La courbe occupe toute la carte, coupée à ses coins arrondis :
-    // 100 % touche le haut, 0 % le bas.
+    // La courbe occupe ce qui reste sous le détail, coupée aux coins de la
+    // carte : elle ne passe jamais derrière le texte.
     Item {
         id: graphLayer
         anchors.fill: parent
@@ -43,7 +43,7 @@ Rectangle {
         layer.enabled: true
         MiniGraph {
             anchors.fill: parent
-            anchors.topMargin: 12
+            anchors.topMargin: Math.min(tile.height - 14, detailText.y + detailText.height + 6)
             values: tile.history
             lineColor: tile.tone
             fillOpacity: 0.12
@@ -82,7 +82,7 @@ Rectangle {
         Text {
             text: tile.label.toUpperCase()
             font.family: "Inter"
-            font.pixelSize: 10
+            font.pixelSize: Theme.fontLabel
             font.weight: Font.DemiBold
             font.letterSpacing: 1.4
             color: Theme.textSecondary
@@ -94,7 +94,7 @@ Rectangle {
         anchors.verticalCenter: header.verticalCenter
         text: tile.extra
         font.family: "Inter"
-        font.pixelSize: 11
+        font.pixelSize: Theme.fontSmall
         font.weight: Font.Medium
         font.features: { "tnum": 1 }
         color: Theme.textDim
@@ -130,6 +130,7 @@ Rectangle {
     }
 
     Text {
+        id: detailText
         anchors.left: parent.left
         anchors.right: parent.right
         anchors.top: bigValue.bottom
@@ -138,7 +139,7 @@ Rectangle {
         anchors.topMargin: -4
         text: tile.detail
         font.family: "Inter"
-        font.pixelSize: 11
+        font.pixelSize: Theme.fontSmall
         font.weight: Font.Medium
         color: Theme.textSecondary
         elide: Text.ElideRight

@@ -36,7 +36,7 @@ Item {
         horizontalAlignment: Text.AlignRight
         text: slider.label
         font.family: "Inter"
-        font.pixelSize: 12
+        font.pixelSize: Theme.fontBody
         font.features: { "tnum": 1 }
         color: Theme.textSecondary
     }
@@ -70,7 +70,7 @@ Item {
             x: slider.shown * (trackArea.width - width)
             width: 14
             height: 14
-            radius: 7
+            radius: height / 2
             color: slider.fill
             border.width: 2
             border.color: Theme.bgDeep

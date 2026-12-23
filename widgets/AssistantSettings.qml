@@ -61,7 +61,7 @@ ColumnLayout {
             anchors.rightMargin: 10
             verticalAlignment: TextInput.AlignVCenter
             font.family: "Inter"
-            font.pixelSize: 12
+            font.pixelSize: Theme.fontBody
             color: Theme.textPrimary
             echoMode: field.secret ? TextInput.Password : TextInput.Normal
             selectByMouse: true
@@ -85,7 +85,7 @@ ColumnLayout {
     component Label: Text {
         Layout.preferredWidth: 58
         font.family: "Inter"
-        font.pixelSize: 11
+        font.pixelSize: Theme.fontSmall
         font.weight: Font.Medium
         color: Theme.textSecondary
         elide: Text.ElideRight
@@ -157,7 +157,7 @@ ColumnLayout {
                             width: parent.width
                             text: providerRow.modelData.title
                             font.family: "Inter"
-                            font.pixelSize: 12
+                            font.pixelSize: Theme.fontSmall
                             font.weight: Font.Medium
                             color: Theme.textPrimary
                             elide: Text.ElideRight
@@ -166,7 +166,7 @@ ColumnLayout {
                             width: parent.width
                             text: providerRow.modelData.sub
                             font.family: "Inter"
-                            font.pixelSize: 10
+                            font.pixelSize: Theme.fontLabel
                             color: Theme.textSecondary
                             elide: Text.ElideRight
                         }
@@ -233,7 +233,7 @@ ColumnLayout {
             Layout.fillWidth: true
             text: I18n.tr("settings.assistant.model")
             font.family: "Inter"
-            font.pixelSize: 11
+            font.pixelSize: Theme.fontSmall
             font.weight: Font.Medium
             color: Theme.textSecondary
         }
@@ -279,7 +279,7 @@ ColumnLayout {
                     readonly property bool selected: assistant.cfg.model === chip.modelData
                     width: chipLabel.implicitWidth + 22
                     height: 28
-                    radius: 14
+                    radius: height / 2
                     color: chip.selected ? Theme.selectedFill
                                          : Qt.alpha(Theme.textPrimary, chipMa.containsMouse ? 0.09 : 0.04)
                     border.width: chip.selected ? 0 : 1
@@ -291,7 +291,7 @@ ColumnLayout {
                         anchors.centerIn: parent
                         text: chip.modelData
                         font.family: "Inter"
-                        font.pixelSize: 11
+                        font.pixelSize: Theme.fontSmall
                         font.weight: chip.selected ? Font.DemiBold : Font.Medium
                         color: chip.selected ? Theme.textPrimary : Theme.textSecondary
                     }
@@ -316,7 +316,7 @@ ColumnLayout {
               : I18n.tr("settings.assistant.noModels")
         wrapMode: Text.Wrap
         font.family: "Inter"
-        font.pixelSize: 10
+        font.pixelSize: Theme.fontLabel
         color: assistant.info && assistant.info.error ? Theme.colorDanger : Theme.textSecondary
     }
 
@@ -370,7 +370,7 @@ ColumnLayout {
                 width: parent.width
                 text: I18n.tr("settings.assistant.think")
                 font.family: "Inter"
-                font.pixelSize: 12
+                font.pixelSize: Theme.fontBody
                 font.weight: Font.Medium
                 color: Theme.textPrimary
                 elide: Text.ElideRight
@@ -379,7 +379,7 @@ ColumnLayout {
                 width: parent.width
                 text: I18n.tr("settings.assistant.think.sub")
                 font.family: "Inter"
-                font.pixelSize: 10
+                font.pixelSize: Theme.fontLabel
                 color: Theme.textSecondary
                 elide: Text.ElideRight
             }
@@ -390,12 +390,12 @@ ColumnLayout {
             anchors.right: parent.right
             anchors.rightMargin: 12
             anchors.verticalCenter: parent.verticalCenter
-            width: 44; height: 22; radius: 11
+            width: 44; height: 22; radius: height / 2
             color: assistant.cfg.think ? Theme.accentColor : Theme.accentDark
             Behavior on color { ColorAnimation { duration: 200 } }
 
             Rectangle {
-                width: 16; height: 16; radius: 8
+                width: 16; height: 16; radius: height / 2
                 anchors.verticalCenter: parent.verticalCenter
                 x: assistant.cfg.think ? 24 : 4
                 color: Theme.iconColor
@@ -419,7 +419,7 @@ ColumnLayout {
         text: Pilot.pilotConfigError
         wrapMode: Text.Wrap
         font.family: "Inter"
-        font.pixelSize: 10
+        font.pixelSize: Theme.fontLabel
         color: Theme.colorDanger
     }
 

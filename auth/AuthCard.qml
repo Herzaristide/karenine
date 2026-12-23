@@ -87,7 +87,7 @@ Item {
     // (widgets/SectionTitle).
     component Caps: Text {
         font.family: "Inter"
-        font.pixelSize: 10
+        font.pixelSize: Theme.fontLabel
         font.weight: Font.DemiBold
         font.letterSpacing: 1.2
         font.capitalization: Font.AllUppercase
@@ -166,7 +166,7 @@ Item {
                     Rectangle {
                         Layout.preferredWidth: 44
                         Layout.preferredHeight: 44
-                        radius: 22
+                        radius: height / 2
                         color: Theme.selectedFill
 
                         Text {
@@ -220,7 +220,7 @@ Item {
                             text: card.subtitle
                             color: Theme.textDim
                             font.family: "Inter"
-                            font.pixelSize: 12
+                            font.pixelSize: Theme.fontBody
                             elide: Text.ElideRight
                         }
                     }
@@ -258,7 +258,7 @@ Item {
                         elide: Text.ElideRight
                         color: card.messageIsError ? Theme.colorDanger : Theme.textDim
                         font.family: "Inter"
-                        font.pixelSize: 12
+                        font.pixelSize: Theme.fontBody
                         font.weight: card.messageIsError ? Font.Medium : Font.Normal
                     }
                 }

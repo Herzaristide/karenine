@@ -96,7 +96,7 @@ Item {
                 : picker.current !== "" ? picker.current : picker.localLabel
             elide: Text.ElideRight
             font.family: "Inter"
-            font.pixelSize: 12
+            font.pixelSize: Theme.fontBody
             font.weight: Font.DemiBold
             color: Theme.textPrimary
         }
@@ -201,7 +201,7 @@ Item {
                     text: entry.modelData.name
                     elide: Text.ElideRight
                     font.family: "Inter"
-                    font.pixelSize: 12
+                    font.pixelSize: Theme.fontBody
                     font.weight: entry.here ? Font.DemiBold : Font.Medium
                     color: entry.here ? Theme.textPrimary : Theme.textSecondary
                 }
@@ -213,7 +213,7 @@ Item {
                     anchors.verticalCenter: parent.verticalCenter
                     text: entry.local ? I18n.tr("machine.local") : entry.modelData.online ? (entry.modelData.os || "") : I18n.tr("machine.offline")
                     font.family: "Inter"
-                    font.pixelSize: 10
+                    font.pixelSize: Theme.fontLabel
                     color: Theme.textDim
                 }
 

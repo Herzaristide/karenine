@@ -17,7 +17,7 @@ Rectangle {
     property bool danger: false
     readonly property color tint: btn.danger ? Theme.colorDanger : Theme.glow(0)
     readonly property bool tinted: btn.accent || btn.danger
-    property int fontSize: 12
+    property int fontSize: Theme.fontBody
     signal clicked()
 
     readonly property bool hasIcon: btn.icon.toString() !== ""

@@ -79,7 +79,7 @@ Rectangle {
         selectionColor: Theme.accentColor
         selectedTextColor: Theme.selectedTextColor
         font.family: "Inter"
-        font.pixelSize: 14
+        font.pixelSize: Theme.fontTitle
         // Les puces du mot de passe, un peu aérées.
         font.letterSpacing: input.echoMode === TextInput.Password && input.text.length > 0 ? 2 : 0
 

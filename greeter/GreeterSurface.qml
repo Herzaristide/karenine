@@ -64,7 +64,7 @@ Item {
                 text: surface.sessionName.toUpperCase()
                 color: Theme.textDim
                 font.family: "Inter"
-                font.pixelSize: 10
+                font.pixelSize: Theme.fontLabel
                 font.weight: Font.DemiBold
                 font.letterSpacing: 1.2
                 elide: Text.ElideRight
@@ -126,7 +126,7 @@ Item {
             text: button.label
             color: button.lit ? button.tone : Theme.textSecondary
             font.family: "Inter"
-            font.pixelSize: 12
+            font.pixelSize: Theme.fontBody
             font.weight: Font.Medium
         }
 

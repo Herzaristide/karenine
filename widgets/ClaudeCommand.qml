@@ -80,7 +80,7 @@ Rectangle {
             Text {
                 text: "›_"
                 font.family: cmd.mono
-                font.pixelSize: 11
+                font.pixelSize: Theme.fontSmall
                 font.weight: Font.Bold
                 color: Theme.accentColor
             }
@@ -89,7 +89,7 @@ Rectangle {
                 text: cmd.description !== "" ? cmd.description : I18n.tr("claude.cmd.title")
                 elide: Text.ElideRight
                 font.family: "Inter"
-                font.pixelSize: 12
+                font.pixelSize: Theme.fontBody
                 font.weight: Font.Medium
                 color: Theme.textSecondary
             }
@@ -117,7 +117,7 @@ Rectangle {
                                                             : I18n.tr("claude.cmd.failed"))
                         : "✓ " + I18n.tr("claude.cmd.done")
                     font.family: cmd.mono
-                    font.pixelSize: 10
+                    font.pixelSize: Theme.fontLabel
                     font.weight: Font.DemiBold
                     color: cmd.running ? Theme.colorCyan : cmd.failed ? Theme.colorDanger : Theme.colorSuccess
                 }
@@ -135,7 +135,7 @@ Rectangle {
                 y: 5
                 text: "$"
                 font.family: cmd.mono
-                font.pixelSize: 12
+                font.pixelSize: Theme.fontBody
                 font.weight: Font.Bold
                 color: Theme.accentColor
             }
@@ -151,7 +151,7 @@ Rectangle {
                 selectByMouse: true
                 wrapMode: TextEdit.WrapAnywhere
                 font.family: cmd.mono
-                font.pixelSize: 12
+                font.pixelSize: Theme.fontBody
                 // Sans ligatures : « -- » et « -> » tels qu'on les tape.
                 font.features: { "liga": 0, "calt": 0 }
                 color: Theme.textPrimary
@@ -172,7 +172,7 @@ Rectangle {
                 Text {
                     anchors.centerIn: parent
                     text: copyMa.copied ? "✓" : "⧉"
-                    font.pixelSize: 12
+                    font.pixelSize: Theme.fontBody
                     color: copyMa.copied ? Theme.colorSuccess : Theme.textSecondary
                 }
                 MouseArea {
@@ -238,7 +238,7 @@ Rectangle {
                     }
                     wrapMode: TextEdit.WrapAnywhere
                     font.family: cmd.mono
-                    font.pixelSize: 11
+                    font.pixelSize: Theme.fontSmall
                     font.features: { "liga": 0, "calt": 0 }
                     color: cmd.failed ? Qt.lighter(Theme.colorDanger, Theme.darkMode ? 1.15 : 0.9) : Theme.textSecondary
                     selectionColor: Qt.alpha(Theme.accentColor, 0.45)
@@ -249,7 +249,7 @@ Rectangle {
                     visible: cmd.lines.length === 0
                     text: I18n.tr("claude.cmd.noOutput")
                     font.family: cmd.mono
-                    font.pixelSize: 11
+                    font.pixelSize: Theme.fontSmall
                     font.italic: true
                     color: Theme.textDim
                 }
@@ -262,7 +262,7 @@ Rectangle {
                         text: cmd.expanded ? I18n.tr("claude.cmd.less")
                                            : I18n.tr("claude.cmd.more", { n: cmd.lines.length })
                         font.family: "Inter"
-                        font.pixelSize: 11
+                        font.pixelSize: Theme.fontSmall
                         font.weight: Font.Medium
                         color: moreMa.containsMouse ? Theme.accentColor : Theme.textSecondary
                         MouseArea {
@@ -281,7 +281,7 @@ Rectangle {
                         visible: cmd.truncated || (cmd.expanded && !cmd.showAll && cmd.lines.length > cmd.maxLines)
                         text: I18n.tr("claude.chat.fullOutput")
                         font.family: "Inter"
-                        font.pixelSize: 11
+                        font.pixelSize: Theme.fontSmall
                         font.weight: Font.Medium
                         color: fullMa.containsMouse ? Theme.accentColor : Theme.textSecondary
                         MouseArea {

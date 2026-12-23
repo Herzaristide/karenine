@@ -109,7 +109,7 @@ PanelWindow { // qmllint disable uncreatable-type
         Rectangle {
             Layout.fillWidth: true
             implicitHeight: 42
-            radius: 8
+            radius: Theme.radiusSmall
             color: Theme.bgInput
             border.width: 2
             border.color: prompt.failed ? Theme.colorDanger
@@ -139,7 +139,7 @@ PanelWindow { // qmllint disable uncreatable-type
                 selectionColor: Theme.accentColor
                 selectedTextColor: Theme.selectedTextColor
                 font.family: "JetBrains Mono"
-                font.pixelSize: 14
+                font.pixelSize: Theme.fontTitle
                 onAccepted: prompt.submit()
                 Keys.onEscapePressed: prompt.cancel()
 
@@ -165,7 +165,7 @@ PanelWindow { // qmllint disable uncreatable-type
                 text: "…"
                 color: Theme.accentColor
                 font.family: "JetBrains Mono"
-                font.pixelSize: 14
+                font.pixelSize: Theme.fontTitle
             }
         }
 

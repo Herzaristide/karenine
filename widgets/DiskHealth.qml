@@ -137,7 +137,7 @@ SettingsSection {
                 anchors.verticalCenter: parent.verticalCenter
                 implicitWidth: pill.implicitWidth + 16
                 implicitHeight: 22
-                radius: 11
+                radius: height / 2
                 color: Qt.alpha(row.tone, 0.16)
                 Text {
                     id: pill
@@ -147,7 +147,7 @@ SettingsSection {
                         : row.health === "ok" ? I18n.tr("disks.ok")
                         : I18n.tr("disks.unknown")
                     font.family: "Inter"
-                    font.pixelSize: 11
+                    font.pixelSize: Theme.fontSmall
                     font.weight: Font.Medium
                     color: row.tone
                 }
@@ -169,7 +169,7 @@ SettingsSection {
             selectByMouse: true
             text: I18n.tr("disks.noSmart", { cmd: "sudo udevadm trigger --action=add --subsystem-match=nvme" })
             font.family: "Inter"
-            font.pixelSize: 11
+            font.pixelSize: Theme.fontSmall
             color: Theme.textSecondary
             wrapMode: Text.Wrap
         }

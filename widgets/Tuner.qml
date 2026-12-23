@@ -21,8 +21,6 @@ Item {
     readonly property real refFreq: Tuning.refFreq
     readonly property bool inTune: freq > 0 && Math.abs(cents) <= 5
 
-    readonly property var noteNames: ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"]
-
     function setFreq(f) {
         if (f <= 0) {
             tuner.freq = 0
@@ -33,7 +31,7 @@ Item {
         var midi = 69.0 + 12.0 * Math.log2(f / tuner.refFreq)
         var n = Math.round(midi)
         tuner.cents = Math.round((midi - n) * 100)
-        tuner.noteName = tuner.noteNames[((n % 12) + 12) % 12]
+        tuner.noteName = Notation.pitch(n, false)
         tuner.octave = Math.floor(n / 12) - 1
         tuner.freq = f
     }
@@ -77,6 +75,11 @@ Item {
 
     // Re-map the currently held pitch when the reference changes.
     onRefFreqChanged: if (freq > 0) setFreq(freq)
+    // Et quand la notation change (C ou do).
+    Connections {
+        target: Notation
+        function onSolfegeChanged() { if (tuner.freq > 0) tuner.setFreq(tuner.freq) }
+    }
 
     // ── UI : une petite carte, dans le coin haut droit du panneau Musique ──
     //   ACCORDEUR      (🎤)
@@ -135,7 +138,7 @@ Item {
                 anchors.baseline: noteText.baseline
                 text: (tuner.cents > 0 ? "+" : "") + tuner.cents + " ¢"
                 font.family: "Inter"
-                font.pixelSize: 10
+                font.pixelSize: Theme.fontLabel
                 font.weight: Font.Medium
                 font.features: { "tnum": 1 }
                 color: tuner.inTune ? Theme.colorSuccess : Theme.textSecondary
@@ -157,7 +160,7 @@ Item {
                 y: meter.mid - height / 2
                 width: meter.width * 0.1
                 height: 18
-                radius: 5
+                radius: Theme.radiusTiny
                 color: Qt.alpha(Theme.colorSuccess, tuner.inTune ? 0.24 : 0.09)
                 Behavior on color { ColorAnimation { duration: 160 } }
             }
@@ -211,7 +214,7 @@ Item {
                 text: !Tuning.on ? I18n.tr("tuner.off")
                       : tuner.freq > 0 ? tuner.freq.toFixed(1) + " Hz" : I18n.tr("tuner.play")
                 font.family: "Inter"
-                font.pixelSize: 10
+                font.pixelSize: Theme.fontLabel
                 font.features: { "tnum": 1 }
                 color: Theme.textDim
             }
@@ -236,9 +239,9 @@ Item {
                     Text {
                         height: 16
                         verticalAlignment: Text.AlignVCenter
-                        text: "A4 " + tuner.refFreq.toFixed(0)
+                        text: Notation.note("A") + "4 " + tuner.refFreq.toFixed(0)
                         font.family: "Inter"
-                        font.pixelSize: 10
+                        font.pixelSize: Theme.fontLabel
                         font.features: { "tnum": 1 }
                         color: refRow.hovered ? Theme.textSecondary : Theme.textDim
                         MouseArea {
@@ -267,7 +270,7 @@ Item {
         horizontalAlignment: Text.AlignHCenter
         verticalAlignment: Text.AlignVCenter
         font.family: "Inter"
-        font.pixelSize: 12
+        font.pixelSize: Theme.fontBody
         font.weight: Font.DemiBold
         color: nudge.hot ? Theme.textPrimary : Theme.textSecondary
         opacity: nudge.shown ? 1 : 0

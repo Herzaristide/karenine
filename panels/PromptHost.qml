@@ -201,7 +201,7 @@ PanelWindow { // qmllint disable uncreatable-type
             property var field: null
             property alias input: input
             implicitHeight: 42
-            radius: 8
+            radius: Theme.radiusSmall
             color: Theme.bgInput
             border.width: 2
             border.color: input.activeFocus ? Theme.accentColor : Theme.dividerColor
@@ -219,7 +219,7 @@ PanelWindow { // qmllint disable uncreatable-type
                 selectionColor: Theme.accentColor
                 selectedTextColor: Theme.selectedTextColor
                 font.family: "JetBrains Mono"
-                font.pixelSize: 14
+                font.pixelSize: Theme.fontTitle
                 text: box.field ? box.field.value || "" : ""
                 onTextChanged: if (box.field) host.setValue(box.field.key, input.text)
                 onAccepted: host.accept()
@@ -262,7 +262,7 @@ PanelWindow { // qmllint disable uncreatable-type
                 Rectangle {
                     implicitWidth: 18
                     implicitHeight: 18
-                    radius: 4
+                    radius: Theme.radiusTiny
                     color: check.on ? Theme.accentColor : "transparent"
                     border.width: check.activeFocus ? 2 : 1
                     border.color: check.on ? Theme.accentColor : Theme.dividerColor
@@ -271,7 +271,7 @@ PanelWindow { // qmllint disable uncreatable-type
                         visible: check.on
                         text: "✓"
                         color: Theme.bgDeep
-                        font.pixelSize: 12
+                        font.pixelSize: Theme.fontBody
                     }
                 }
                 Text {
@@ -279,7 +279,7 @@ PanelWindow { // qmllint disable uncreatable-type
                     text: check.field ? check.field.label : ""
                     color: Theme.textPrimary
                     font.family: "Inter"
-                    font.pixelSize: 12
+                    font.pixelSize: Theme.fontBody
                     wrapMode: Text.Wrap
                 }
             }
@@ -327,7 +327,7 @@ PanelWindow { // qmllint disable uncreatable-type
                 text: choice.field ? choice.field.label : ""
                 color: Theme.textSecondary
                 font.family: "Inter"
-                font.pixelSize: 11
+                font.pixelSize: Theme.fontSmall
             }
             Flow {
                 Layout.fillWidth: true
@@ -352,7 +352,7 @@ PanelWindow { // qmllint disable uncreatable-type
                             text: chip.modelData.label
                             color: chip.picked ? Theme.bgDeep : Theme.textPrimary
                             font.family: "Inter"
-                            font.pixelSize: 12
+                            font.pixelSize: Theme.fontBody
                         }
                         MouseArea {
                             id: chipMa

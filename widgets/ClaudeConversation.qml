@@ -413,7 +413,7 @@ Item {
                       : ClaudeChat.session.title || (ClaudeChat.isNew ? I18n.tr("claude.chat.new") : ClaudeChat.session.project || "")
                 elide: Text.ElideRight
                 font.family: "Inter"
-                font.pixelSize: 14
+                font.pixelSize: Theme.fontTitle
                 font.weight: Font.DemiBold
                 color: Theme.textPrimary
             }
@@ -453,7 +453,7 @@ Item {
                 readonly property int total: mcpChip.servers ? mcpChip.servers.length : 0
                 implicitWidth: mcpChipRow.implicitWidth + 14
                 implicitHeight: 24
-                radius: 12
+                radius: height / 2
                 color: root.mcpOpen ? Theme.selectedFill : mcpChipMa.containsMouse ? Theme.hoverOverlay : "transparent"
                 border.width: 1
                 border.color: Theme.dividerColor
@@ -474,7 +474,7 @@ Item {
                         anchors.verticalCenter: parent.verticalCenter
                         text: "MCP" + (mcpChip.servers ? " " + mcpChip.up + "/" + mcpChip.total : "")
                         font.family: "Inter"
-                        font.pixelSize: 11
+                        font.pixelSize: Theme.fontSmall
                         font.weight: Font.Medium
                         font.features: { "tnum": 1 }
                         color: Theme.textSecondary
@@ -491,7 +491,7 @@ Item {
             Rectangle {
                 implicitWidth: 8
                 implicitHeight: 8
-                radius: 4
+                radius: height / 2
                 color: root.st.asking !== "" ? Theme.accentColor
                      : root.st.busy ? Theme.colorCyan
                      : root.st.driven || root.held ? Theme.textSecondary : Theme.textDim
@@ -516,7 +516,7 @@ Item {
                 visible: text !== ""
                 text: ClaudeChat.session.project || ""
                 font.family: "Inter"
-                font.pixelSize: 12
+                font.pixelSize: Theme.fontBody
                 font.weight: Font.Medium
                 color: Theme.textSecondary
             }
@@ -525,7 +525,7 @@ Item {
                 Layout.maximumWidth: 140
                 implicitWidth: branchText.implicitWidth + 12
                 implicitHeight: 18
-                radius: 5
+                radius: Theme.radiusTiny
                 color: Theme.hoverOverlay
                 SwapText {
                     id: branchText
@@ -534,7 +534,7 @@ Item {
                     elide: Text.ElideMiddle
                     text: ClaudeChat.session.branch || ""
                     font.family: root.mono
-                    font.pixelSize: 10
+                    font.pixelSize: Theme.fontLabel
                     color: Theme.textSecondary
                 }
             }
@@ -547,7 +547,7 @@ Item {
                       + I18n.tr(ClaudeChat.remoteOn && root.st.remote !== "connected" && root.st.remote !== "ready"
                                 ? "claude.chat.remoteConnecting" : "claude.chat.remote")
                 font.family: "Inter"
-                font.pixelSize: 11
+                font.pixelSize: Theme.fontSmall
                 color: root.st.remote === "failed" ? Theme.colorDanger
                      : ClaudeChat.remoteOn ? Theme.accentColor : Theme.textDim
                 MouseArea {
@@ -560,7 +560,7 @@ Item {
                 visible: root.st.driven && !root.isAgent && ClaudeChat.remoteOn && root.st.remote_url !== ""
                 text: "↗"
                 font.family: "Inter"
-                font.pixelSize: 13
+                font.pixelSize: Theme.fontTitle
                 color: Theme.accentColor
                 Accessible.name: I18n.tr("claude.chat.remoteOpen")
                 MouseArea {
@@ -574,7 +574,7 @@ Item {
                 visible: root.st.driven && root.st.cost > 0
                 text: root.st.cost.toFixed(2) + " $"
                 font.family: "Inter"
-                font.pixelSize: 11
+                font.pixelSize: Theme.fontSmall
                 font.features: { "tnum": 1 }
                 color: Theme.textDim
             }
@@ -591,7 +591,7 @@ Item {
                   .filter((t) => t !== "").join("\n")
             wrapMode: Text.Wrap
             font.family: "Inter"
-            font.pixelSize: 11
+            font.pixelSize: Theme.fontSmall
             color: Theme.colorWarning
         }
 
@@ -626,7 +626,7 @@ Item {
                             Text {
                                 text: paneTab.modelData.label
                                 font.family: "Inter"
-                                font.pixelSize: 12
+                                font.pixelSize: Theme.fontBody
                                 font.weight: paneTab.active ? Font.DemiBold : Font.Medium
                                 color: paneTab.active ? Theme.textPrimary : Theme.textSecondary
                             }
@@ -634,7 +634,7 @@ Item {
                                 visible: text !== ""
                                 text: paneTab.modelData.badge
                                 font.family: "Inter"
-                                font.pixelSize: 10
+                                font.pixelSize: Theme.fontLabel
                                 font.features: { "tnum": 1 }
                                 anchors.verticalCenter: parent.verticalCenter
                                 color: paneTab.modelData.badge.charAt(0) === "●" ? Theme.colorCyan : Theme.textDim
@@ -704,7 +704,7 @@ Item {
                         Layout.fillWidth: true
                         text: I18n.tr("claude.mcp.title")
                         font.family: "Inter"
-                        font.pixelSize: 10
+                        font.pixelSize: Theme.fontLabel
                         font.weight: Font.DemiBold
                         font.letterSpacing: 0.8
                         font.capitalization: Font.AllUppercase
@@ -737,7 +737,7 @@ Item {
                                 text: mcpRow.modelData.name
                                 elide: Text.ElideRight
                                 font.family: "JetBrains Mono"
-                                font.pixelSize: 11
+                                font.pixelSize: Theme.fontSmall
                                 color: Theme.textPrimary
                             }
                             Text {
@@ -746,7 +746,7 @@ Item {
                                     : mcpRow.modelData.status === "pending" ? I18n.tr("claude.mcp.pending")
                                     : I18n.tr("claude.mcp.failed")
                                 font.family: "Inter"
-                                font.pixelSize: 11
+                                font.pixelSize: Theme.fontSmall
                                 color: mcpRow.modelData.status === "connected" ? Theme.textSecondary
                                      : mcpRow.modelData.status === "failed" ? Theme.colorDanger : Theme.colorWarning
                             }
@@ -886,7 +886,7 @@ Item {
                 visible: ClaudeChat.first > 0
                 text: ClaudeChat.loadingEarlier ? "…" : I18n.tr("claude.chat.earlier")
                 font.family: "Inter"
-                font.pixelSize: 12
+                font.pixelSize: Theme.fontBody
                 color: earlierMa.containsMouse ? Theme.accentColor : Theme.textSecondary
                 MouseArea {
                     id: earlierMa
@@ -906,7 +906,7 @@ Item {
                 text: ClaudeChat.isNew ? I18n.tr("claude.chat.newHint", { project: ClaudeChat.session.project || "" })
                                        : I18n.tr("claude.chat.empty")
                 font.family: "Inter"
-                font.pixelSize: 13
+                font.pixelSize: Theme.fontTitle
                 color: Theme.textSecondary
             }
         }
@@ -974,7 +974,7 @@ Item {
                         links: !writing.thinking
                         markdown: writing.modelData.text + " ▍"
                         font.family: "Inter"
-                        font.pixelSize: 13
+                        font.pixelSize: Theme.fontTitle
                         font.italic: writing.thinking
                         color: writing.thinking ? Theme.textDim : Theme.textPrimary
                     }
@@ -1023,7 +1023,7 @@ Item {
                     text: root.st.asking !== "" ? I18n.tr("claude.chat.asking", { tool: root.st.asking })
                         : I18n.tr("claude.chat.envLoading")
                     font.family: "Inter"
-                    font.pixelSize: 12
+                    font.pixelSize: Theme.fontBody
                     color: root.st.asking !== "" ? Theme.accentColor : Theme.colorCyan
                     SequentialAnimation on opacity {
                         running: workingText.visible
@@ -1038,7 +1038,7 @@ Item {
                     text: root.st.error
                     wrapMode: Text.Wrap
                     font.family: "Inter"
-                    font.pixelSize: 12
+                    font.pixelSize: Theme.fontBody
                     color: Theme.colorDanger
                 }
             }
@@ -1076,7 +1076,7 @@ Item {
                         selectByMouse: true
                         wrapMode: TextEdit.Wrap
                         font.family: "Inter"
-                        font.pixelSize: 13
+                        font.pixelSize: Theme.fontTitle
                         color: Theme.textPrimary
                         selectionColor: Qt.alpha(Theme.accentColor, 0.45)
                         selectedTextColor: Theme.textPrimary
@@ -1087,7 +1087,7 @@ Item {
                         visible: (u.it.images || 0) > 0
                         text: I18n.tr("claude.chat.images", { n: u.it.images || 0 })
                         font.family: "Inter"
-                        font.pixelSize: 11
+                        font.pixelSize: Theme.fontSmall
                         color: Theme.textSecondary
                     }
                 }
@@ -1101,7 +1101,7 @@ Item {
             property var it: ({})
             markdown: it.text || ""
             font.family: "Inter"
-            font.pixelSize: 13
+            font.pixelSize: Theme.fontTitle
             color: Theme.textPrimary
         }
     }
@@ -1116,7 +1116,7 @@ Item {
             Text {
                 text: (th.expanded ? "▾ " : "▸ ") + I18n.tr("claude.chat.thinking")
                 font.family: "Inter"
-                font.pixelSize: 12
+                font.pixelSize: Theme.fontBody
                 font.italic: true
                 color: thMa.containsMouse ? Theme.textSecondary : Theme.textDim
                 MouseArea {
@@ -1136,7 +1136,7 @@ Item {
                 selectByMouse: true
                 wrapMode: TextEdit.Wrap
                 font.family: "Inter"
-                font.pixelSize: 12
+                font.pixelSize: Theme.fontBody
                 font.italic: true
                 color: Theme.textDim
                 selectionColor: Qt.alpha(Theme.accentColor, 0.45)
@@ -1155,7 +1155,7 @@ Item {
             text: it.kind === "other" ? "[" + (it.text || "") + "]" : root.noteText(it.text || "")
             elide: Text.ElideRight
             font.family: it.kind === "note" && (it.text || "").charAt(0) === "/" ? root.mono : "Inter"
-            font.pixelSize: 11
+            font.pixelSize: Theme.fontSmall
             color: Theme.textDim
         }
     }
@@ -1190,7 +1190,7 @@ Item {
             text: ClaudeChat.error
             wrapMode: Text.Wrap
             font.family: "Inter"
-            font.pixelSize: 12
+            font.pixelSize: Theme.fontBody
             color: Theme.colorDanger
         }
 
@@ -1289,7 +1289,7 @@ Item {
                                     anchors.verticalCenter: parent.verticalCenter
                                     width: 22
                                     height: 22
-                                    radius: 5
+                                    radius: Theme.radiusTiny
                                     color: Qt.alpha(Theme.textPrimary, 0.06)
                                     clip: true
                                     Image {
@@ -1315,19 +1315,19 @@ Item {
                                     textFormat: Text.PlainText
                                     elide: Text.ElideMiddle
                                     font.family: "Inter"
-                                    font.pixelSize: 11
+                                    font.pixelSize: Theme.fontSmall
                                     color: Theme.textPrimary
                                 }
                                 Rectangle {
                                     anchors.verticalCenter: parent.verticalCenter
                                     width: 18
                                     height: 18
-                                    radius: 9
+                                    radius: height / 2
                                     color: joinedMa.containsMouse ? Theme.hoverOverlay : "transparent"
                                     Text {
                                         anchors.centerIn: parent
                                         text: "×"
-                                        font.pixelSize: 13
+                                        font.pixelSize: Theme.fontTitle
                                         color: joinedMa.containsMouse ? Theme.textPrimary : Theme.textDim
                                     }
                                     MouseArea {
@@ -1355,7 +1355,7 @@ Item {
                     textFormat: Text.PlainText
                     wrapMode: Text.Wrap
                     font.family: "Inter"
-                    font.pixelSize: 12
+                    font.pixelSize: Theme.fontBody
                     font.italic: true
                     color: Theme.accentColor
                 }
@@ -1376,7 +1376,7 @@ Item {
                         width: inputFlick.width
                         wrapMode: TextEdit.Wrap
                         font.family: "Inter"
-                        font.pixelSize: 13
+                        font.pixelSize: Theme.fontTitle
                         color: Theme.textPrimary
                         selectionColor: Qt.alpha(Theme.accentColor, 0.45)
                         // Gardé dans ClaudeChat à chaque frappe : rien ne se perd
@@ -1494,7 +1494,7 @@ Item {
                     Rectangle {
                         implicitWidth: 30
                         implicitHeight: 30
-                        radius: 15
+                        radius: height / 2
                         color: root.menu === "attach" ? Theme.selectedFill : attachMa.containsMouse ? Theme.hoverOverlay : "transparent"
                         Text {
                             anchors.centerIn: parent
@@ -1528,7 +1528,7 @@ Item {
                             Layout.maximumWidth: 120
                             implicitWidth: settingRow.implicitWidth + 16
                             implicitHeight: 28
-                            radius: 14
+                            radius: height / 2
                             color: setting.open ? Theme.selectedFill : settingMa.containsMouse ? Theme.hoverOverlay : "transparent"
                             Row {
                                 id: settingRow
@@ -1541,7 +1541,7 @@ Item {
                                     text: setting.modelData.text
                                     elide: Text.ElideRight
                                     font.family: "Inter"
-                                    font.pixelSize: 12
+                                    font.pixelSize: Theme.fontBody
                                     font.weight: setting.modelData.strong ? Font.DemiBold : Font.Medium
                                     color: setting.open ? Theme.accentColor
                                          : setting.modelData.strong ? Theme.textPrimary : Theme.textSecondary
@@ -1571,7 +1571,7 @@ Item {
                         implicitHeight: 30
                         Rectangle {
                             anchors.fill: parent
-                            radius: 15
+                            radius: height / 2
                             color: root.menu === "context" ? Theme.selectedFill : ringMa.containsMouse ? Theme.hoverOverlay : "transparent"
                         }
                         Canvas {
@@ -1621,7 +1621,7 @@ Item {
                             anchors.bottomMargin: 4
                             width: ringTip.implicitWidth + 14
                             height: 22
-                            radius: 6
+                            radius: Theme.radiusTiny
                             color: Theme.bgDeep
                             border.width: 1
                             border.color: Theme.dividerColor
@@ -1630,7 +1630,7 @@ Item {
                                 anchors.centerIn: parent
                                 text: I18n.tr("claude.chat.contextTip", { pct: Math.round(root.ctxFill * 100) })
                                 font.family: "Inter"
-                                font.pixelSize: 11
+                                font.pixelSize: Theme.fontSmall
                                 color: Theme.textPrimary
                             }
                         }
@@ -1643,7 +1643,7 @@ Item {
                         visible: root.held
                         implicitWidth: 30
                         implicitHeight: 30
-                        radius: 15
+                        radius: height / 2
                         color: termBtnMa.containsMouse ? Theme.hoverOverlay : "transparent"
                         NixIcon {
                             anchors.centerIn: parent
@@ -1666,7 +1666,7 @@ Item {
                             anchors.bottomMargin: 4
                             width: termTip.implicitWidth + 14
                             height: 22
-                            radius: 6
+                            radius: Theme.radiusTiny
                             color: Theme.bgDeep
                             border.width: 1
                             border.color: Theme.dividerColor
@@ -1675,7 +1675,7 @@ Item {
                                 anchors.centerIn: parent
                                 text: I18n.tr("claude.goTerminal")
                                 font.family: "Inter"
-                                font.pixelSize: 11
+                                font.pixelSize: Theme.fontSmall
                                 color: Theme.textPrimary
                             }
                         }
@@ -1686,7 +1686,7 @@ Item {
                         id: micBtn
                         implicitWidth: 30
                         implicitHeight: 30
-                        radius: 15
+                        radius: height / 2
                         color: ClaudeChat.dictating ? Qt.alpha(Theme.accentColor, 0.2 + 0.5 * Math.min(1, Pilot.voiceLevel * 1.5))
                              : micMa.containsMouse ? Theme.hoverOverlay : "transparent"
                         NixIcon {
@@ -1711,7 +1711,7 @@ Item {
                         Layout.leftMargin: 2
                         implicitWidth: 30
                         implicitHeight: 30
-                        radius: 15
+                        radius: height / 2
                         readonly property bool stop: root.st.busy
                         color: sendBtn.stop ? Qt.alpha(Theme.colorDanger, sendMa.containsMouse ? 0.3 : 0.18)
                              : root.canSend ? (sendMa.containsMouse ? Qt.lighter(Theme.accentColor, 1.1) : Theme.accentColor)
@@ -1784,7 +1784,7 @@ Item {
                             id: slashName
                             text: "/" + slashRow.modelData.name
                             font.family: root.mono
-                            font.pixelSize: 12
+                            font.pixelSize: Theme.fontBody
                             color: Theme.textPrimary
                         }
                         Text {
@@ -1793,7 +1793,7 @@ Item {
                             textFormat: Text.PlainText
                             elide: Text.ElideRight
                             font.family: root.mono
-                            font.pixelSize: 11
+                            font.pixelSize: Theme.fontSmall
                             color: Theme.textDim
                         }
                     }
@@ -1803,7 +1803,7 @@ Item {
                         textFormat: Text.PlainText
                         elide: Text.ElideRight
                         font.family: "Inter"
-                        font.pixelSize: 11
+                        font.pixelSize: Theme.fontSmall
                         color: Theme.textDim
                     }
                 }
@@ -1917,7 +1917,7 @@ Item {
                 Layout.fillWidth: true
                 text: title.text
                 font.family: "Inter"
-                font.pixelSize: 10
+                font.pixelSize: Theme.fontLabel
                 font.weight: Font.DemiBold
                 font.letterSpacing: 0.8
                 font.capitalization: Font.AllUppercase
@@ -1926,7 +1926,7 @@ Item {
             Text {
                 text: title.value
                 font.family: "Inter"
-                font.pixelSize: 13
+                font.pixelSize: Theme.fontTitle
                 font.weight: Font.DemiBold
                 font.features: { "tnum": 1 }
                 color: Theme.textPrimary
@@ -1961,7 +1961,7 @@ Item {
                           + (contextBox.ctx.compactions > 0 ? " · " + I18n.tr("claude.pane.compactions", { n: contextBox.ctx.compactions }) : "")
                     wrapMode: Text.Wrap
                     font.family: "Inter"
-                    font.pixelSize: 11
+                    font.pixelSize: Theme.fontSmall
                     color: Theme.textSecondary
                 }
                 // Ce qui le remplit, quand la session est pilotée.
@@ -1977,13 +1977,13 @@ Item {
                             text: cat.modelData.name
                             elide: Text.ElideRight
                             font.family: "Inter"
-                            font.pixelSize: 11
+                            font.pixelSize: Theme.fontSmall
                             color: Theme.textSecondary
                         }
                         Text {
                             text: contextBox.tokens(cat.modelData.tokens)
                             font.family: "Inter"
-                            font.pixelSize: 11
+                            font.pixelSize: Theme.fontSmall
                             font.features: { "tnum": 1 }
                             color: Theme.textDim
                         }
@@ -2007,7 +2007,7 @@ Item {
                     visible: contextBox.limits.length === 0
                     text: ClaudeChat.usageLoading ? I18n.tr("claude.usage.loading") : I18n.tr("claude.usage.none")
                     font.family: "Inter"
-                    font.pixelSize: 11
+                    font.pixelSize: Theme.fontSmall
                     color: Theme.textDim
                 }
                 Repeater {
@@ -2023,13 +2023,13 @@ Item {
                                 Layout.fillWidth: true
                                 text: limit.modelData.name
                                 font.family: "Inter"
-                                font.pixelSize: 12
+                                font.pixelSize: Theme.fontBody
                                 color: Theme.textPrimary
                             }
                             Text {
                                 text: Math.round(limit.modelData.pct) + " %"
                                 font.family: "Inter"
-                                font.pixelSize: 12
+                                font.pixelSize: Theme.fontBody
                                 font.weight: Font.Medium
                                 font.features: { "tnum": 1 }
                                 color: limit.modelData.pct > 90 ? Theme.colorDanger
@@ -2044,7 +2044,7 @@ Item {
                             visible: text !== ""
                             text: contextBox.resets(limit.modelData.resets)
                             font.family: "Inter"
-                            font.pixelSize: 10
+                            font.pixelSize: Theme.fontLabel
                             color: Theme.textDim
                         }
                     }
@@ -2072,13 +2072,13 @@ Item {
                             Layout.fillWidth: true
                             text: ClaudeChat.modelLabel(costRow.modelData.model)
                             font.family: "Inter"
-                            font.pixelSize: 11
+                            font.pixelSize: Theme.fontSmall
                             color: Theme.textSecondary
                         }
                         Text {
                             text: contextBox.dollars(costRow.modelData.cost)
                             font.family: "Inter"
-                            font.pixelSize: 11
+                            font.pixelSize: Theme.fontSmall
                             font.features: { "tnum": 1 }
                             color: Theme.textDim
                         }
@@ -2092,19 +2092,19 @@ Item {
                         Layout.fillWidth: true
                         text: I18n.tr("claude.usage.lines")
                         font.family: "Inter"
-                        font.pixelSize: 11
+                        font.pixelSize: Theme.fontSmall
                         color: Theme.textSecondary
                     }
                     Text {
                         text: "+" + (contextBox.ctx.lines_added || 0)
                         font.family: root.mono
-                        font.pixelSize: 11
+                        font.pixelSize: Theme.fontSmall
                         color: Theme.colorSuccess
                     }
                     Text {
                         text: "−" + (contextBox.ctx.lines_removed || 0)
                         font.family: root.mono
-                        font.pixelSize: 11
+                        font.pixelSize: Theme.fontSmall
                         color: Theme.colorDanger
                     }
                 }
@@ -2113,7 +2113,7 @@ Item {
                     text: I18n.tr("claude.usage.costNote")
                     wrapMode: Text.Wrap
                     font.family: "Inter"
-                    font.pixelSize: 10
+                    font.pixelSize: Theme.fontLabel
                     color: Theme.textDim
                 }
             }
@@ -2175,7 +2175,7 @@ Item {
                         : root.menu === "model" ? I18n.tr("claude.chat.menuModel")
                         : root.menu === "effort" ? I18n.tr("claude.chat.menuEffort") : I18n.tr("claude.chat.menuMode")
                     font.family: "Inter"
-                    font.pixelSize: 10
+                    font.pixelSize: Theme.fontLabel
                     font.weight: Font.DemiBold
                     font.letterSpacing: 0.8
                     font.capitalization: Font.AllUppercase
@@ -2200,7 +2200,7 @@ Item {
                                 text: opt.modelData.label
                                 elide: Text.ElideRight
                                 font.family: "Inter"
-                                font.pixelSize: 12
+                                font.pixelSize: Theme.fontBody
                                 font.weight: opt.modelData.current ? Font.DemiBold : Font.Normal
                                 color: Theme.textPrimary
                             }
@@ -2210,7 +2210,7 @@ Item {
                                 text: opt.modelData.sub
                                 wrapMode: Text.Wrap
                                 font.family: "Inter"
-                                font.pixelSize: 10
+                                font.pixelSize: Theme.fontLabel
                                 color: Theme.textDim
                             }
                         }
@@ -2220,7 +2220,7 @@ Item {
                             anchors.verticalCenter: parent.verticalCenter
                             visible: opt.modelData.current
                             text: "✓"
-                            font.pixelSize: 12
+                            font.pixelSize: Theme.fontBody
                             color: Theme.accentColor
                         }
                         MouseArea {
