@@ -9,17 +9,26 @@ links: [configuration, development, architecture]
 
 ## Through the flake (recommended)
 
-`packages.default` assembles the layout ready for `~/.config/quickshell`. In
-the NixOS/Home-Manager configuration that consumes this flake:
+Import the Home-Manager module and enable it:
 
 ```nix
-home.file.".config/quickshell".source = karenine.packages.${system}.default;
+imports = [ inputs.karenine.homeManagerModules.default ];
+
+programs.karenine = {
+  enable = true;
+  primaryMonitor = "eDP-1";
+};
 ```
 
-The package copies `shell.qml`, `services`, `panels`, `widgets`, `auth`, `lock`, `greeter`,
-`i18n`, `assets` into `$out`. It is the **single source of truth** for the
-layout — no more raw file copies on the configuration side. The `anna` daemon
-is a separate package (`packages.anna`), to run as a user service.
+It installs the layout in `~/.config/quickshell`, runs the `anna` daemon as a
+user service, renders the color templates and makes the Explorer the file
+manager of other applications (`explorer.enable = false` to opt out). The
+options are in `nix/home-manager.nix`. Two things stay on the configuration
+side: launching `quickshell` with the session, and the `termfilechooser`
+portal for the “Open… / Save…” dialogs.
+
+Without the module, `packages.default` is the layout and `packages.anna` the
+daemon.
 
 anna reads its messages from the dictionaries of the installed layout,
 `~/.config/quickshell/i18n`; set `KARENINE_I18N` if the layout lives

@@ -164,6 +164,9 @@
         }
       );
 
+      # `programs.karenine.enable = true` (voir nix/home-manager.nix).
+      homeManagerModules.default = import ./nix/home-manager.nix self;
+
       formatter = forAllSystems ({ pkgs, ... }: pkgs.nixfmt-rfc-style);
     };
 }
